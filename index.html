@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer Quiz</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +30,8 @@ button:disabled{cursor:default}
 .strip p{margin:6px 0 0;font-size:15px;color:#dfe6ff;max-width:70ch}
 .strip :focus-visible{outline-color:#fff}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:clamp(30px,3.6vw,40px);height:auto;display:block}
 .lang{display:flex;flex:none;gap:4px}
 .lang button{min-height:40px;min-width:46px;padding:6px 10px;border:1px solid rgba(255,255,255,.6);border-radius:8px;background:transparent;color:#fff;font-size:14px;font-weight:600;letter-spacing:.04em}
 .lang button[aria-pressed=true]{background:#fff;border-color:#fff;color:#1240e0}
@@ -102,7 +105,7 @@ h2{font-size:22px;line-height:1.1;margin:0;font-weight:600}
 </head>
 <body>
 <header class="strip">
-<div class="head"><h1 data-i="title">AI Engineer Quiz</h1><div class="lang" id="langs" role="group" aria-label="Language"><button type="button" data-lang="ru" lang="ru" title="Русский">RU</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div></div>
+<div class="head"><div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".8"><rect x="3" y="3" width="11" height="11" rx="3"/><rect x="18" y="3" width="11" height="11" rx="3"/><rect x="3" y="18" width="11" height="11" rx="3"/></g><rect x="17" y="17" width="13" height="13" rx="3.5" fill="#fff"/><path d="M20.5 23.5l2.5 2.5 4.5-5" fill="none" stroke="#1240e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 data-i="title">AI Engineer Quiz</h1></div><div class="lang" id="langs" role="group" aria-label="Language"><button type="button" data-lang="ru" lang="ru" title="Русский">RU</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div></div>
 <p id="sum"></p>
 </header>
 <main class="wrap">
