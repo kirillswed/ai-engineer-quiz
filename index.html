@@ -212,10 +212,10 @@ document.documentElement.lang=S.lang;document.title=U.title;
 for(const el of document.querySelectorAll("[data-i]"))el.textContent=U[el.dataset.i];
 $("out").setAttribute("aria-label",U.out);$("langs").setAttribute("aria-label",U.lang);
 for(const b of $("langs").children)b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang));
+$("sum").textContent=U.sum(DATA.length,ORDER.length,canStore);
 };
 const setup=()=>{
 const U=ui();
-$("sum").textContent=U.sum(DATA.length,ORDER.length,canStore);
 $("topics").innerHTML=ORDER.map(t=>{const L=byT(t),k=L.filter(known).length,w=L.filter(wrong).length;return `<button type="button" class="topic" data-t="${t}" aria-pressed="${S.sel.includes(t)}"><span class="ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span><span class="tn">${esc(U.T[t])}</span><span class="tc">${L.length}</span><span class="tb"><i style="width:${Math.round(k/L.length*100)}%"></i></span><span class="tm">${U.tile(k,L.length,w)}</span></button>`}).join("");
 chips("lvl",[[0,U.any],...[1,2,3].map(v=>[v,`${v} ${U.LV[v]}`])],S.lvl,v=>{S.lvl=+v});
 chips("mode",["smart","all","wrong"].map(v=>[v,U.modes[v]]),S.mode,v=>{S.mode=v});
