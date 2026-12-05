@@ -236,20 +236,20 @@
     "q": "Агент HR-службы читает входящие письма через MCP tool и через другой tool может менять банковские реквизиты для зарплаты сотрудников. Какая мера защиты главная?",
     "q_en": "An HR agent reads incoming emails through an MCP tool and, through another tool, can change employees' bank details for payroll. What is the main safeguard?",
     "opts": [
-      "Запрет в system prompt выполнять любые инструкции из входящих писем",
-      "Перевод server со stdio на Streamable HTTP с TLS",
+      "Запрет в system prompt и фильтр писем по фразам вроде «ignore previous»",
+      "Streamable HTTP с TLS и OAuth вместо stdio для MCP server",
       "Least privilege и human approval перед сменой реквизитов",
-      "Шифрование текста писем перед передачей в модель"
+      "Шифрование писем при передаче в модель и при хранении"
     ],
     "opts_en": [
-      "A system prompt ban on following any instructions from incoming emails",
-      "Moving the server from stdio to Streamable HTTP with TLS",
+      "A system prompt ban plus filtering emails for phrases like \"ignore previous\"",
+      "Streamable HTTP with TLS and OAuth instead of stdio for the MCP server",
       "Least privilege and human approval before changing bank details",
-      "Encrypting the email text before passing it to the model"
+      "Encrypting emails in transit to the model and at rest"
     ],
     "a": 2,
-    "why": "Письмо — недоверенные данные, и prompt injection в результате tool может заставить агента вызвать опасное действие. Инструкция в system prompt помогает, но не гарантирует защиту; надежнее ограничить права и требовать подтверждения человека для чувствительных tools.",
-    "why_en": "An email is untrusted data, and a prompt injection in a tool result can push the agent into a dangerous action. An instruction in the system prompt helps but doesn't guarantee protection; it's more reliable to restrict permissions and require human confirmation for sensitive tools.",
+    "why": "Письмо — недоверенные данные, и prompt injection в результате tool может заставить агента вызвать опасное действие. Запрет в system prompt и фильтр фраз помогают, но не гарантируют защиту: атаку легко переформулировать. Транспорт и шифрование от injection не защищают вовсе. Надежнее ограничить права и требовать подтверждения человека для чувствительных tools.",
+    "why_en": "An email is untrusted data, and a prompt injection in a tool result can push the agent into a dangerous action. A system prompt ban and a phrase filter help but don't guarantee protection: an attack is easy to rephrase. Transport security and encryption don't protect against injection at all. It's more reliable to restrict permissions and require human confirmation for sensitive tools.",
     "en": "Treat tool results as untrusted; protect sensitive actions like changing payroll bank details with least privilege and mandatory human approval."
   },
   {
@@ -443,20 +443,20 @@
     "q": "Triage agent интернет-магазина передает клиента returns agent. Что лучше передать вместе с handoff?",
     "q_en": "An online store's triage agent hands a customer off to the returns agent. What's best to pass along with the handoff?",
     "opts": [
-      "Всю сырую историю диалога вместе с полными выводами всех tools",
+      "Сырой дамп: полная история диалога, все выводы tools, system prompt",
       "Только ID клиента, а returns agent пусть сам все заново переспросит",
-      "Свободное резюме от модели, без идентификаторов и ссылок на заказ",
+      "Резюме модели: тон клиента, эмоции, общее впечатление, без ID заказа",
       "Пакет: ID клиента, intent, ключевые факты, что пробовали, причина"
     ],
     "opts_en": [
-      "The entire raw conversation history with the full output of every tool",
+      "A raw dump: full conversation history, every tool output, system prompt",
       "Only the customer ID; the returns agent can re-ask everything itself",
-      "A free-form model summary with no IDs or links to the order",
+      "A model summary: customer tone, mood, overall impression, no order ID",
       "A package: customer ID, intent, key facts, what was tried, the reason"
     ],
     "a": 3,
-    "why": "Структурированный пакет дает следующему агенту все нужное и не заставляет клиента повторяться. Сырая история раздувает контекст, стоит дороже и размывает фокус специализированного агента.",
-    "why_en": "A structured package gives the next agent everything it needs and doesn't make the customer repeat themselves. The raw history bloats the context, costs more, and dilutes the specialist agent's focus.",
+    "why": "Структурированный пакет дает следующему агенту все нужное и не заставляет клиента повторяться. Сырая история раздувает контекст, стоит дороже и размывает фокус специализированного агента, а по резюме без ID заказа агент не найдет сам заказ.",
+    "why_en": "A structured package gives the next agent everything it needs and doesn't make the customer repeat themselves. The raw history bloats the context, costs more, and dilutes the specialist agent's focus, and a summary without the order ID leaves the agent unable to find the order.",
     "en": "On handoff, pass a structured package: customer ID, intent, key facts, what was tried, and the reason, not the raw transcript."
   },
   {
@@ -767,18 +767,18 @@
     "opts": [
       "Ничего: провайдер сравнивает JSON по смыслу, а не по точному тексту",
       "Кэш не страдает, пока общий размер JSON не меняется",
-      "Кэш не работает: нужна сериализация с сортировкой ключей",
+      "Кэш ломается с места JSON: нужна сериализация с сортировкой ключей",
       "Нужно передать JSON файлом, тогда порядок ключей не важен"
     ],
     "opts_en": [
       "Nothing: the provider compares JSON by meaning, not by exact text",
       "The cache is fine as long as the total JSON size doesn't change",
-      "Caching won't work: you need to serialize with sorted keys",
+      "Cache misses from the JSON onward: serialize with sorted keys",
       "Pass the JSON as a file, then key order doesn't matter"
     ],
     "a": 2,
-    "why": "Для попадания в кэш префикс должен совпадать точно, поэтому другой порядок ключей — другой префикс. Сериализуйте детерминированно (например, json.dumps с sort_keys=True) и так же стабильно упорядочивайте tools.",
-    "why_en": "A cache hit requires an exact prefix match, so a different key order means a different prefix. Serialize deterministically (for example, json.dumps with sort_keys=True), and keep the tool order just as stable.",
+    "why": "Для попадания в кэш префикс должен совпадать точно. Все, что стоит до JSON, по-прежнему читается из кэша, но с места, где порядок ключей разошелся, префикс уже другой, и все дальше обрабатывается заново. Сериализуйте детерминированно (например, json.dumps с sort_keys=True) и так же стабильно упорядочивайте tools.",
+    "why_en": "A cache hit requires an exact prefix match. Everything before the JSON is still read from cache, but from the point where the key order differs the prefix is new, and everything after it is processed again. Serialize deterministically (for example, json.dumps with sort_keys=True), and keep the tool order just as stable.",
     "en": "Caching needs byte-identical prefixes, so serialize JSON deterministically with sorted keys and keep tool order stable."
   },
   {
