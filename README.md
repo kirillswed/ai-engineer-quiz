@@ -1,27 +1,44 @@
-# AI Engineer: тренажёр
+# AI Engineer Quiz
 
-192 вопроса с вариантами ответа для подготовки к собеседованию на AI Engineer. Темы: LLM, агенты и tool calling, SDK и фреймворки, MCP, мультиагентность и память, стоимость и задержка, RAG, evals, безопасность, Azure, Python и бэкенд, system design.
+**Open the quiz: https://kirillswed.github.io/ai-engineer-quiz/**
 
-После каждого ответа показывается объяснение и короткая фраза на английском для интервью.
+192 multiple-choice questions for preparing for an AI Engineer interview. Topics: LLM basics, agents and tool calling, SDKs and frameworks, MCP, multi-agent systems and memory, caching, cost and latency, RAG, evals, safety and security, Azure, Python and backend, production and system design.
 
-## Где хранится прогресс
+After each answer you see why the right answer is right, plus a short line you could say in an interview.
 
-Только в браузере пользователя, в `localStorage` (ключ `ai-engineer-quiz-v1`). На сервер ничего не отправляется. На каждом устройстве и в каждом браузере прогресс свой. Очистка данных сайта или приватный режим его стирают.
+The quiz is in English and Russian. It picks the language from your browser; switch with RU | EN in the top corner.
 
-## Как добавить или исправить вопросы
+## Where your progress is stored
 
-Вопросы лежат в `src/questions/*.json`. Формат одного вопроса:
+Only in your browser, in `localStorage` (key `ai-engineer-quiz-v1`). Nothing is sent to a server. Each device and each browser keeps its own progress. Clearing site data or using a private window erases it.
+
+## Adding or fixing questions
+
+Questions live in `src/questions/*.json`. One question looks like this:
 
 ```json
-{"id": "rag-01", "topic": "rag", "level": 1, "q": "Вопрос", "opts": ["A", "B", "C", "D"], "a": 1, "why": "Объяснение", "en": "Фраза на английском"}
+{
+  "id": "rag-01",
+  "topic": "rag",
+  "level": 1,
+  "q": "Вопрос по-русски",
+  "q_en": "The question in English",
+  "opts": ["А", "Б", "В", "Г"],
+  "opts_en": ["A", "B", "C", "D"],
+  "a": 1,
+  "why": "Объяснение",
+  "why_en": "Explanation",
+  "en": "A short line to say in an interview"
+}
 ```
 
-`a` — номер правильного варианта (0–3), `level` — 1, 2 или 3.
+- `a` is the index of the correct option (0–3). It applies to both `opts` and `opts_en`, so keep the options in the same order in both languages.
+- `level` is 1 (basic), 2 (intermediate) or 3 (senior).
 
-После правки пересобери страницу:
+After editing, rebuild the page:
 
 ```
 python build.py --write
 ```
 
-Скрипт проверит вопросы и перезапишет `index.html`, который отдаёт GitHub Pages.
+The script checks every question (including that both languages are filled in) and rewrites `index.html`, which GitHub Pages serves.
