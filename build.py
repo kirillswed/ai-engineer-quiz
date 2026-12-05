@@ -16,7 +16,7 @@ OUT = ROOT / "index.html"
 PLACEHOLDER = "/*DATA*/[]"
 TOPICS = {"llm", "agents", "frameworks", "mcp", "multi", "cost",
           "rag", "evals", "safety", "azure", "backend", "design"}
-FIELDS = ("id", "topic", "level", "q", "opts", "a", "why", "en")
+FIELDS = ("id", "topic", "level", "q", "opts", "a", "why", "en", "q_en", "opts_en", "why_en")
 
 
 def load():
@@ -38,12 +38,15 @@ def check(data):
             problems.append(f"{qid}: unknown topic {d.get('topic')}")
         if d.get("level") not in (1, 2, 3):
             problems.append(f"{qid}: level must be 1, 2 or 3")
-        opts = d.get("opts", [])
-        if len(opts) != 4 or len(set(opts)) != 4 or not all(isinstance(o, str) and o.strip() for o in opts):
-            problems.append(f"{qid}: need 4 different non-empty options")
+        for field in ("opts", "opts_en"):
+            opts = d.get(field, [])
+            if (not isinstance(opts, list) or len(opts) != 4 or len(set(opts)) != 4
+                    or not all(isinstance(o, str) and o.strip() for o in opts)):
+                problems.append(f"{qid}: {field} needs 4 different non-empty options")
         if d.get("a") not in (0, 1, 2, 3):
             problems.append(f"{qid}: a must be 0-3")
-        problems += [f"{qid}: empty {f}" for f in ("q", "why", "en") if not str(d.get(f, "")).strip()]
+        problems += [f"{qid}: empty {f}" for f in ("q", "why", "en", "q_en", "why_en")
+                     if not str(d.get(f, "")).strip()]
     return problems
 
 

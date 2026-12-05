@@ -4,14 +4,22 @@
     "topic": "azure",
     "level": 1,
     "q": "Как код приложения указывает, к какой модели обращаться в Azure OpenAI?",
+    "q_en": "How does application code specify which model to call in Azure OpenAI?",
     "opts": [
       "По названию модели из публичного каталога OpenAI, без привязки к ресурсу",
       "По ID subscription, в которой создан ресурс Azure OpenAI",
       "По имени deployment, который вы создали для модели в своём ресурсе",
       "По имени региона, в котором Microsoft разместил нужную модель"
     ],
+    "opts_en": [
+      "By the model name from OpenAI's public catalog, not tied to a resource",
+      "By the ID of the subscription where the Azure OpenAI resource was created",
+      "By the name of the deployment you created for the model in your resource",
+      "By the name of the region where Microsoft hosts the model"
+    ],
     "a": 2,
     "why": "В Azure OpenAI вы создаёте deployment конкретной модели и версии и в запросе передаёте имя этого deployment. У одной модели может быть несколько deployment'ов с разными квотами и настройками, поэтому имя модели само по себе ресурс не адресует.",
+    "why_en": "In Azure OpenAI you create a deployment of a specific model and version, and each request passes that deployment's name. One model can have several deployments with different quotas and settings, so the model name alone doesn't tell Azure what to call.",
     "en": "In Azure OpenAI you call a named deployment in your own resource, and each deployment has its own model version and quota."
   },
   {
@@ -19,14 +27,22 @@
     "topic": "azure",
     "level": 1,
     "q": "Офицер по безопасности банка спрашивает: будут ли промпты с данными клиентов использоваться для обучения моделей в Azure OpenAI?",
+    "q_en": "A bank's security officer asks: will prompts with customer data be used to train models in Azure OpenAI?",
     "opts": [
       "Нет: промпты и ответы клиентов не используются для обучения моделей",
       "Да, если в настройках ресурса явно не отключить сбор данных",
       "Да, но только после автоматической анонимизации персональных данных",
       "Не используются только при provisioned throughput, при standard — используются"
     ],
+    "opts_en": [
+      "No: customer prompts and responses aren't used to train the models",
+      "Yes, unless data collection is explicitly turned off in the resource settings",
+      "Yes, but only after personal data is automatically anonymized",
+      "They're excluded only with provisioned throughput; with standard they're used"
+    ],
     "a": 0,
     "why": "Microsoft прямо заявляет, что промпты и ответы клиентов Azure OpenAI не используются для обучения моделей, и это не зависит от настроек или типа deployment. При этом за PII в собственных логах и хранилищах приложения отвечаете вы сами.",
+    "why_en": "Microsoft states explicitly that Azure OpenAI customer prompts and responses aren't used to train models, regardless of settings or deployment type. You're still responsible for PII in your application's own logs and storage.",
     "en": "Azure OpenAI doesn't use customer prompts or completions to train the models, which matters for data governance in regulated industries."
   },
   {
@@ -34,14 +50,22 @@
     "topic": "azure",
     "level": 1,
     "q": "Агенту нужен API-ключ партнёрского сервиса, который не поддерживает Entra ID. Как правильно хранить и получать этот ключ в Azure?",
+    "q_en": "An agent needs an API key for a partner service that doesn't support Entra ID. What's the right way to store and retrieve this key in Azure?",
     "opts": [
       "Прописать в Dockerfile как переменную окружения и пересобирать образ при ротации",
       "Хранить в .env-файле в репозитории, доступ к которому есть только у команды",
       "Передавать в системном промпте агента, чтобы он подставлял ключ в tool call",
       "Хранить в Key Vault и читать через managed identity приложения"
     ],
+    "opts_en": [
+      "Set it as an environment variable in the Dockerfile and rebuild the image on rotation",
+      "Keep it in a .env file in the repo that only the team can access",
+      "Pass it in the agent's system prompt so it can put the key into tool calls",
+      "Store it in Key Vault and read it with the app's managed identity"
+    ],
     "a": 3,
     "why": "Key Vault хранит секреты, ключи и сертификаты с контролем доступа и аудитом, а managed identity позволяет читать их без собственного пароля в коде. Ключ в образе, репозитории или промпте легко утекает и сложно ротируется.",
+    "why_en": "Key Vault stores secrets, keys and certificates with access control and auditing, and managed identity lets the app read them without its own password in code. A key in an image, a repo or a prompt leaks easily and is hard to rotate.",
     "en": "Third-party secrets go into Key Vault, and the app reads them with its managed identity, so no credentials live in code."
   },
   {
@@ -49,14 +73,22 @@
     "topic": "azure",
     "level": 1,
     "q": "Сервис агентов работает на Azure Container Apps. Нужно видеть end-to-end трейсы запросов, вызовы зависимостей (Azure OpenAI, AI Search) и исключения. Какой сервис для этого предназначен?",
+    "q_en": "An agent service runs on Azure Container Apps. You need end-to-end request traces, dependency calls (Azure OpenAI, AI Search) and exceptions. Which service is built for this?",
     "opts": [
       "Azure Key Vault с включёнными diagnostic logs",
       "Application Insights в составе Azure Monitor",
       "Dead-letter queue в Azure Service Bus",
       "Azure Policy с правилами для ресурсов"
     ],
+    "opts_en": [
+      "Azure Key Vault with diagnostic logs enabled",
+      "Application Insights, part of Azure Monitor",
+      "A dead-letter queue in Azure Service Bus",
+      "Azure Policy with rules for resources"
+    ],
     "a": 1,
     "why": "Application Insights — APM-часть Azure Monitor: распределённые трейсы, зависимости, исключения и метрики; данные хранятся в Log Analytics workspace и запрашиваются на KQL. Diagnostic logs Key Vault показывают только операции с самим Key Vault.",
+    "why_en": "Application Insights is the APM part of Azure Monitor: distributed traces, dependencies, exceptions and metrics. The data lives in a Log Analytics workspace and is queried with KQL. Key Vault diagnostic logs only show operations on Key Vault itself.",
     "en": "Application Insights gives us distributed traces, dependency calls and exceptions, and we query the data in Log Analytics with KQL."
   },
   {
@@ -64,14 +96,22 @@
     "topic": "azure",
     "level": 1,
     "q": "Как Azure AI Search формирует итоговый список результатов в hybrid search?",
+    "q_en": "How does Azure AI Search build the final result list in hybrid search?",
     "opts": [
       "Сначала ищет по BM25, а затем LLM выбирает лучшие документы из найденных кандидатов",
       "Запускает BM25 и vector запросы и объединяет их через Reciprocal Rank Fusion",
       "Складывает сырые BM25-оценки и cosine similarity с равными весами",
       "Выполняет только vector-запрос, а BM25 использует для подсветки текста"
     ],
+    "opts_en": [
+      "It searches with BM25 first, then an LLM picks the best documents from the candidates",
+      "It runs BM25 and vector queries and merges them with Reciprocal Rank Fusion",
+      "It adds up raw BM25 scores and cosine similarity with equal weights",
+      "It runs only the vector query and uses BM25 for text highlighting"
+    ],
     "a": 1,
     "why": "Hybrid search запускает текстовый и векторный запросы параллельно и объединяет списки через RRF, который учитывает позиции документов в каждом списке, а не сырые оценки. У BM25 и cosine similarity разные шкалы, поэтому их простое сложение некорректно.",
+    "why_en": "Hybrid search runs the text and vector queries in parallel and merges the lists with RRF, which looks at each document's rank in each list rather than raw scores. BM25 and cosine similarity are on different scales, so simply adding them up is wrong.",
     "en": "Hybrid search runs BM25 and vector queries in parallel and merges the ranked lists with Reciprocal Rank Fusion."
   },
   {
@@ -79,14 +119,22 @@
     "topic": "azure",
     "level": 2,
     "q": "Чат-бот поддержки SaaS-продукта будет работать с высокой, стабильной и предсказуемой нагрузкой, а бизнесу важна стабильная latency. Какой тип ёмкости Azure OpenAI подходит лучше?",
+    "q_en": "A support chatbot for a SaaS product will run under high, steady, predictable load, and the business cares about stable latency. Which Azure OpenAI capacity type fits better?",
     "opts": [
       "Standard deployment: квота TPM гарантирует выделенную под вас ёмкость в регионе",
       "Standard deployment с максимальной квотой и retry с backoff на каждый ответ 429",
       "Standard deployment с отключённым content filtering, чтобы ответы шли быстрее",
       "Provisioned throughput: выделенная ёмкость и предсказуемая latency"
     ],
+    "opts_en": [
+      "Standard deployment: the TPM quota guarantees capacity reserved for you in the region",
+      "Standard deployment with the maximum quota and retry with backoff on every 429",
+      "Standard deployment with content filtering turned off so responses come faster",
+      "Provisioned throughput: dedicated capacity and predictable latency"
+    ],
     "a": 3,
     "why": "Provisioned throughput выделяет ёмкость под вас, поэтому производительность и latency предсказуемы, а платите вы за эту выделенную ёмкость. Квота standard deployment — это лимит, а не выделенная ёмкость: инфраструктура общая, и latency под пиковой нагрузкой может колебаться.",
+    "why_en": "Provisioned throughput reserves capacity for you, so performance and latency are predictable, and you pay for that reserved capacity. A standard deployment's quota is a limit, not reserved capacity: the infrastructure is shared, and latency can fluctuate under peak load.",
     "en": "For steady, predictable high load I'd use provisioned throughput; standard pay-as-you-go quota is a limit, not reserved capacity."
   },
   {
@@ -94,14 +142,22 @@
     "topic": "azure",
     "level": 2,
     "q": "Сервис получает от standard deployment Azure OpenAI ответы 429 в часы пик. Что это означает и как реагировать?",
+    "q_en": "A service gets 429 responses from a standard Azure OpenAI deployment during peak hours. What does this mean, and how should it respond?",
     "opts": [
       "Превышена квота TPM/RPM: retry с backoff по Retry-After и распределение нагрузки",
       "Сработал content filter: нужно смягчить формулировки в системном промпте",
       "Истёк API-ключ: нужно ротировать его в Key Vault и перезапустить сервис",
       "Версия модели снята с поддержки: нужно пересоздать deployment с новой версией"
     ],
+    "opts_en": [
+      "TPM/RPM quota exceeded: retry with backoff per Retry-After and spread the load",
+      "The content filter fired: soften the wording in the system prompt",
+      "The API key expired: rotate it in Key Vault and restart the service",
+      "The model version was retired: recreate the deployment with a newer version"
+    ],
     "a": 0,
     "why": "429 Too Many Requests означает превышение лимита токенов или запросов в минуту для deployment. Правильная реакция — retry с exponential backoff с учётом Retry-After, а при постоянной нехватке — больше квоты, распределение трафика между deployment'ами или provisioned throughput.",
+    "why_en": "429 Too Many Requests means the deployment's tokens-per-minute or requests-per-minute limit was exceeded. The right response is to retry with exponential backoff, honoring Retry-After; if you're constantly short on capacity, get more quota, spread traffic across deployments or move to provisioned throughput.",
     "en": "A 429 from Azure OpenAI means we hit the deployment's TPM or RPM limit, so we back off, honour Retry-After, and spread load."
   },
   {
@@ -109,14 +165,22 @@
     "topic": "azure",
     "level": 2,
     "q": "Пять Container Apps должны иметь одинаковый доступ к Key Vault и Azure OpenAI без хранения секретов, а identity должна сохраняться при пересоздании приложений. Что выбрать?",
+    "q_en": "Five Container Apps need the same access to Key Vault and Azure OpenAI without storing secrets, and the identity must survive when the apps are recreated. What should you choose?",
     "opts": [
       "System-assigned managed identity, общую для всей resource group",
       "Service principal с client secret в переменных окружения каждого приложения",
       "User-assigned managed identity, назначенную всем пяти приложениям",
       "System-assigned identity каждого приложения с копированием её ID при пересоздании"
     ],
+    "opts_en": [
+      "A system-assigned managed identity shared by the whole resource group",
+      "A service principal with a client secret in each app's environment variables",
+      "A user-assigned managed identity that's assigned to all five apps",
+      "Each app's system-assigned identity, copying its ID when the app is recreated"
+    ],
     "a": 2,
     "why": "User-assigned identity — отдельный ресурс Azure: её можно назначить нескольким сервисам, и она живёт независимо от них. System-assigned identity привязана к одному ресурсу и удаляется вместе с ним; после пересоздания появляется новая identity, и роли нужно выдавать заново.",
+    "why_en": "A user-assigned identity is a standalone Azure resource: you can assign it to several services, and it lives independently of them. A system-assigned identity is tied to one resource and is deleted with it; after the resource is recreated you get a new identity and have to grant the roles again.",
     "en": "A user-assigned managed identity is a standalone resource I can share across apps, and it survives when an app is recreated."
   },
   {
@@ -124,14 +188,22 @@
     "topic": "azure",
     "level": 2,
     "q": "У Container App включили managed identity, код использует DefaultAzureCredential, но запросы к Azure OpenAI получают ошибку авторизации. Какая причина наиболее вероятна?",
+    "q_en": "A Container App has managed identity enabled and the code uses DefaultAzureCredential, but requests to Azure OpenAI fail with an authorization error. What's the most likely cause?",
     "opts": [
       "DefaultAzureCredential работает только на машине разработчика",
       "Managed identity не поддерживается в Azure Container Apps",
       "Для identity не назначена RBAC-роль на ресурсе Azure OpenAI",
       "Токен identity нужно предварительно сохранить в Key Vault"
     ],
+    "opts_en": [
+      "DefaultAzureCredential only works on a developer's machine",
+      "Managed identity isn't supported in Azure Container Apps",
+      "The identity has no RBAC role on the Azure OpenAI resource",
+      "The identity's token must first be saved to Key Vault"
+    ],
     "a": 2,
     "why": "Managed identity только даёт приложению учётную запись в Entra ID; права на ресурс выдаются отдельно, назначением RBAC-роли. DefaultAzureCredential в Azure сам находит managed identity, поэтому код менять не нужно.",
+    "why_en": "Managed identity only gives the app an account in Entra ID; permissions on a resource are granted separately by assigning an RBAC role. In Azure, DefaultAzureCredential finds the managed identity on its own, so the code doesn't need to change.",
     "en": "Managed identity gives the app an identity, but it still needs an Azure RBAC role on the Azure OpenAI resource."
   },
   {
@@ -139,14 +211,22 @@
     "topic": "azure",
     "level": 2,
     "q": "Новую версию сервиса агента на Azure Container Apps хотят выкатить на 10% трафика, сохранив старую для быстрого отката. Какой механизм платформы для этого?",
+    "q_en": "You want to roll out a new version of an agent service on Azure Container Apps to 10% of traffic and keep the old one for a quick rollback. Which platform mechanism is meant for this?",
     "opts": [
       "Replicas: добавить в текущую ревизию реплику с новым образом контейнера",
       "Revisions: две активные ревизии и распределение трафика 90/10",
       "Scale to zero: обнулить старую версию, чтобы трафик ушёл на новую",
       "KEDA-scaler по HTTP, который сам выберет более быструю версию"
     ],
+    "opts_en": [
+      "Replicas: add a replica with the new container image to the current revision",
+      "Revisions: two active revisions with a 90/10 traffic split",
+      "Scale to zero: zero out the old version so traffic goes to the new one",
+      "An HTTP KEDA scaler that picks the faster version on its own"
+    ],
     "a": 1,
     "why": "В Container Apps изменение шаблона приложения создаёт новую revision, и в режиме multiple revisions трафик можно делить между ними по процентам и мгновенно вернуть 100% на старую. Реплики одной ревизии запускают один и тот же образ, а KEDA управляет только числом реплик.",
+    "why_en": "In Container Apps, changing the app template creates a new revision, and in multiple-revision mode you can split traffic between revisions by percentage and instantly send 100% back to the old one. Replicas of one revision run the same image, and KEDA only controls the number of replicas.",
     "en": "In Container Apps I keep multiple revisions active, split traffic 90/10, and roll back by shifting traffic back."
   },
   {
@@ -154,14 +234,22 @@
     "topic": "azure",
     "level": 2,
     "q": "Нужно развернуть несколько FastAPI-сервисов агентов в контейнерах. Своей команды Kubernetes нет, нужен scale to zero ночью и autoscaling по длине очереди. Что выбрать без переписывания кода?",
+    "q_en": "You need to deploy several FastAPI agent services in containers. There's no in-house Kubernetes team, and you need scale to zero at night and autoscaling on queue length. What should you choose without rewriting code?",
     "opts": [
       "AKS: autoscaling по длине очереди есть только в полноценном Kubernetes",
       "Azure Functions: переписать каждый endpoint в отдельную функцию",
       "Виртуальные машины в Scale Set со скриптами деплоя и cron-задачами",
       "Azure Container Apps: scale to zero и autoscaling на базе KEDA"
     ],
+    "opts_en": [
+      "AKS: queue-length autoscaling exists only in full Kubernetes",
+      "Azure Functions: rewrite each endpoint as a separate function",
+      "Virtual machines in a Scale Set with deploy scripts and cron jobs",
+      "Azure Container Apps: scale to zero and KEDA-based autoscaling"
+    ],
     "a": 3,
     "why": "Container Apps — управляемая платформа для контейнеров без администрирования кластера: есть scale to zero и event-driven autoscaling на базе KEDA, в том числе по длине очереди. AKS тоже умеет KEDA, но требует управлять кластером, что без платформенной команды дорого.",
+    "why_en": "Container Apps is a managed container platform with no cluster to administer: it has scale to zero and event-driven KEDA-based autoscaling, including on queue length. AKS supports KEDA too, but you have to manage the cluster, which is expensive without a platform team.",
     "en": "Container Apps gives us serverless containers with scale to zero and KEDA-based autoscaling without running a Kubernetes cluster ourselves."
   },
   {
@@ -169,14 +257,22 @@
     "topic": "azure",
     "level": 2,
     "q": "Событие «оформлен возврат заказа» должны независимо получить три потребителя: fraud-агент, аудит и уведомления. Что использовать в Azure Service Bus?",
+    "q_en": "Three consumers must each get the \"order return created\" event independently: a fraud agent, audit and notifications. What should you use in Azure Service Bus?",
     "opts": [
       "Topic с отдельной subscription для каждого потребителя",
       "Одну queue, которую параллельно читают все три потребителя",
       "Одну queue в режиме peek-lock, чтобы сообщение увидел каждый",
       "Одну queue с увеличенным max delivery count на трёх потребителей"
     ],
+    "opts_en": [
+      "A topic with a separate subscription for each consumer",
+      "A single queue that all three consumers read in parallel",
+      "A single queue in peek-lock mode so each consumer sees the message",
+      "A single queue with a higher max delivery count for three consumers"
+    ],
     "a": 0,
     "why": "Topic реализует publish/subscribe: каждая subscription получает свою копию сообщения. Queue работает как competing consumers — каждое сообщение заберёт только один получатель, и peek-lock или max delivery count этого не меняют.",
+    "why_en": "A topic implements publish/subscribe: each subscription gets its own copy of the message. A queue works as competing consumers, so each message is taken by only one receiver, and peek-lock or max delivery count doesn't change that.",
     "en": "For fan-out I use a Service Bus topic with one subscription per consumer; a queue delivers each message to only one receiver."
   },
   {
@@ -184,14 +280,22 @@
     "topic": "azure",
     "level": 2,
     "q": "Hybrid search в RAG по юридическим договорам находит нужные документы, но самый релевантный часто оказывается не на первом месте. Какая функция Azure AI Search решает именно эту проблему?",
+    "q_en": "Hybrid search in a RAG system over legal contracts finds the right documents, but the most relevant one often isn't ranked first. Which Azure AI Search feature solves exactly this problem?",
     "opts": [
       "Semantic ranker: переранжирование верхних результатов по смыслу",
       "Indexer, который чаще перечитывает источник и обновляет индекс",
       "Security filter по группам пользователя, добавленный в каждый запрос",
       "Synonym map, которая расширяет запрос синонимами из словаря"
     ],
+    "opts_en": [
+      "Semantic ranker: re-ranking the top results based on meaning",
+      "An indexer that rereads the source more often and refreshes the index",
+      "A security filter by the user's groups, added to every query",
+      "A synonym map that expands the query with synonyms from a dictionary"
+    ],
     "a": 0,
     "why": "Semantic ranker берёт верхние результаты BM25 или hybrid-запроса и переупорядочивает их моделями, оценивающими смысловую релевантность. Он не находит новые документы, а улучшает порядок уже найденных.",
+    "why_en": "The semantic ranker takes the top results of a BM25 or hybrid query and reorders them with models that score semantic relevance. It doesn't find new documents; it improves the order of the ones already found.",
     "en": "The semantic ranker re-ranks the top hybrid results by meaning, so the best chunk is more likely to come first."
   },
   {
@@ -199,14 +303,22 @@
     "topic": "azure",
     "level": 3,
     "q": "Безопасники требуют, чтобы Azure AI Search с индексом кадровых документов был недоступен из интернета. Команда предлагает firewall rule с IP офиса и приложения. Что ответить?",
+    "q_en": "Security requires that the Azure AI Search service holding the HR documents index not be reachable from the internet. The team proposes a firewall rule with the office and app IPs. What do you say?",
     "opts": [
       "Allowlist равнозначен private endpoint, если в списке разрешённых не больше пары адресов",
       "Достаточно включить шифрование индекса ключом клиента из Key Vault",
       "Allowlist оставляет публичный endpoint; нужен private endpoint без public access",
       "Нужно перенести сервис в регион, где публичный доступ не предоставляется"
     ],
+    "opts_en": [
+      "An allowlist equals a private endpoint if it lists no more than a couple of addresses",
+      "Enabling index encryption with a customer-managed key from Key Vault is enough",
+      "An allowlist leaves a public endpoint; use a private endpoint with no public access",
+      "You need to move the service to a region that doesn't offer public access"
+    ],
     "a": 2,
     "why": "С IP allowlist сервис остаётся internet-facing: endpoint доступен из интернета и лишь фильтрует адреса. Требование «недоступен из интернета» закрывает private endpoint с private IP в вашей VNet вместе с отключённым public network access; шифрование ключом клиента защищает данные at rest, а не сетевой доступ.",
+    "why_en": "With an IP allowlist the service stays internet-facing: the endpoint is reachable from the internet and just filters addresses. The \"not reachable from the internet\" requirement is met by a private endpoint with a private IP in your VNet, plus public network access disabled. Customer-managed key encryption protects data at rest, not network access.",
     "en": "An IP allowlist still leaves a public endpoint; to remove internet exposure we use a private endpoint and disable public network access."
   },
   {
@@ -214,14 +326,22 @@
     "topic": "azure",
     "level": 3,
     "q": "Для Azure OpenAI создали private endpoint и отключили public access. Приложение в VNet всё равно резолвит hostname сервиса в публичный IP и получает отказ. В чём причина?",
+    "q_en": "A private endpoint was created for Azure OpenAI and public access was disabled. An app in the VNet still resolves the service hostname to a public IP and gets rejected. What's the cause?",
     "opts": [
       "В коде нужно заменить hostname сервиса на private IP endpoint",
       "Private endpoint работает только для AKS, а не для Container Apps",
       "Нужно добавить IP приложения в firewall rules сервиса",
       "Не настроена private DNS zone, связанная с VNet, для этого hostname"
     ],
+    "opts_en": [
+      "The code must replace the service hostname with the endpoint's private IP",
+      "Private endpoints only work for AKS, not for Container Apps",
+      "The app's IP must be added to the service's firewall rules",
+      "No private DNS zone linked to the VNet is set up for this hostname"
+    ],
     "a": 3,
     "why": "Private DNS zone, привязанная к VNet, делает так, что обычное имя сервиса резолвится в private IP. Подставлять IP в код — плохая идея: TLS-сертификат выдан на hostname, и его проверка сломается.",
+    "why_en": "A private DNS zone linked to the VNet makes the normal service name resolve to the private IP. Hardcoding the IP is a bad idea: the TLS certificate is issued for the hostname, so certificate validation will break.",
     "en": "With a private endpoint, a private DNS zone linked to the VNet makes the normal service hostname resolve to the private IP."
   },
   {
@@ -229,14 +349,22 @@
     "topic": "azure",
     "level": 3,
     "q": "RAG по внутренней базе знаний компании в Azure AI Search: агент не должен получать документы, к которым у пользователя нет доступа. Как это сделать надёжно?",
+    "q_en": "RAG over a company's internal knowledge base in Azure AI Search: the agent must not get documents the user has no access to. How do you do this reliably?",
     "opts": [
       "Искать по всему индексу и инструктировать LLM в промпте не цитировать чужие документы",
       "Хранить в документах поле с группами доступа и фильтровать по ним каждый запрос",
       "Дать managed identity приложения RBAC-роль на чтение индекса и опираться на неё",
       "Убирать ссылки на чужие документы из ответа модели уже после генерации"
     ],
+    "opts_en": [
+      "Search the whole index and tell the LLM in the prompt not to cite restricted documents",
+      "Store an access-groups field in each document and filter every query by it",
+      "Give the app's managed identity an RBAC role to read the index and rely on it",
+      "Remove references to restricted documents from the model's answer after generation"
+    ],
     "a": 1,
     "why": "Security trimming делается фильтром на этапе retrieval: в индексе хранятся ID пользователей или групп, а запрос фильтруется по группам текущего пользователя, поэтому чужие chunk'и не попадают в контекст. Инструкция в промпте и пост-фильтрация ненадёжны — данные уже у модели, а RBAC-роль приложения не различает пользователей.",
+    "why_en": "Security trimming is a filter at retrieval time: the index stores user or group IDs, and each query is filtered by the current user's groups, so restricted chunks never reach the context. A prompt instruction or post-filtering is unreliable because the model already has the data, and the app's RBAC role doesn't tell users apart.",
     "en": "We do security trimming at retrieval: each chunk stores allowed groups, and every search query filters by the user's groups."
   },
   {
@@ -244,14 +372,22 @@
     "topic": "azure",
     "level": 3,
     "q": "Несколько агентов и команд используют общие deployment'ы Azure OpenAI, и один агент регулярно выедает всю квоту. Какое решение на уровне платформы подходит лучше?",
+    "q_en": "Several agents and teams share Azure OpenAI deployments, and one agent regularly eats up the entire quota. Which platform-level solution fits better?",
     "opts": [
       "Выдать каждой команде отдельный API-ключ от того же ресурса Azure OpenAI",
       "API Management как gateway с лимитами токенов на каждого потребителя",
       "Включить более строгий content filtering для самого активного агента",
       "Перевести агентов на синхронные вызовы, чтобы снизить параллелизм"
     ],
+    "opts_en": [
+      "Give each team a separate API key for the same Azure OpenAI resource",
+      "API Management as a gateway with token limits for each consumer",
+      "Enable stricter content filtering for the most active agent",
+      "Switch the agents to synchronous calls to reduce concurrency"
+    ],
     "a": 1,
     "why": "Azure API Management перед Azure OpenAI может ограничивать потребление токенов по каждому потребителю, балансировать нагрузку между deployment'ами и собирать метрики. Отдельные ключи одного ресурса не дают раздельных квот: квота принадлежит deployment'у, а не ключу.",
+    "why_en": "Azure API Management in front of Azure OpenAI can limit token usage per consumer, load-balance across deployments and collect metrics. Separate keys for one resource don't give separate quotas: the quota belongs to the deployment, not the key.",
     "en": "Putting API Management in front of Azure OpenAI lets us enforce per-consumer token limits and load-balance across deployments."
   },
   {
@@ -259,14 +395,22 @@
     "topic": "azure",
     "level": 3,
     "q": "Достаточно ли встроенного content filtering Azure OpenAI в качестве guardrails для агента, который оформляет возвраты по бронированиям?",
+    "q_en": "Is Azure OpenAI's built-in content filtering enough as guardrails for an agent that issues refunds on bookings?",
     "opts": [
       "Нет: он ловит вредный контент, но не проверяет бизнес-правила и полномочия",
       "Да: на максимальном уровне строгости он блокирует в том числе ошибочные возвраты",
       "Да: он сверяет действия агента с RBAC-ролями пользователя в Entra ID",
       "Нет: он корректно работает только для запросов на английском языке"
     ],
+    "opts_en": [
+      "No: it catches harmful content but not business rules or permissions",
+      "Yes: at maximum strictness it also blocks refunds issued by mistake",
+      "Yes: it checks the agent's actions against the user's Entra ID RBAC roles",
+      "No: it only works correctly for requests written in English"
+    ],
     "a": 0,
     "why": "Content filtering классифицирует вход и выход по категориям вредного контента (hate, violence, sexual, self-harm) и блокирует их по порогам. Лимиты сумм возврата, права пользователя, валидацию аргументов tool calls и human-in-the-loop нужно реализовать в приложении.",
+    "why_en": "Content filtering classifies input and output into harmful content categories (hate, violence, sexual, self-harm) and blocks them based on thresholds. Refund amount limits, user permissions, validation of tool call arguments and human-in-the-loop have to be built into the application.",
     "en": "Built-in content filtering covers harmful content categories, but business rules, permissions and approvals still need our own guardrails."
   },
   {
@@ -274,7 +418,14 @@
     "topic": "backend",
     "level": 1,
     "q": "Какой набор HTTP-методов по спецификации целиком идемпотентен?",
+    "q_en": "Which set of HTTP methods is entirely idempotent according to the spec?",
     "opts": [
+      "GET, POST, PUT",
+      "POST, PUT, PATCH",
+      "GET, POST, DELETE",
+      "GET, PUT, DELETE"
+    ],
+    "opts_en": [
       "GET, POST, PUT",
       "POST, PUT, PATCH",
       "GET, POST, DELETE",
@@ -282,6 +433,7 @@
     ],
     "a": 3,
     "why": "Идемпотентность значит, что повтор того же запроса оставляет сервер в том же состоянии, что и один запрос: это верно для GET, PUT и DELETE. POST не идемпотентен — повтор может создать второй ресурс, а PATCH идемпотентен не гарантированно.",
+    "why_en": "Idempotency means repeating the same request leaves the server in the same state as sending it once: that holds for GET, PUT and DELETE. POST isn't idempotent, since a repeat can create a second resource, and PATCH isn't guaranteed to be idempotent.",
     "en": "GET, PUT and DELETE are idempotent, so retries are safe; POST isn't, which is why payments need idempotency keys."
   },
   {
@@ -289,14 +441,22 @@
     "topic": "backend",
     "level": 1,
     "q": "POST-запрос запускает анализ документов по сделке агентом, который займёт несколько минут. Сервер принял задачу, результата ещё нет. Какой код ответа подходит лучше всего?",
+    "q_en": "A POST request starts an agent's analysis of deal documents that will take several minutes. The server has accepted the job, but there's no result yet. Which response code fits best?",
     "opts": [
       "200 OK с пустым телом, а результат придёт позже",
       "202 Accepted со ссылкой на ресурс статуса задачи",
       "204 No Content, клиент сам опросит сервер позже",
       "409 Conflict, пока задача ещё не завершилась"
     ],
+    "opts_en": [
+      "200 OK with an empty body; the result comes later",
+      "202 Accepted with a link to a job status resource",
+      "204 No Content; the client will poll the server later",
+      "409 Conflict until the job has finished"
+    ],
     "a": 1,
     "why": "202 Accepted означает, что запрос принят, но обработка ещё не завершена; обычно возвращают ссылку (например, в Location) на ресурс статуса, который клиент опрашивает. 200 и 204 сообщают, что операция успешно завершена.",
+    "why_en": "202 Accepted means the request was accepted but processing isn't finished yet; you usually return a link (for example, in Location) to a status resource that the client polls. 200 and 204 say the operation completed successfully.",
     "en": "For long-running agent jobs I return 202 Accepted with a status URL, and the client polls it or receives a webhook."
   },
   {
@@ -304,14 +464,22 @@
     "topic": "backend",
     "level": 1,
     "q": "В FastAPI тело запроса описано Pydantic-моделью, а клиент прислал \"amount\": \"abc\" вместо числа. Что произойдёт по умолчанию?",
+    "q_en": "In FastAPI the request body is described by a Pydantic model, and the client sent \"amount\": \"abc\" instead of a number. What happens by default?",
     "opts": [
       "400 Bad Request, а handler получит amount как строку",
       "Handler вызовется, а ошибка всплывёт как 500 при обращении к полю",
       "422 с описанием невалидных полей, handler не вызывается",
       "Pydantic подставит 0 по умолчанию и запишет warning в лог"
     ],
+    "opts_en": [
+      "400 Bad Request, and the handler gets amount as a string",
+      "The handler runs, and the error surfaces as a 500 when the field is read",
+      "422 listing the invalid fields; the handler isn't called",
+      "Pydantic substitutes 0 as a default and logs a warning"
+    ],
     "a": 2,
     "why": "FastAPI валидирует тело по Pydantic-модели до вызова handler'а и при ошибке возвращает 422 со списком полей и причин. Получить 400 можно, только переопределив обработчик RequestValidationError.",
+    "why_en": "FastAPI validates the body against the Pydantic model before calling the handler and, on failure, returns 422 with a list of fields and reasons. You only get 400 if you override the RequestValidationError handler.",
     "en": "FastAPI validates the body against the Pydantic model before the handler runs and returns 422 with field-level errors."
   },
   {
@@ -319,14 +487,22 @@
     "topic": "backend",
     "level": 1,
     "q": "Мобильное приложение сервиса доставки получает 401 от API: access token истёк. Что должен сделать клиент?",
+    "q_en": "A delivery service's mobile app gets a 401 from the API: the access token has expired. What should the client do?",
     "opts": [
       "Получить новый access token по refresh token и повторить запрос",
       "Сразу разлогинить пользователя и попросить ввести пароль заново",
       "Повторять запрос с тем же токеном с exponential backoff",
       "Отправить в API refresh token вместо access token"
     ],
+    "opts_en": [
+      "Get a new access token using the refresh token and retry the request",
+      "Log the user out right away and ask them to re-enter their password",
+      "Retry the request with the same token using exponential backoff",
+      "Send the refresh token to the API instead of the access token"
+    ],
     "a": 0,
     "why": "Access token живёт недолго; refresh token позволяет получить новый без повторного логина и отправляется только на authorization server, а не в API. Повторный логин нужен, если refresh token тоже истёк или отозван.",
+    "why_en": "An access token is short-lived; a refresh token lets the client get a new one without logging in again, and it's sent only to the authorization server, not to the API. The user has to log in again only if the refresh token has also expired or been revoked.",
     "en": "Access tokens are short-lived; on expiry the client uses its refresh token at the auth server to get a new one."
   },
   {
@@ -334,14 +510,22 @@
     "topic": "backend",
     "level": 1,
     "q": "Агенту нужно получить данные из трёх независимых API: каталог, история заказов и CRM. Код асинхронный. Как сделать вызовы конкурентно?",
+    "q_en": "An agent needs data from three independent APIs: catalog, order history and CRM. The code is async. How do you make the calls concurrently?",
     "opts": [
       "Вызвать await по очереди: event loop сам выполнит их параллельно",
       "Вызвать asyncio.run отдельно для каждого запроса внутри handler'а",
       "Обернуть каждый вызов в отдельный процесс через multiprocessing",
       "Запустить корутины через asyncio.gather и дождаться всех результатов"
     ],
+    "opts_en": [
+      "Await them one by one: the event loop runs them in parallel by itself",
+      "Call asyncio.run separately for each request inside the handler",
+      "Wrap each call in a separate process via multiprocessing",
+      "Run the coroutines with asyncio.gather and wait for all results"
+    ],
     "a": 3,
     "why": "asyncio.gather (или TaskGroup) запускает корутины одновременно, и общее время близко к самому долгому вызову, а не к сумме. Последовательные await выполняются строго друг за другом, а asyncio.run нельзя вызывать внутри уже работающего event loop.",
+    "why_en": "asyncio.gather (or a TaskGroup) runs the coroutines concurrently, so the total time is close to the slowest call rather than the sum. Sequential awaits run strictly one after another, and asyncio.run can't be called inside an event loop that's already running.",
     "en": "For independent I/O calls I use asyncio.gather or a TaskGroup, so total latency is roughly the slowest call, not the sum."
   },
   {
@@ -349,14 +533,22 @@
     "topic": "backend",
     "level": 1,
     "q": "Сервис агентов вызывает внутренний API расчёта цены тура без участия пользователя. Какой OAuth2 flow подходит?",
+    "q_en": "An agent service calls an internal tour pricing API with no user involved. Which OAuth2 flow fits?",
     "opts": [
       "Authorization code с PKCE",
       "Implicit flow",
       "Client credentials",
       "Device authorization flow"
     ],
+    "opts_en": [
+      "Authorization code with PKCE",
+      "Implicit flow",
+      "Client credentials",
+      "Device authorization flow"
+    ],
     "a": 2,
     "why": "Client credentials предназначен для service-to-service: сервис аутентифицируется своим client ID и секретом или сертификатом и получает токен от своего имени. Authorization code с PKCE нужен, когда действует пользователь и требуется его логин.",
+    "why_en": "Client credentials is meant for service-to-service calls: the service authenticates with its client ID and a secret or certificate and gets a token on its own behalf. Authorization code with PKCE is for when a user is acting and has to log in.",
     "en": "For service-to-service calls without a user, I use the OAuth2 client credentials flow; authorization code is for user logins."
   },
   {
@@ -364,14 +556,22 @@
     "topic": "backend",
     "level": 1,
     "q": "Эндпоинт списка из 50 заявок выполняет 51 SQL-запрос: один за список и по одному за клиента каждой заявки. Как называется проблема и как её решить?",
+    "q_en": "An endpoint that lists 50 tickets runs 51 SQL queries: one for the list and one per ticket for its customer. What is this problem called, and how do you fix it?",
     "opts": [
       "Deadlock: задать единый порядок блокировок для таблиц заявок и клиентов",
       "N+1: загрузить клиентов одним запросом через JOIN или eager loading",
       "N+1: увеличить пул соединений, чтобы запросы шли параллельно",
       "Lost update: перейти на уровень изоляции SERIALIZABLE"
     ],
+    "opts_en": [
+      "Deadlock: use a single lock order for the tickets and customers tables",
+      "N+1: load the customers in one query with a JOIN or eager loading",
+      "N+1: increase the connection pool so the queries run in parallel",
+      "Lost update: switch to the SERIALIZABLE isolation level"
+    ],
     "a": 1,
     "why": "Это классическая проблема N+1: ORM лениво подгружает связанную сущность для каждой строки. Решение — забрать данные одним-двумя запросами (JOIN, selectinload или joinedload); больший пул не уберёт 50 лишних round-trip'ов.",
+    "why_en": "This is the classic N+1 problem: the ORM lazy-loads the related entity for each row. The fix is to fetch the data in one or two queries (JOIN, selectinload or joinedload); a bigger pool won't remove 50 extra round trips.",
     "en": "That's an N+1 query; I fix it with a JOIN or eager loading like selectinload, so related rows come in one round trip."
   },
   {
@@ -379,14 +579,22 @@
     "topic": "backend",
     "level": 2,
     "q": "Клиент дважды нажал «Оплатить» в приложении интернет-магазина, и ушло два POST /payments. Как не списать деньги дважды?",
+    "q_en": "A customer tapped \"Pay\" twice in an online store's app, and two POST /payments requests went out. How do you avoid charging them twice?",
     "opts": [
       "Idempotency key на операцию: на повтор сервер отдаёт сохранённый результат",
       "Заменить POST на PUT: метод идемпотентен, поэтому повторное списание невозможно",
       "Блокировать кнопку на фронтенде, тогда серверная защита не нужна",
       "Отклонять запросы с одинаковым телом от того же клиента в течение минуты"
     ],
+    "opts_en": [
+      "An idempotency key per operation: on a retry the server returns the saved result",
+      "Replace POST with PUT: the method is idempotent, so a double charge is impossible",
+      "Disable the button on the frontend; then no server-side protection is needed",
+      "Reject requests with the same body from the same client within a minute"
+    ],
     "a": 0,
     "why": "Клиент генерирует ключ один раз на операцию и повторяет его при ретраях; сервер атомарно сохраняет ключ с результатом и на повтор отдаёт тот же ответ без нового списания. Блокировка кнопки не спасает от сетевых ретраев, а дедупликация по телу ломает легитимные одинаковые платежи.",
+    "why_en": "The client generates a key once per operation and reuses it on retries; the server atomically stores the key with the result and returns the same response on a repeat without charging again. Disabling the button doesn't protect against network retries, and deduplicating by body breaks legitimate identical payments.",
     "en": "For payments I require an idempotency key per operation; the server stores the result and replays it on retries."
   },
   {
@@ -394,14 +602,22 @@
     "topic": "backend",
     "level": 2,
     "q": "Два оператора одновременно редактируют одну заявку, и второй молча затирает изменения первого. Какое решение стандартно для REST API?",
+    "q_en": "Two operators edit the same ticket at the same time, and the second one silently overwrites the first one's changes. What's the standard solution for a REST API?",
     "opts": [
       "Last write wins: достаточно сохранять историю изменений в аудит-логе",
       "SELECT FOR UPDATE на строку на всё время, пока форма открыта в UI",
       "Ретраить второй запрос с backoff, пока первый не завершится",
       "Optimistic concurrency: ETag или версия, отказ при несовпадении"
     ],
+    "opts_en": [
+      "Last write wins: keeping a change history in the audit log is enough",
+      "SELECT FOR UPDATE on the row for as long as the form is open in the UI",
+      "Retry the second request with backoff until the first one finishes",
+      "Optimistic concurrency: ETag or version, reject on mismatch"
+    ],
     "a": 3,
     "why": "Клиент отправляет версию или ETag, которую видел (например, в If-Match), и сервер применяет изменение, только если версия не поменялась; иначе возвращает 412 или 409, и клиент перечитывает данные. Держать блокировку в БД, пока человек редактирует форму, нельзя: транзакция будет висеть минутами.",
+    "why_en": "The client sends the version or ETag it saw (for example, in If-Match), and the server applies the change only if the version hasn't changed; otherwise it returns 412 or 409, and the client rereads the data. You can't hold a database lock while a person edits a form: the transaction would hang for minutes.",
     "en": "I use optimistic concurrency: the client sends the ETag or version, and the server rejects the update if it changed meanwhile."
   },
   {
@@ -409,14 +625,22 @@
     "topic": "backend",
     "level": 2,
     "q": "Зачем к exponential backoff добавляют jitter?",
+    "q_en": "Why add jitter to exponential backoff?",
     "opts": [
       "Чтобы каждая следующая попытка уходила раньше, чем предыдущая",
       "Чтобы сервер мог отличить повторный запрос от нового запроса",
       "Чтобы ретраи разных клиентов не совпадали по времени",
       "Чтобы гарантировать успешный ответ не позже третьей попытки"
     ],
+    "opts_en": [
+      "So each next attempt goes out sooner than the previous one",
+      "So the server can tell a repeated request from a new one",
+      "So retries from different clients don't line up in time",
+      "To guarantee a successful response by the third attempt"
+    ],
     "a": 2,
     "why": "Если тысячи клиентов получили ошибку одновременно, без jitter они ретраят в одни и те же моменты и создают thundering herd, мешая сервису восстановиться. Случайная задержка размазывает повторы во времени.",
+    "why_en": "If thousands of clients get an error at the same moment, without jitter they all retry at the same moments and create a thundering herd that keeps the service from recovering. A random delay spreads the retries out over time.",
     "en": "Jitter randomizes retry delays, so clients don't retry in lockstep and hammer a recovering service."
   },
   {
@@ -424,14 +648,22 @@
     "topic": "backend",
     "level": 2,
     "q": "В async-эндпоинте FastAPI вызывается синхронный requests.get() к внешнему API, который отвечает 2 секунды. Под нагрузкой тормозят все эндпоинты сервиса. Почему?",
+    "q_en": "An async FastAPI endpoint calls the synchronous requests.get() against an external API that takes 2 seconds to respond. Under load, every endpoint in the service slows down. Why?",
     "opts": [
       "Блокирующий вызов останавливает event loop, и другие корутины ждут",
       "GIL не даёт выполнять больше одного HTTP-запроса на процесс",
       "FastAPI создаёт новый event loop на каждый входящий запрос",
       "requests.get уходит в threadpool, но пул по умолчанию слишком мал"
     ],
+    "opts_en": [
+      "The blocking call stalls the event loop, and other coroutines wait",
+      "The GIL won't allow more than one HTTP request per process",
+      "FastAPI creates a new event loop for each incoming request",
+      "requests.get goes to a threadpool, but the default pool is too small"
+    ],
     "a": 0,
     "why": "Внутри async def синхронный вызов выполняется прямо в event loop и блокирует его на всё время ожидания. Нужен асинхронный клиент (например, httpx.AsyncClient), asyncio.to_thread или обычный def-эндпоинт, который FastAPI сам запустит в threadpool.",
+    "why_en": "Inside async def, a synchronous call runs directly on the event loop and blocks it for the whole wait. You need an async client (for example, httpx.AsyncClient), asyncio.to_thread, or a plain def endpoint, which FastAPI runs in a threadpool on its own.",
     "en": "A blocking call inside async def stalls the whole event loop; use an async client, asyncio.to_thread, or a plain def endpoint."
   },
   {
@@ -439,14 +671,22 @@
     "topic": "backend",
     "level": 2,
     "q": "Сервис должен парсить тысячи PDF-счетов, и это CPU-bound код на чистом Python. Как получить реальный параллелизм на нескольких ядрах в стандартном CPython?",
+    "q_en": "A service has to parse thousands of PDF invoices, and the code is CPU-bound pure Python. How do you get real parallelism across multiple cores in standard CPython?",
     "opts": [
       "asyncio.gather для всех файлов одновременно",
       "ProcessPoolExecutor или отдельные процессы-воркеры",
       "ThreadPoolExecutor с числом потоков по числу ядер",
       "Больше корутин и uvloop вместо стандартного loop"
     ],
+    "opts_en": [
+      "asyncio.gather over all the files at once",
+      "ProcessPoolExecutor or separate worker processes",
+      "ThreadPoolExecutor with one thread per core",
+      "More coroutines and uvloop instead of the default loop"
+    ],
     "a": 1,
     "why": "В стандартном CPython GIL не даёт потокам одновременно выполнять Python-байткод, поэтому для CPU-bound кода нужны процессы. Потоки и asyncio помогают с I/O-bound задачами: на время ожидания I/O GIL отпускается.",
+    "why_en": "In standard CPython the GIL prevents threads from executing Python bytecode at the same time, so CPU-bound code needs processes. Threads and asyncio help with I/O-bound work, because the GIL is released while waiting on I/O.",
     "en": "Because of the GIL, CPU-bound Python work needs processes; threads and asyncio mainly help with I/O-bound work."
   },
   {
@@ -454,14 +694,22 @@
     "topic": "backend",
     "level": 2,
     "q": "Зачем в FastAPI получать сессию БД и текущего пользователя через Depends, а не создавать их внутри каждого handler'а?",
+    "q_en": "In FastAPI, why get the DB session and the current user through Depends instead of creating them inside each handler?",
     "opts": [
       "Кеширование ответов эндпоинтов между запросами разных пользователей",
       "Запуск handler'а в отдельном процессе с изолированной памятью",
       "Проверка SQL-запросов Pydantic'ом до отправки в базу данных",
       "Переиспользование, жизненный цикл через yield и подмена в тестах"
     ],
+    "opts_en": [
+      "Caching endpoint responses across requests from different users",
+      "Running the handler in a separate process with isolated memory",
+      "Pydantic validation of SQL queries before they're sent to the database",
+      "Reuse, lifecycle management via yield, and overriding in tests"
+    ],
     "a": 3,
     "why": "Dependency injection в FastAPI выносит общую логику (сессия БД, аутентификация, права) в зависимости, а зависимость с yield закрывает ресурс после ответа. В тестах зависимости подменяют через app.dependency_overrides.",
+    "why_en": "Dependency injection in FastAPI moves shared logic (DB session, authentication, permissions) into dependencies, and a dependency with yield closes the resource after the response. In tests, dependencies are swapped out via app.dependency_overrides.",
     "en": "FastAPI dependencies centralize DB sessions and auth, handle cleanup via yield, and are easy to override in tests."
   },
   {
@@ -469,14 +717,22 @@
     "topic": "backend",
     "level": 2,
     "q": "После создания заявки нужно запустить 10-минутную проверку документов агентом. Задача не должна теряться при рестарте контейнера. Что выбрать?",
+    "q_en": "After an application is created, an agent needs to run a 10-minute document check. The job must not be lost if the container restarts. What should you choose?",
     "opts": [
       "FastAPI BackgroundTasks: они переживают рестарт контейнера",
       "asyncio.create_task внутри эндпоинта без сохранения ссылки",
       "Очередь сообщений и отдельные воркеры, а API отвечает 202",
       "Держать HTTP-соединение открытым, пока проверка не закончится"
     ],
+    "opts_en": [
+      "FastAPI BackgroundTasks: they survive a container restart",
+      "asyncio.create_task inside the endpoint without keeping a reference",
+      "A message queue with separate workers, and the API returns 202",
+      "Keep the HTTP connection open until the check finishes"
+    ],
     "a": 2,
     "why": "BackgroundTasks выполняются в том же процессе после отправки ответа и подходят для коротких задач вроде письма; при падении процесса задача теряется. Долгую работу надёжно ставить в очередь (например, Service Bus) с воркерами и ретраями.",
+    "why_en": "BackgroundTasks run in the same process after the response is sent and suit short jobs like sending an email; if the process crashes, the job is lost. Long-running work is reliably handled through a queue (for example, Service Bus) with workers and retries.",
     "en": "BackgroundTasks are fine for short fire-and-forget work; durable long jobs go to a queue with workers and retries."
   },
   {
@@ -484,14 +740,22 @@
     "topic": "backend",
     "level": 2,
     "q": "API ленты событий по заявкам: миллионы строк, новые события добавляются постоянно, клиенты листают глубоко. Какую пагинацию выбрать?",
+    "q_en": "An API for a ticket event feed: millions of rows, new events are added all the time, and clients page deep. Which pagination should you choose?",
     "opts": [
       "Offset/limit: PostgreSQL пропускает строки по индексу почти бесплатно",
       "Cursor (keyset): следующая страница по последнему (created_at, id)",
       "Номер страницы, пересчитываемый на клиенте по общему числу строк",
       "Отдавать всю ленту одним ответом, сжатым через gzip"
     ],
+    "opts_en": [
+      "Offset/limit: PostgreSQL skips rows through the index almost for free",
+      "Cursor (keyset): next page starts after the last (created_at, id)",
+      "A page number the client recalculates from the total row count",
+      "Return the whole feed in a single gzip-compressed response"
+    ],
     "a": 1,
     "why": "Keyset-пагинация берёт строки после последнего ключа по индексу, поэтому глубокие страницы так же быстры и не съезжают при вставках. При большом OFFSET база всё равно читает и отбрасывает пропущенные строки, а новые записи сдвигают страницы и дают дубли или пропуски.",
+    "why_en": "Keyset pagination fetches the rows after the last key using the index, so deep pages are just as fast and don't shift when new rows are inserted. With a large OFFSET the database still reads and discards the skipped rows, and new records shift the pages, causing duplicates or gaps.",
     "en": "For large, changing feeds I use cursor pagination on an indexed key; deep OFFSET scans skipped rows and shifts as data changes."
   },
   {
@@ -499,14 +763,22 @@
     "topic": "backend",
     "level": 2,
     "q": "Нужно ограничить каждого партнёра до N запросов в секунду с допуском коротких всплесков. Сервис работает в нескольких репликах. Как реализовать?",
+    "q_en": "Each partner must be limited to N requests per second, with short bursts allowed. The service runs as several replicas. How do you implement this?",
     "opts": [
       "Token bucket на партнёра с общим состоянием в Redis",
       "Token bucket в памяти каждой реплики: общий лимит сложится сам",
       "Fixed window по минутам в Redis: он лучше сглаживает всплески",
       "Ограничить число одновременных соединений на load balancer"
     ],
+    "opts_en": [
+      "A token bucket per partner, with its state shared in Redis",
+      "A token bucket in each replica's memory: the global limit adds up by itself",
+      "A per-minute fixed window in Redis: it smooths out bursts better",
+      "Limit the number of concurrent connections on the load balancer"
+    ],
     "a": 0,
     "why": "Token bucket ограничивает средний rate и допускает burst до размера ведра; при нескольких репликах состояние должно быть общим, например в Redis с атомарным обновлением через Lua-скрипт. Счётчики в памяти каждой реплики дают лимит, зависящий от числа реплик и распределения трафика.",
+    "why_en": "A token bucket limits the average rate and allows bursts up to the bucket size; with several replicas the state has to be shared, for example in Redis with atomic updates via a Lua script. In-memory counters on each replica give a limit that depends on the number of replicas and how traffic is spread across them.",
     "en": "I'd use a per-client token bucket stored in Redis, so all replicas share the limit and short bursts are allowed."
   },
   {
@@ -514,14 +786,22 @@
     "topic": "backend",
     "level": 2,
     "q": "Запрос WHERE lower(email) = $1 работает медленно, хотя на email есть индекс. EXPLAIN ANALYZE показывает Seq Scan. Что исправить?",
+    "q_en": "The query WHERE lower(email) = $1 is slow even though there's an index on email. EXPLAIN ANALYZE shows a Seq Scan. What should you fix?",
     "opts": [
       "Выполнить VACUUM FULL, чтобы индекс начал использоваться",
       "Добавить LIMIT 1, чтобы планировщик выбрал индекс",
       "Создать expression index по lower(email)",
       "Переписать условие через LIKE, его индекс поддерживает"
     ],
+    "opts_en": [
+      "Run VACUUM FULL so the index starts being used",
+      "Add LIMIT 1 so the planner picks the index",
+      "Create an expression index on lower(email)",
+      "Rewrite the condition with LIKE, which the index supports"
+    ],
     "a": 2,
     "why": "Индекс построен по значению email, а условие — по выражению lower(email), поэтому обычный индекс по email к нему не подходит; нужен индекс по тому же выражению. EXPLAIN ANALYZE реально выполняет запрос и показывает фактический план, время и число строк.",
+    "why_en": "The index is built on the email value, but the condition uses the expression lower(email), so a plain index on email doesn't apply; you need an index on the same expression. EXPLAIN ANALYZE actually runs the query and shows the real plan, timing and row counts.",
     "en": "An index on email doesn't help a filter on lower(email); I'd add an expression index and confirm it with EXPLAIN ANALYZE."
   },
   {
@@ -529,14 +809,22 @@
     "topic": "backend",
     "level": 3,
     "q": "Сервис вызывает POST /transfers у платёжного провайдера с заголовком Idempotency-Key и получает таймаут. Перевод мог пройти, а мог и нет. Как поступить?",
+    "q_en": "A service calls POST /transfers on a payment provider with an Idempotency-Key header and gets a timeout. The transfer may or may not have gone through. What should you do?",
     "opts": [
       "Сразу повторить POST: таймаут означает, что запрос не дошёл",
       "Считать перевод неудачным и создать новый запрос на перевод",
       "Повторить POST с новым idempotency key, чтобы не получить дубль",
       "Повторить запрос с тем же idempotency key, что и в первой попытке"
     ],
+    "opts_en": [
+      "Retry the POST right away: a timeout means the request never arrived",
+      "Treat the transfer as failed and create a new transfer request",
+      "Retry the POST with a new idempotency key to avoid a duplicate",
+      "Retry the request with the same idempotency key as the first attempt"
+    ],
     "a": 3,
     "why": "Таймаут не говорит, выполнилась ли операция, поэтому слепой retry неидемпотентного POST может перевести деньги дважды. С тем же idempotency key провайдер вернёт результат первой попытки; если ключи не поддерживаются, сначала нужно проверить статус операции.",
+    "why_en": "A timeout doesn't tell you whether the operation ran, so a blind retry of a non-idempotent POST can transfer the money twice. With the same idempotency key the provider returns the result of the first attempt; if keys aren't supported, check the operation's status first.",
     "en": "A timeout on POST is ambiguous, so I retry only with the same idempotency key, or check the operation status first."
   },
   {
@@ -544,14 +832,22 @@
     "topic": "backend",
     "level": 3,
     "q": "Платёжный провайдер шлёт webhook об оплате подписки; иногда одно событие приходит дважды, а обработка занимает до минуты. Как спроектировать handler?",
+    "q_en": "A payment provider sends a webhook about a subscription payment; sometimes the same event arrives twice, and processing takes up to a minute. How do you design the handler?",
     "opts": [
       "Проверить подпись, дедуплицировать по event ID, сразу ответить 2xx, работу — в очередь",
       "Обрабатывать синхронно и отвечать 500 на дубли, чтобы провайдер перестал их присылать",
       "Не проверять подпись, если запрос пришёл по HTTPS, и обрабатывать каждое событие заново",
       "Проверять только IP провайдера и отвечать 2xx после завершения всей обработки"
     ],
+    "opts_en": [
+      "Verify the signature, dedupe by event ID, return 2xx right away, queue the work",
+      "Process synchronously and return 500 on duplicates so the provider stops sending them",
+      "Don't verify the signature if the request came over HTTPS; reprocess every event",
+      "Check only the provider's IP and return 2xx after all processing is done"
+    ],
     "a": 0,
     "why": "Подпись (обычно HMAC по сырому телу) подтверждает, что событие от провайдера, а дедупликация по event ID делает handler идемпотентным к повторам. Быстрый 2xx с обработкой в очереди не даёт провайдеру уйти в ретраи по таймауту, а ответ 500 как раз вызывает новые повторы.",
+    "why_en": "The signature (usually an HMAC over the raw body) proves the event came from the provider, and deduplicating by event ID makes the handler idempotent to repeats. A fast 2xx with processing in a queue keeps the provider from retrying on timeout, while a 500 response is exactly what triggers more retries.",
     "en": "Webhook handlers verify the signature, dedupe by event ID, acknowledge quickly with 2xx, and push heavy work onto a queue."
   },
   {
@@ -559,14 +855,22 @@
     "topic": "backend",
     "level": 3,
     "q": "Две транзакции на READ COMMITTED одновременно проверяют, что дневной лимит переводов по счёту не превышен, и обе проводят перевод. В итоге лимит превышен. Как это предотвратить?",
+    "q_en": "Two READ COMMITTED transactions concurrently check that an account's daily transfer limit isn't exceeded, and both make the transfer. The limit ends up exceeded. How do you prevent this?",
     "opts": [
       "Обернуть проверку и вставку в одну транзакцию, оставив уровень READ COMMITTED",
       "SELECT ... FOR UPDATE на строку счёта или SERIALIZABLE с повтором транзакции",
       "Добавить индекс на account_id, чтобы проверка выполнялась быстрее",
       "Перейти на REPEATABLE READ: в PostgreSQL он исключает именно такую гонку"
     ],
+    "opts_en": [
+      "Wrap the check and insert in one transaction, leaving the level at READ COMMITTED",
+      "SELECT ... FOR UPDATE on the account row, or SERIALIZABLE with retries",
+      "Add an index on account_id so the limit check runs faster",
+      "Switch to REPEATABLE READ: in PostgreSQL it rules out exactly this race"
+    ],
     "a": 1,
     "why": "Это race condition (write skew): обе транзакции видят одно и то же состояние до вставки. Помогает явная блокировка общей строки счёта или SERIALIZABLE, при котором одна транзакция упадёт с serialization failure и её нужно повторить; REPEATABLE READ в PostgreSQL write skew не предотвращает.",
+    "why_en": "This is a race condition (write skew): both transactions see the same state before the insert. What helps is an explicit lock on the shared account row, or SERIALIZABLE, where one transaction fails with a serialization failure and has to be retried. REPEATABLE READ in PostgreSQL doesn't prevent write skew.",
     "en": "Check-then-insert races need a row lock like SELECT FOR UPDATE, or SERIALIZABLE isolation with retries on serialization failures."
   },
   {
@@ -574,14 +878,22 @@
     "topic": "backend",
     "level": 3,
     "q": "Распределённый lock в Redis через SET key token NX PX 30000 защищает пересчёт остатков на складе. В чём главный риск такого lock'а?",
+    "q_en": "A distributed lock in Redis via SET key token NX PX 30000 protects a warehouse stock recalculation. What's the main risk of this lock?",
     "opts": [
       "SET NX не атомарен, поэтому два клиента часто получают lock одновременно",
       "Ключ с NX нельзя создать с TTL, и lock останется навсегда после падения",
       "Lock нельзя снять досрочно, поэтому всегда приходится ждать весь TTL",
       "Процесс может зависнуть дольше TTL, lock истечёт, и в секцию войдёт второй"
     ],
+    "opts_en": [
+      "SET NX isn't atomic, so two clients often acquire the lock at the same time",
+      "A key created with NX can't have a TTL, so the lock stays forever after a crash",
+      "The lock can't be released early, so you always have to wait out the full TTL",
+      "A process may stall past the TTL, the lock expires, and a second one gets in"
+    ],
     "a": 3,
     "why": "Lock по TTL не знает, жив ли владелец: после GC-паузы или долгого запроса lock истекает, и работу начинает второй процесс. Поэтому снимать lock нужно только со своим token (атомарно), а защищаемую операцию делать идемпотентной или проверять fencing token на стороне ресурса.",
+    "why_en": "A TTL-based lock doesn't know whether its owner is alive: after a GC pause or a slow request the lock expires, and a second process starts the work. So release the lock only with your own token (atomically), and make the protected operation idempotent or check a fencing token on the resource side.",
     "en": "A Redis TTL lock can expire while the holder still works, so I use owner tokens, idempotent operations, or fencing tokens."
   },
   {
@@ -589,14 +901,22 @@
     "topic": "backend",
     "level": 3,
     "q": "Вместо полной выгрузки 10 млн клиентских карточек из CRM каждые 5 минут сделали incremental sync: забирают записи с updated_at больше сохранённого watermark. Что эта схема сама по себе упустит?",
+    "q_en": "Instead of a full export of 10 million customer records from the CRM every 5 minutes, they switched to incremental sync: fetch records with updated_at greater than the saved watermark. What will this scheme miss on its own?",
     "opts": [
       "Актуальное состояние записей, обновлённых несколько раз между запусками",
       "Записи, у которых поменялись поля, не используемые в индексе RAG",
       "Физически удалённые в CRM записи: нужен soft delete или поток удалений",
       "Записи, у которых в одной транзакции обновили сразу несколько полей"
     ],
+    "opts_en": [
+      "The current state of records that were updated several times between runs",
+      "Records that changed only in fields the RAG index doesn't use",
+      "Records hard-deleted in the CRM: you need soft deletes or a delete feed",
+      "Records that had several fields updated in a single transaction"
+    ],
     "a": 2,
     "why": "Выборка по updated_at видит только существующие строки, поэтому hard delete в источнике остаётся незамеченным, и удалённая карточка продолжает находиться через RAG. Также стоит брать watermark из данных, а не из часов сервера, и сортировать по (updated_at, id), чтобы не терять записи с одинаковым временем.",
+    "why_en": "A query by updated_at only sees rows that still exist, so a hard delete in the source goes unnoticed, and the deleted record keeps showing up through RAG. It's also worth taking the watermark from the data rather than the server clock and sorting by (updated_at, id), so you don't lose records with the same timestamp.",
     "en": "Incremental sync by updated_at misses hard deletes, so we need soft deletes or a delete feed, plus a stable (updated_at, id) watermark."
   },
   {
@@ -604,14 +924,22 @@
     "topic": "design",
     "level": 1,
     "q": "Как в OpenTelemetry удобнее всего представить один запуск агента с несколькими LLM-вызовами и tool calls?",
+    "q_en": "In OpenTelemetry, what's the most convenient way to represent one agent run with several LLM calls and tool calls?",
     "opts": [
       "Отдельный trace на каждый LLM-вызов, связь восстанавливать по времени",
       "Один trace на запуск, LLM- и tool-вызовы — дочерние spans",
       "Одна метрика-счётчик на запуск, а детали писать только при ошибке",
       "Один лог на весь запуск со склеенными промптами и ответами модели"
     ],
+    "opts_en": [
+      "A separate trace per LLM call, with the link rebuilt from timestamps",
+      "One trace per run, with LLM and tool calls as child spans",
+      "One counter metric per run, with details written only on errors",
+      "One log for the whole run with the prompts and model responses concatenated"
+    ],
     "a": 1,
     "why": "Trace описывает всю операцию, а spans — её шаги с родительскими связями, поэтому видно, где ушло время и что вызвал агент. В атрибуты spans кладут модель, версию промпта, токены, стоимость и latency; метрики и логи дополняют трейсы, а не заменяют их.",
+    "why_en": "A trace describes the whole operation, and spans describe its steps with parent links, so you can see where the time went and what the agent called. Span attributes hold the model, prompt version, tokens, cost and latency; metrics and logs complement traces rather than replace them.",
     "en": "Each agent run is one trace; every LLM call and tool call is a child span with model, prompt version, tokens and latency."
   },
   {
@@ -619,14 +947,22 @@
     "topic": "design",
     "level": 1,
     "q": "Зачем стримить ответ LLM клиенту через SSE?",
+    "q_en": "Why stream an LLM response to the client over SSE?",
     "opts": [
       "Модель генерирует меньше токенов, и запрос обходится дешевле",
       "Клиент может отправлять серверу сообщения по тому же каналу",
       "Общее время генерации всего ответа заметно сокращается",
       "Первые токены видны сразу, и ожидание ощущается короче"
     ],
+    "opts_en": [
+      "The model generates fewer tokens, so the request costs less",
+      "The client can send messages to the server over the same channel",
+      "The total time to generate the full response drops noticeably",
+      "The first tokens show up right away, so the wait feels shorter"
+    ],
     "a": 3,
     "why": "Streaming снижает time to first token, а не общее время или стоимость генерации. SSE — односторонний канал от сервера к клиенту поверх HTTP; для двустороннего обмена используют WebSocket.",
+    "why_en": "Streaming reduces time to first token, not total generation time or cost. SSE is a one-way channel from server to client over HTTP; for two-way communication you use WebSocket.",
     "en": "Streaming over SSE cuts time to first token, so users see progress immediately even though total generation time is similar."
   },
   {
@@ -634,14 +970,22 @@
     "topic": "design",
     "level": 1,
     "q": "Агенту добавили новый tool «изменение адреса доставки». Зачем выкатывать его под feature flag?",
+    "q_en": "An agent got a new \"change delivery address\" tool. Why roll it out behind a feature flag?",
     "opts": [
       "Чтобы включить его без деплоя для части пользователей и быстро выключить",
       "Чтобы tool автоматически проходил evals перед каждым вызовом в production",
       "Чтобы LLM сама решала, когда tool готов к использованию клиентами",
       "Чтобы изменения в tool можно было выкатывать без code review и тестов"
     ],
+    "opts_en": [
+      "To enable it for some users without a deploy and switch it off fast",
+      "So the tool automatically passes evals before every call in production",
+      "So the LLM itself decides when the tool is ready for customers",
+      "So changes to the tool can ship without code review or tests"
+    ],
     "a": 0,
     "why": "Feature flag отделяет деплой от релиза: код уже в production, а функциональность включается по флагу для выбранных пользователей или процента трафика. Если tool ведёт себя плохо, его выключают без отката релиза.",
+    "why_en": "A feature flag separates deploy from release: the code is already in production, and the feature is turned on by the flag for selected users or a percentage of traffic. If the tool misbehaves, you turn it off without rolling back the release.",
     "en": "Feature flags decouple deploy from release, so we can enable a new tool for a small group and switch it off instantly."
   },
   {
@@ -649,14 +993,22 @@
     "topic": "design",
     "level": 1,
     "q": "Дашборд показывает p95 latency ответа ассистента 4 секунды. Что это значит?",
+    "q_en": "A dashboard shows a p95 latency of 4 seconds for assistant responses. What does that mean?",
     "opts": [
       "Средняя latency равна 4 секундам на 95% пиковой нагрузки",
       "95% запросов выполняются ровно за 4 секунды каждый",
       "95% запросов выполняются не дольше чем за 4 секунды",
       "Самый медленный запрос за период длился 4 секунды"
     ],
+    "opts_en": [
+      "The average latency is 4 seconds at 95% of peak load",
+      "95% of requests take exactly 4 seconds each",
+      "95% of requests complete in 4 seconds or less",
+      "The slowest request in the period took 4 seconds"
+    ],
     "a": 2,
     "why": "p95 — 95-й перцентиль: 95% значений не больше него. В отличие от среднего, перцентили показывают хвост задержек, который и замечают пользователи; p99 смотрит ещё дальше в хвост.",
+    "why_en": "p95 is the 95th percentile: 95% of values are at or below it. Unlike the average, percentiles show the latency tail, which is what users actually notice; p99 looks even further into the tail.",
     "en": "A p95 of four seconds means 95% of requests finish within four seconds; percentiles expose the tail that averages hide."
   },
   {
@@ -664,14 +1016,22 @@
     "topic": "design",
     "level": 2,
     "q": "Для отладки агента хотят логировать полные промпты, где есть паспортные данные и диагнозы пациентов. Какой подход правильный?",
+    "q_en": "To debug an agent, the team wants to log full prompts that contain patients' passport details and diagnoses. What's the right approach?",
     "opts": [
       "Логировать всё как есть: логи внутренние и доступны только команде",
       "Не логировать ничего о работе агента, чтобы полностью исключить утечки",
       "Маскировать PII до записи, ограничить доступ и срок хранения логов",
       "Логировать всё, но шифровать только при передаче между сервисами"
     ],
+    "opts_en": [
+      "Log everything as is: logs are internal and only the team has access",
+      "Log nothing about the agent's work to rule out leaks completely",
+      "Mask PII before it's written, restrict access, and limit retention",
+      "Log everything, but encrypt it only in transit between services"
+    ],
     "a": 2,
     "why": "Логи копируются во многие системы и живут долго, поэтому PII в них — риск и проблема compliance. Redaction до записи, ограниченный доступ и retention сохраняют пользу для отладки, а полный отказ от логов лишает возможности разбирать инциденты.",
+    "why_en": "Logs get copied into many systems and live a long time, so PII in them is a risk and a compliance problem. Redaction before writing, restricted access and a retention limit keep logs useful for debugging, while dropping logs entirely leaves you unable to investigate incidents.",
     "en": "We redact PII before logging, restrict log access and set retention, so we can debug without spreading personal data."
   },
   {
@@ -679,14 +1039,22 @@
     "topic": "design",
     "level": 2,
     "q": "Раз в сутки приходит пакет из 50 000 документов на разбор агентом, в остальное время — единицы. Как обрабатывать такую нагрузку?",
+    "q_en": "Once a day a batch of 50,000 documents arrives for the agent to process; the rest of the time it's just a handful. How do you handle this load?",
     "opts": [
       "Очередь и воркеры, масштабируемые по её длине, с лимитом параллелизма",
       "Синхронно в API, а на время пакета вручную увеличивать число реплик сервиса",
       "Отправить все 50 000 вызовов LLM одновременно через один asyncio.gather",
       "Постоянно держать максимальное число реплик под пиковую нагрузку"
     ],
+    "opts_en": [
+      "A queue with workers that scale on its length, with a concurrency limit",
+      "Synchronously in the API, manually adding service replicas for the batch",
+      "Send all 50,000 LLM calls at once with a single asyncio.gather",
+      "Keep the maximum number of replicas running at all times for peak load"
+    ],
     "a": 0,
     "why": "Очередь сглаживает всплески: задачи не теряются, воркеры масштабируются по длине очереди, а ограниченный параллелизм защищает квоту LLM от 429. Одновременная отправка всех вызовов упрётся в rate limit, а постоянный запас под пик дорог.",
+    "why_en": "A queue absorbs spikes: jobs aren't lost, workers scale on queue length, and bounded concurrency protects the LLM quota from 429s. Sending all calls at once will hit the rate limit, and keeping capacity for the peak all the time is expensive.",
     "en": "For bursty batch work I put jobs on a queue and scale workers on queue length, with bounded concurrency to protect LLM quota."
   },
   {
@@ -694,14 +1062,22 @@
     "topic": "design",
     "level": 2,
     "q": "Сервис агентов хранит историю диалога в памяти процесса. После масштабирования до пяти реплик пользователи «теряют» контекст. Как исправить?",
+    "q_en": "An agent service keeps conversation history in process memory. After scaling to five replicas, users \"lose\" their context. How do you fix it?",
     "opts": [
       "Включить sticky sessions на балансировщике — это решает проблему полностью",
       "Оставить одну реплику и увеличить ей CPU и память",
       "Синхронизировать память реплик через общий файл на диске",
       "Вынести состояние сессии во внешнее хранилище и сделать сервис stateless"
     ],
+    "opts_en": [
+      "Enable sticky sessions on the load balancer; that fully solves the problem",
+      "Keep a single replica and give it more CPU and memory",
+      "Sync the replicas' memory through a shared file on disk",
+      "Move session state to external storage and make the service stateless"
+    ],
     "a": 3,
     "why": "Stateless-сервис хранит состояние в Redis или БД, поэтому запрос может обработать любая реплика, и её рестарт ничего не теряет. Sticky sessions лишь маскируют проблему: при рестарте или scale-in реплики контекст всё равно пропадёт.",
+    "why_en": "A stateless service keeps its state in Redis or a database, so any replica can handle a request and a restart loses nothing. Sticky sessions only hide the problem: when a replica restarts or is scaled in, the context is lost anyway.",
     "en": "Keep services stateless by moving session state to Redis or a database, so any replica can serve any request."
   },
   {
@@ -709,14 +1085,22 @@
     "topic": "design",
     "level": 2,
     "q": "Хотим кешировать ответы ассистента интернет-провайдера, чтобы экономить на LLM. Какой подход безопасен?",
+    "q_en": "We want to cache an ISP assistant's responses to save on LLM costs. Which approach is safe?",
     "opts": [
       "Кешировать все ответы по тексту вопроса, независимо от пользователя",
       "Кешировать ответы на общие вопросы о продуктах с учётом версии промпта и TTL",
       "Кешировать персональные ответы semantic cache'ем между похожими клиентами",
       "Кешировать ответы навсегда, чтобы у всех клиентов они были одинаковыми"
     ],
+    "opts_en": [
+      "Cache all answers by question text, no matter which user asked",
+      "Cache general product answers, keyed by prompt version and with a TTL",
+      "Cache personalized answers in a semantic cache across similar customers",
+      "Cache answers forever so that every customer gets the same answer"
+    ],
     "a": 1,
     "why": "Ответы на общие вопросы («какие есть тарифы») можно переиспользовать, если ключ учитывает версию промпта и данных, а TTL ограничивает устаревание. Персональные ответы нельзя отдавать другому пользователю: вопрос «какой у меня баланс?» звучит одинаково, но ответ у каждого свой.",
+    "why_en": "Answers to general questions (\"what plans do you offer?\") can be reused if the key includes the prompt and data version and a TTL limits staleness. Personalized answers must never go to another user: \"what's my balance?\" reads the same for everyone, but each person's answer is different.",
     "en": "We only cache generic product answers, keyed by prompt and data version with a TTL; personalized answers are never shared across users."
   },
   {
@@ -724,14 +1108,22 @@
     "topic": "design",
     "level": 2,
     "q": "Система заказов недоступна, и агент не может узнать статус заказа клиента. Что должен сделать ассистент?",
+    "q_en": "The order system is down, and the agent can't get the status of a customer's order. What should the assistant do?",
     "opts": [
       "Ответить по последнему известному статусу из кеша, не упоминая о сбое",
       "Ретраить вызов в цикле, пока система не ответит, удерживая клиента в чате",
       "Честно сообщить о сбое и предложить handoff на оператора с контекстом",
       "Сгенерировать вероятный статус по истории похожих заказов этого клиента"
     ],
+    "opts_en": [
+      "Answer with the last known status from the cache without mentioning the outage",
+      "Retry the call in a loop until the system responds, keeping the customer in the chat",
+      "Be upfront about the outage and offer a handoff to a human with the context",
+      "Generate a likely status based on this customer's similar past orders"
+    ],
     "a": 2,
     "why": "Graceful degradation — сохранить полезную часть сервиса и не выдумывать данные: агент честно говорит о сбое и передаёт клиента человеку с уже собранным контекстом. Устаревший статус без оговорки или сгенерированный статус вводят клиента в заблуждение.",
+    "why_en": "Graceful degradation means keeping the useful part of the service and not making up data: the agent is upfront about the outage and hands the customer over to a human along with the context it has already collected. A stale status with no caveat, or a generated one, misleads the customer.",
     "en": "When a critical tool is down, the agent says so and hands off to a human with full context instead of guessing."
   },
   {
@@ -739,14 +1131,22 @@
     "topic": "design",
     "level": 3,
     "q": "Основной LLM-провайдер отвечает таймаутами на 30% запросов, а агент ретраит каждый вызов по пять раз. Как правильно спроектировать поведение?",
+    "q_en": "The main LLM provider times out on 30% of requests, and the agent retries every call five times. How should this behavior be designed?",
     "opts": [
       "Увеличить число ретраев до десяти и убрать backoff, чтобы быстрее получить ответ",
       "Переключаться на любую доступную модель на лету: API совместимы, промпты те же",
       "Отвечать клиенту ошибкой 500 и ждать, пока провайдер сам восстановится",
       "Circuit breaker на основном провайдере и fallback на модель, проверенную evals"
     ],
+    "opts_en": [
+      "Raise the retry count to ten and drop backoff to get an answer faster",
+      "Switch to any available model on the fly: APIs are compatible, prompts stay the same",
+      "Return 500 to the client and wait until the provider recovers on its own",
+      "Circuit breaker on the primary provider, fallback to a model vetted by evals"
+    ],
     "a": 3,
     "why": "Circuit breaker после порога ошибок перестаёт слать запросы в деградировавший сервис (open), сразу уводит трафик на fallback и периодически пробует основной (half-open). Fallback-модель нужно заранее прогнать на evals: совместимый API не гарантирует то же качество, формат вывода и работу с tools.",
+    "why_en": "After an error threshold, a circuit breaker stops sending requests to the degraded service (open), routes traffic to the fallback right away, and periodically probes the primary (half-open). The fallback model has to be run through evals in advance: a compatible API doesn't guarantee the same quality, output format or tool use.",
     "en": "A circuit breaker stops hammering a failing provider and routes to a fallback model we've already validated with our evals."
   },
   {
@@ -754,14 +1154,22 @@
     "topic": "design",
     "level": 3,
     "q": "Новую версию промпта агента поддержки хотят проверить на реальном трафике, не влияя на клиентов. У агента есть tools, которые оформляют возвраты денег. Как это сделать?",
+    "q_en": "You want to test a new prompt version for a support agent on real traffic without affecting customers. The agent has tools that issue refunds. How do you do it?",
     "opts": [
       "Shadow: копия трафика без ответа клиенту, write-tools заглушены",
       "Canary на 5% клиентов: при такой доле клиенты не заметят разницы",
       "Shadow, в котором новая версия вызывает те же tools, что и основная",
       "Сразу 100% трафика под feature flag, чтобы откатить при проблемах"
     ],
+    "opts_en": [
+      "Shadow: copied traffic, no reply to customers, write tools stubbed",
+      "Canary on 5% of customers: at that share they won't notice a difference",
+      "Shadow, where the new version calls the same tools as the main one",
+      "100% of traffic at once behind a feature flag, to roll back if issues arise"
+    ],
     "a": 0,
     "why": "Shadow deployment прогоняет копию реальных запросов через новую версию и сравнивает ответы офлайн или через evals, не показывая их клиентам. Tools с побочными эффектами в shadow нужно заглушить или сделать read-only, иначе возвраты оформятся дважды; canary и feature flag уже затрагивают реальных клиентов.",
+    "why_en": "A shadow deployment runs a copy of real requests through the new version and compares the answers offline or with evals, without showing them to customers. In shadow, tools with side effects must be stubbed or made read-only, or refunds get issued twice; canary and feature flags already affect real customers.",
     "en": "Shadow traffic lets us evaluate a new prompt on real requests without user impact, as long as side-effecting tools are stubbed."
   },
   {
@@ -769,14 +1177,22 @@
     "topic": "design",
     "level": 3,
     "q": "Ассистент авиакомпании должен работать в вебе, мобильном приложении, мессенджере и голосовом канале call-центра. Как организовать архитектуру на высоком уровне?",
+    "q_en": "An airline's assistant has to work on the web, in a mobile app, in a messenger and on the call center's voice channel. How do you structure the architecture at a high level?",
     "opts": [
       "Отдельный агент на каждый канал со своими промптами, tools и guardrails",
       "Тонкие адаптеры каналов над общим ядром агентов, tools и guardrails",
       "Один общий промпт, в котором описаны форматы всех каналов сразу",
       "Голос отдать отдельной системе, а текстовые каналы связать через вебхуки"
     ],
+    "opts_en": [
+      "A separate agent per channel, with its own prompts, tools and guardrails",
+      "Thin channel adapters over a shared core of agents, tools and guardrails",
+      "One shared prompt that describes the formats of all channels at once",
+      "Hand voice off to a separate system and connect text channels via webhooks"
+    ],
     "a": 1,
     "why": "Общее ядро даёт одинаковые бизнес-правила, guardrails, аудит и память клиента во всех каналах, а адаптеры отвечают за формат, аутентификацию и особенности канала, например speech-to-text для голоса. Отдельные агенты на каждый канал расходятся в поведении и дублируют проверки.",
+    "why_en": "A shared core gives you the same business rules, guardrails, audit and customer memory across all channels, while adapters handle the format, authentication and channel specifics, such as speech-to-text for voice. Separate agents per channel drift apart in behavior and duplicate checks.",
     "en": "I'd build thin channel adapters over a shared agent core, so rules, guardrails, memory and audit stay consistent across channels."
   }
 ]
