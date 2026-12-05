@@ -81,9 +81,6 @@ h2{font-size:22px;line-height:1.1;margin:0;font-weight:600}
 .verdict.good{color:var(--good)}
 .verdict.bad{color:var(--bad)}
 .fb p{margin:0 0 10px}
-.en{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0 16px}
-.en span{font-size:13px;color:var(--mute)}
-.en p{margin:4px 0 0;font-style:italic}
 .hint{color:var(--mute);font-size:14px;margin-top:12px}
 .big{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:600;margin:4px 0 18px}
 .rgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -120,7 +117,6 @@ h2{font-size:22px;line-height:1.1;margin:0;font-weight:600}
 <div class="lab" data-i="level">Difficulty</div><div class="chips" id="lvl"></div>
 <div class="lab" data-i="which">Which questions</div><div class="chips" id="mode"></div>
 <div class="lab" data-i="count">Questions per round</div><div class="chips" id="cnt"></div>
-<div class="lab" data-i="ivLab">Interview line</div><div class="chips" id="iv"></div>
 <div class="pool" id="pool"></div>
 <button type="button" class="btn main wide" id="start" data-i="start">Start</button>
 <div class="overall" id="overall"></div>
@@ -139,7 +135,6 @@ h2{font-size:22px;line-height:1.1;margin:0;font-weight:600}
 <div class="fb" id="fb" hidden>
 <p class="verdict" id="verdict"></p>
 <p id="why"></p>
-<div class="en" id="enbox"><span data-i="say">How to say it in an interview</span><p id="en" lang="en"></p></div>
 <button type="button" class="btn main" id="next">Next</button>
 </div>
 </article>
@@ -161,9 +156,9 @@ const DATA=[{"id":"llm-01","topic":"llm","level":1,"q":"Что такое ток
 const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
 const I={
 ru:{
-title:"AI Engineer: тренажёр",lang:"Язык",topics:"Темы",selAll:"Выбрать все",selNone:"Снять все",settings:"Настройки",level:"Сложность",which:"Какие вопросы",count:"Сколько за раз",start:"Начать",reset:"Сбросить прогресс",resetSure:"Точно? Нажми ещё раз",quit:"Завершить",idk:"Не знаю",say:"Как сказать на интервью",hint:"Клавиши: 1–4 ответ, 0 «не знаю», Enter дальше.",again:"Повторить ошибки",back:"К выбору тем",copy:"Скопировать итоги",copied:"Скопировано",out:"Итоги для копирования",review:"Разбор ошибок",
+title:"AI Engineer: тренажёр",lang:"Язык",topics:"Темы",selAll:"Выбрать все",selNone:"Снять все",settings:"Настройки",level:"Сложность",which:"Какие вопросы",count:"Сколько за раз",start:"Начать",reset:"Сбросить прогресс",resetSure:"Точно? Нажми ещё раз",quit:"Завершить",idk:"Не знаю",hint:"Клавиши: 1–4 ответ, 0 «не знаю», Enter дальше.",again:"Повторить ошибки",back:"К выбору тем",copy:"Скопировать итоги",copied:"Скопировано",out:"Итоги для копирования",review:"Разбор ошибок",
 T:{llm:"Основы LLM",agents:"Агенты и tool calling",frameworks:"SDK и фреймворки",mcp:"MCP",multi:"Мультиагенты и память",cost:"Кэш, стоимость, задержка",rag:"RAG",evals:"Evals и качество",safety:"Безопасность",azure:"Azure",backend:"Python и бэкенд",design:"Прод и system design"},
-LV:{1:"базовый",2:"рабочий",3:"senior"},any:"Любая",allN:"Все",ivLab:"Фраза для интервью",ivOpts:["Не показывать","Показывать"],
+LV:{1:"базовый",2:"рабочий",3:"senior"},any:"Любая",allN:"Все",
 modes:{smart:"Сначала новые и ошибки",all:"Все вперемешку",wrong:"Только ошибки"},
 sum:(n,k,store)=>`${n} ${plural(n,"вопрос","вопроса","вопросов")} по ${k} темам. Выбери темы, сложность и режим, затем нажми «Начать». ${store?"Прогресс хранится только в этом браузере, на твоём устройстве.":"Этот браузер не даёт сохранять данные (например, приватный режим), поэтому прогресс пропадёт после закрытия вкладки."}`,
 tile:(k,n,w)=>`Освоено ${k} из ${n}${w?", ошибок "+w:""}`,
@@ -176,9 +171,9 @@ right:"Правильно:",yours:"Твой ответ:",mine:"Мой ответ
 head:(ok,n)=>`Тренажёр AI Engineer: ${ok} из ${n} верно`,byTopic:"По темам:",mistakes:"Ошибки:"
 },
 en:{
-title:"AI Engineer Quiz",lang:"Language",topics:"Topics",selAll:"Select all",selNone:"Clear all",settings:"Settings",level:"Difficulty",which:"Which questions",count:"Questions per round",start:"Start",reset:"Reset progress",resetSure:"Sure? Click again",quit:"Finish",idk:"I don't know",say:"How to say it in an interview",hint:"Keys: 1–4 to answer, 0 for \"I don't know\", Enter for next.",again:"Retry mistakes",back:"Back to topics",copy:"Copy results",copied:"Copied",out:"Results to copy",review:"Mistakes review",
+title:"AI Engineer Quiz",lang:"Language",topics:"Topics",selAll:"Select all",selNone:"Clear all",settings:"Settings",level:"Difficulty",which:"Which questions",count:"Questions per round",start:"Start",reset:"Reset progress",resetSure:"Sure? Click again",quit:"Finish",idk:"I don't know",hint:"Keys: 1–4 to answer, 0 for \"I don't know\", Enter for next.",again:"Retry mistakes",back:"Back to topics",copy:"Copy results",copied:"Copied",out:"Results to copy",review:"Mistakes review",
 T:{llm:"LLM basics",agents:"Agents and tool calling",frameworks:"SDKs and frameworks",mcp:"MCP",multi:"Multi-agent and memory",cost:"Caching, cost, latency",rag:"RAG",evals:"Evals and quality",safety:"Safety and security",azure:"Azure",backend:"Python and backend",design:"Production and system design"},
-LV:{1:"basic",2:"intermediate",3:"senior"},any:"Any",allN:"All",ivLab:"Interview line",ivOpts:["Hide","Show"],
+LV:{1:"basic",2:"intermediate",3:"senior"},any:"Any",allN:"All",
 modes:{smart:"New and missed first",all:"All, shuffled",wrong:"Mistakes only"},
 sum:(n,k,store)=>`${n} ${n===1?"question":"questions"} across ${k} topics. Pick topics, difficulty and mode, then press Start. ${store?"Your progress is saved only in this browser, on your device.":"This browser doesn't let the page save data (private mode, for example), so your progress will be lost when you close the tab."}`,
 tile:(k,n,w)=>`Mastered ${k} of ${n}${w?`, ${w} wrong`:""}`,
@@ -194,10 +189,9 @@ head:(ok,n)=>`AI Engineer Quiz: ${ok} of ${n} correct`,byTopic:"By topic:",mista
 const ORDER=Object.keys(I.ru.T).filter(t=>DATA.some(d=>d.topic===t));
 const KEY="ai-engineer-quiz-v1";
 const LANG0=(navigator.language||"").toLowerCase().startsWith("ru")?"ru":"en";
-let S={lang:LANG0,sel:ORDER.slice(),lvl:0,mode:"smart",n:20,iv:false,st:{}};
+let S={lang:LANG0,sel:ORDER.slice(),lvl:0,mode:"smart",n:20,st:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){S=Object.assign(S,s);S.sel=Array.isArray(S.sel)?S.sel.filter(t=>ORDER.includes(t)):ORDER.slice();S.st=S.st&&typeof S.st==="object"?S.st:{}}}catch(e){}
 if(S.lang!=="ru"&&S.lang!=="en")S.lang=LANG0;
-S.iv=S.iv===true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const canStore=(()=>{try{const k=KEY+"-test";localStorage.setItem(k,"1");const ok=localStorage.getItem(k)==="1";localStorage.removeItem(k);return ok}catch(e){return false}})();
 const ui=()=>I[S.lang];
@@ -226,7 +220,6 @@ $("topics").innerHTML=ORDER.map(t=>{const L=byT(t),k=L.filter(known).length,w=L.
 chips("lvl",[[0,U.any],...[1,2,3].map(v=>[v,`${v} ${U.LV[v]}`])],S.lvl,v=>{S.lvl=+v});
 chips("mode",["smart","all","wrong"].map(v=>[v,U.modes[v]]),S.mode,v=>{S.mode=v});
 chips("cnt",[[10,"10"],[20,"20"],[50,"50"],[0,U.allN]],S.n,v=>{S.n=+v});
-chips("iv",[[0,U.ivOpts[0]],[1,U.ivOpts[1]]],S.iv?1:0,v=>{S.iv=v==="1"});
 const P=pool();
 $("pool").textContent=P.length?U.pool(P.length):(S.sel.length?(S.mode==="wrong"?U.noWrong:U.noMatch):U.noTopic);
 $("start").disabled=!P.length;
@@ -241,7 +234,7 @@ const mark=()=>{
 const U=ui(),r=Q.res[Q.res.length-1],d=r.d;
 for(const b of $("opts").children){const v=+b.dataset.o;b.disabled=true;if(v===d.a)b.classList.add("right");else if(v===r.pick)b.classList.add("wrong")}
 const v=$("verdict");v.textContent=r.ok?U.ok:(r.pick<0?U.shown:U.bad);v.className="verdict "+(r.ok?"good":"bad");
-$("why").textContent=qf(d,"why");$("en").textContent=d.en;$("enbox").hidden=!S.iv;
+$("why").textContent=qf(d,"why");
 $("next").textContent=Q.i+1<Q.qs.length?U.next:U.finish;
 };
 const drawQ=()=>{
