@@ -145,7 +145,7 @@ h2{font-size:22px;line-height:1.1;margin:0;font-weight:600}
 <script>
 {
 const DATA=/*DATA*/[];
-const T={llm:"Основы LLM",agents:"Агенты и tool calling",frameworks:"SDK и фреймворки",mcp:"MCP",multi:"Мультиагенты и память",cost:"Кэш, стоимость, задержка",rag:"RAG",evals:"Evals и качество",safety:"Безопасность",azure:"Azure",backend:"Python и бэкенд",design:"Прод и system design",insurance:"Страхование"};
+const T={llm:"Основы LLM",agents:"Агенты и tool calling",frameworks:"SDK и фреймворки",mcp:"MCP",multi:"Мультиагенты и память",cost:"Кэш, стоимость, задержка",rag:"RAG",evals:"Evals и качество",safety:"Безопасность",azure:"Azure",backend:"Python и бэкенд",design:"Прод и system design"};
 const ORDER=Object.keys(T).filter(t=>DATA.some(d=>d.topic===t));
 const LV={1:"базовый",2:"рабочий",3:"senior"};
 const KEY="ai-engineer-quiz-v1";
@@ -164,7 +164,8 @@ const pool=()=>DATA.filter(d=>S.sel.includes(d.topic)&&(!S.lvl||d.level===S.lvl)
 const chips=(id,items,cur,fn)=>{$(id).innerHTML=items.map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join("");$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;fn(b.dataset.v);save();setup()}};
 const show=v=>{for(const s of ["setup","quiz","res"])$(s).hidden=s!==v;window.scrollTo(0,0)};
 const setup=()=>{
-$("sum").textContent=`${DATA.length} вопросов по ${ORDER.length} темам. Выбери темы, сложность и режим, затем нажми «Начать». ${canStore?"Прогресс хранится только в этом браузере, на твоём устройстве.":"Этот браузер не даёт сохранять данные (например, приватный режим), поэтому прогресс пропадёт после закрытия вкладки."}`;
+const n=DATA.length,f=n%10===1&&n%100!==11?"вопрос":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"вопроса":"вопросов";
+$("sum").textContent=`${n} ${f} по ${ORDER.length} темам. Выбери темы, сложность и режим, затем нажми «Начать». ${canStore?"Прогресс хранится только в этом браузере, на твоём устройстве.":"Этот браузер не даёт сохранять данные (например, приватный режим), поэтому прогресс пропадёт после закрытия вкладки."}`;
 $("topics").innerHTML=ORDER.map(t=>{const L=byT(t),k=L.filter(known).length,w=L.filter(wrong).length;return `<button type="button" class="topic" data-t="${t}" aria-pressed="${S.sel.includes(t)}"><span class="tn">${esc(T[t])}</span><span class="tc">${L.length}</span><span class="tb"><i style="width:${Math.round(k/L.length*100)}%"></i></span><span class="tm">Освоено ${k} из ${L.length}${w?", ошибок "+w:""}</span></button>`}).join("");
 chips("lvl",[[0,"Любая"],[1,"1 базовый"],[2,"2 рабочий"],[3,"3 senior"]],S.lvl,v=>{S.lvl=+v});
 chips("mode",[["smart","Сначала новые и ошибки"],["all","Все вперемешку"],["wrong","Только ошибки"]],S.mode,v=>{S.mode=v});
