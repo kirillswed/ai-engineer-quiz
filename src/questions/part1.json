@@ -4,14 +4,22 @@
     "topic": "llm",
     "level": 1,
     "q": "Что такое токен с точки зрения LLM?",
+    "q_en": "What is a token from an LLM's point of view?",
     "opts": [
       "Одно целое слово, отделённое от соседних слов пробелами или пунктуацией",
       "Один символ Unicode, включая пробелы, цифры и знаки препинания",
       "Слово, часть слова или знак — фрагмент, выделенный tokenizer-ом",
       "Одно предложение, которое модель целиком обрабатывает за один шаг"
     ],
+    "opts_en": [
+      "A single whole word, separated from neighboring words by spaces or punctuation",
+      "A single Unicode character, including spaces, digits and punctuation marks",
+      "A word, part of a word or a symbol: a chunk produced by the tokenizer",
+      "A single sentence that the model processes as a whole in one step"
+    ],
     "a": 2,
     "why": "Tokenizer (обычно на основе BPE) режет текст на частые фрагменты: короткое слово может быть одним токеном, редкое — несколькими. Поэтому число токенов не равно числу слов, а текст на русском часто занимает больше токенов, чем тот же смысл на английском.",
+    "why_en": "The tokenizer (usually BPE-based) splits text into frequent chunks: a short word may be a single token, a rare one several. So the token count isn't the same as the word count, and Russian text often takes more tokens than the same meaning in English.",
     "en": "A token is a subword chunk from the tokenizer, so token counts differ from word counts and vary by language."
   },
   {
@@ -19,14 +27,22 @@
     "topic": "llm",
     "level": 1,
     "q": "Что расходует context window модели в одном запросе?",
+    "q_en": "What uses up a model's context window in a single request?",
     "opts": [
       "Только история диалога; system prompt хранится у провайдера отдельно",
       "Все входные токены (system prompt, история, tools) и токены ответа",
       "Только входные токены; сгенерированный ответ в окно не засчитывается",
       "Только последнее сообщение пользователя и текущий system prompt"
     ],
+    "opts_en": [
+      "Only the conversation history; the provider stores the system prompt separately",
+      "All input tokens (system prompt, history, tools) plus the output tokens",
+      "Only input tokens; the generated answer doesn't count toward the window",
+      "Only the user's latest message and the current system prompt"
+    ],
     "a": 1,
     "why": "Context window — общий лимит на вход и выход: system prompt, история, описания tools, их результаты и сам ответ. Поэтому длинная история и объёмные tool results оставляют меньше места под ответ.",
+    "why_en": "The context window is a shared limit for input and output: the system prompt, history, tool definitions, tool results and the answer itself. So a long history and bulky tool results leave less room for the answer.",
     "en": "The context window covers the whole request plus the generated output, so long histories leave less room for the answer."
   },
   {
@@ -34,14 +50,22 @@
     "topic": "llm",
     "level": 1,
     "q": "На что влияют параметры temperature и top_p?",
+    "q_en": "What do the temperature and top_p parameters affect?",
     "opts": [
       "На максимальную длину ответа: чем выше значение, тем длиннее ответ модели",
       "На случайность выбора токена: ниже — стабильнее, выше — разнообразнее",
       "На долю context window, которую модель использует при генерации ответа",
       "На то, насколько строго модель выполняет инструкции из system prompt"
     ],
+    "opts_en": [
+      "The maximum answer length: the higher the value, the longer the model's answer",
+      "How random token selection is: lower is more stable, higher is more varied",
+      "The share of the context window the model uses when generating an answer",
+      "How strictly the model follows the instructions in the system prompt"
+    ],
     "a": 1,
     "why": "Оба параметра управляют сэмплингом: temperature делает распределение вероятностей более острым или более плоским, top_p оставляет минимальный набор самых вероятных токенов с суммарной вероятностью p. Длину ответа ограничивает max_tokens; у части reasoning-моделей эти параметры вообще недоступны.",
+    "why_en": "Both parameters control sampling: temperature makes the probability distribution sharper or flatter, and top_p keeps the smallest set of most likely tokens whose combined probability reaches p. Answer length is capped by max_tokens; some reasoning models don't expose these parameters at all.",
     "en": "Temperature and top_p control sampling randomness; I keep them low for extraction and classification where consistency matters."
   },
   {
@@ -49,14 +73,22 @@
     "topic": "llm",
     "level": 1,
     "q": "Какую роль играет embedding model в RAG?",
+    "q_en": "What role does the embedding model play in RAG?",
     "opts": [
       "Превращает текст в вектор для поиска фрагментов, близких по смыслу",
       "Генерирует итоговый ответ клиенту на основе найденных фрагментов документа",
       "Сжимает длинный prompt, чтобы уменьшить число входных токенов в запросе",
       "Проверяет готовый ответ модели на hallucinations перед отправкой клиенту"
     ],
+    "opts_en": [
+      "Turns text into a vector to find chunks that are close in meaning",
+      "Generates the final answer for the customer from the retrieved document chunks",
+      "Compresses a long prompt to reduce the number of input tokens in the request",
+      "Checks the model's finished answer for hallucinations before it reaches the customer"
+    ],
     "a": 0,
     "why": "Embedding model не генерирует текст: она отображает текст в вектор так, что близкие по смыслу тексты оказываются рядом. По этим векторам ищут релевантные chunks, а ответ пишет уже генеративная LLM.",
+    "why_en": "An embedding model doesn't generate text: it maps text to a vector so that texts with similar meaning end up close together. These vectors are used to find relevant chunks, and the answer itself is written by a generative LLM.",
     "en": "In RAG the embedding model powers semantic search; a separate generation model writes the answer from retrieved chunks."
   },
   {
@@ -64,14 +96,22 @@
     "topic": "llm",
     "level": 1,
     "q": "Как обычно соотносится цена input и output токенов у провайдеров LLM?",
+    "q_en": "How does the price of input and output tokens usually compare across LLM providers?",
     "opts": [
       "Цена одинаковая: провайдер считает общее число токенов",
       "Input токены дороже: модели нужно прочитать весь контекст",
       "Output токены обычно заметно дороже, чем input токены",
       "Платят только за output, а входные токены бесплатны"
     ],
+    "opts_en": [
+      "Same price: the provider just counts the total number of tokens",
+      "Input tokens cost more: the model has to read the whole context",
+      "Output tokens usually cost noticeably more than input tokens",
+      "You pay only for output tokens; input tokens are free"
+    ],
     "a": 2,
     "why": "Почти у всех провайдеров цена за output токен выше, чем за input. Поэтому длинные ответы и reasoning-токены (они тарифицируются как output) быстро увеличивают счёт, а большой стабильный prompt можно удешевить через prompt caching.",
+    "why_en": "With almost every provider, an output token costs more than an input token. So long answers and reasoning tokens (billed as output) drive up the bill quickly, while a large, stable prompt can be made cheaper with prompt caching.",
     "en": "Output tokens usually cost more than input tokens, so I limit answer length and monitor reasoning-token spend."
   },
   {
@@ -79,14 +119,22 @@
     "topic": "llm",
     "level": 2,
     "q": "Поставили temperature=0, но на один и тот же запрос модель иногда отвечает по-разному. Как это объяснить?",
+    "q_en": "We set temperature=0, but the model sometimes answers the same request differently. How do you explain that?",
     "opts": [
       "Значит, в запрос попадает разный контекст: при одинаковом входе ответ всегда один",
       "Модель дообучается на прошлых запросах, и её ответы постепенно меняются",
       "temperature=0 уменьшает разброс, но не гарантирует полный детерминизм",
       "top_p по умолчанию отменяет действие temperature, его тоже нужно обнулить"
     ],
+    "opts_en": [
+      "The input must differ: identical input always gives the same answer",
+      "The model keeps learning from past requests, so its answers gradually change",
+      "temperature=0 reduces variance but doesn't guarantee full determinism",
+      "top_p overrides temperature by default, so it has to be set to zero too"
+    ],
     "a": 2,
     "why": "Даже при temperature=0 ответы могут отличаться из-за особенностей вычислений на GPU, батчинга и изменений инфраструктуры у провайдера. Поэтому evals и тесты не должны полагаться на точное совпадение строки: проверяют структуру, факты и критерии качества.",
+    "why_en": "Even at temperature=0, answers can differ because of how GPU computations work, batching, and infrastructure changes on the provider's side. So evals and tests shouldn't rely on an exact string match: they check structure, facts and quality criteria.",
     "en": "Temperature zero reduces variance but doesn't guarantee determinism, so my evals check criteria rather than exact string matches."
   },
   {
@@ -94,14 +142,22 @@
     "topic": "llm",
     "level": 2,
     "q": "Команда заменила embedding model на новую с той же размерностью векторов. Что нужно сделать с индексом документов?",
+    "q_en": "The team replaced the embedding model with a new one that has the same vector dimensions. What needs to happen to the document index?",
     "opts": [
       "Ничего: при одинаковой размерности векторы разных моделей совместимы",
       "Пересчитать embeddings всех документов новой моделью и переиндексировать",
       "Пересчитать только новые документы, а старые векторы оставить как есть",
       "Нормализовать старые векторы, чтобы привести их к новой модели"
     ],
+    "opts_en": [
+      "Nothing: with the same dimensions, vectors from different models are compatible",
+      "Re-embed all documents with the new model and rebuild the index",
+      "Re-embed only new documents and leave the old vectors as they are",
+      "Normalize the old vectors to bring them in line with the new model"
+    ],
     "a": 1,
     "why": "У каждой embedding model своё векторное пространство, и совпадение размерности не делает векторы сравнимыми. Если запрос кодирует новая модель, а документы — старая, поиск вернёт нерелевантные результаты, поэтому нужен полный reindex, обычно в новый индекс с последующим переключением.",
+    "why_en": "Each embedding model has its own vector space, and matching dimensions don't make the vectors comparable. If the query is encoded by the new model and the documents by the old one, search returns irrelevant results, so you need a full reindex, usually into a new index followed by a switchover.",
     "en": "Different embedding models produce incompatible vector spaces, so switching models means re-embedding the whole corpus."
   },
   {
@@ -109,14 +165,22 @@
     "topic": "llm",
     "level": 2,
     "q": "Агент отвечает клиентам на вопросы об условиях подписки и иногда выдумывает пункты договора. Что сильнее всего снизит hallucinations?",
+    "q_en": "An agent answers customer questions about subscription terms and sometimes makes up contract clauses. What will reduce hallucinations the most?",
     "opts": [
       "Сделать fine-tuning на всех договорах, чтобы модель запомнила условия подписок",
       "Повысить temperature, чтобы модель перебрала больше вариантов и выбрала лучший",
       "Отвечать только по найденному тексту договора с цитатой, иначе эскалировать",
       "Увеличить max_tokens, чтобы модель подробнее рассуждала перед ответом клиенту"
     ],
+    "opts_en": [
+      "Fine-tune on all the contracts so the model memorizes the subscription terms",
+      "Raise the temperature so the model tries more options and picks the best one",
+      "Answer only from the retrieved contract text with a quote, otherwise escalate",
+      "Increase max_tokens so the model reasons in more detail before answering the customer"
+    ],
     "a": 2,
     "why": "Grounding на найденных фрагментах, обязательные цитаты и право сказать «не знаю» — основные способы снизить hallucinations, а цитаты ещё и позволяют проверить ответ. Fine-tuning не гарантирует точного воспроизведения пунктов и не показывает источник.",
+    "why_en": "Grounding in retrieved chunks, mandatory citations and permission to say \"I don't know\" are the main ways to reduce hallucinations, and citations also let you verify the answer. Fine-tuning doesn't guarantee that clauses are reproduced exactly and doesn't show the source.",
     "en": "I ground answers in retrieved contract text, require citations, and let the agent escalate when no source supports the answer."
   },
   {
@@ -124,14 +188,22 @@
     "topic": "llm",
     "level": 2,
     "q": "Внутренние регламенты компании (тысячи документов) меняются каждый месяц, а ответ должен ссылаться на конкретный документ. Какой подход выбрать?",
+    "q_en": "The company's internal policies (thousands of documents) change every month, and each answer must cite a specific document. Which approach should you choose?",
     "opts": [
       "Ежемесячный fine-tuning модели на новой версии всех документов",
       "RAG: обновлять индекс и передавать в prompt найденные фрагменты",
       "Положить все документы в system prompt и обновлять его раз в месяц",
       "Few-shot prompting с примерами ответов по прошлым версиям регламентов"
     ],
+    "opts_en": [
+      "Monthly fine-tuning of the model on the new version of all documents",
+      "RAG: update the index and pass the retrieved chunks into the prompt",
+      "Put all the documents in the system prompt and update it once a month",
+      "Few-shot prompting with sample answers based on past policy versions"
+    ],
     "a": 1,
     "why": "RAG отделяет знания от модели: обновление — это переиндексация без переобучения, а найденный фрагмент даёт источник для ссылки. Fine-tuning дорогой, медленно обновляется и не даёт ссылки на документ, а тысячи документов не поместятся в system prompt.",
+    "why_en": "RAG separates knowledge from the model: an update is a reindex with no retraining, and the retrieved chunk gives you a source to cite. Fine-tuning is expensive, slow to update and can't point to a document, and thousands of documents won't fit in the system prompt.",
     "en": "For frequently changing knowledge I use RAG: updates mean re-indexing, and retrieved chunks give citable sources."
   },
   {
@@ -139,14 +211,22 @@
     "topic": "llm",
     "level": 2,
     "q": "Нужно извлечь из письма клиента номер заказа, дату покупки и сумму возврата в JSON для API. Как сделать это надёжнее всего?",
+    "q_en": "You need to extract the order number, purchase date and refund amount from a customer's email as JSON for an API. What's the most reliable way to do it?",
     "opts": [
       "Попросить в prompt «верни JSON» и вырезать его из ответа регулярным выражением",
       "Поставить temperature=0: тогда модель всегда вернёт валидный JSON",
       "Дать несколько few-shot примеров JSON и парсить ответ без проверок",
       "Structured outputs с JSON schema, а затем проверить значения в коде"
     ],
+    "opts_en": [
+      "Say \"return JSON\" in the prompt and extract it from the response with a regex",
+      "Set temperature=0: then the model will always return valid JSON",
+      "Provide a few few-shot JSON examples and parse the response without validation",
+      "Structured outputs with a JSON schema, then validate the values in code"
+    ],
     "a": 3,
     "why": "В режиме structured outputs генерация ограничена JSON schema, поэтому ответ соответствует схеме. Но схема не проверяет смысл: номер заказа может не существовать, поэтому значения всё равно валидируют в коде, например через Pydantic.",
+    "why_en": "In structured outputs mode, generation is constrained by the JSON schema, so the response matches the schema. But the schema doesn't check meaning: the order number may not exist, so the values are still validated in code, for example with Pydantic.",
     "en": "I use structured outputs with a JSON schema for format guarantees, then validate business rules in code."
   },
   {
@@ -154,14 +234,22 @@
     "topic": "llm",
     "level": 2,
     "q": "Агент поддержки сервиса доставки отвечает слишком долго. Какой фактор обычно сильнее всего влияет на время одного ответа модели?",
+    "q_en": "A delivery service's support agent takes too long to respond. Which factor usually has the biggest impact on how long a single model response takes?",
     "opts": [
       "Длина system prompt: модель читает входные токены строго по одному",
       "Число output токенов: модель генерирует их последовательно, по одному",
       "Значение temperature: высокая temperature замедляет выбор каждого токена",
       "Формат ответа: JSON генерируется заметно медленнее, чем обычный текст"
     ],
+    "opts_en": [
+      "System prompt length: the model reads input tokens strictly one by one",
+      "Output token count: the model generates them sequentially, one by one",
+      "Temperature value: a high temperature slows down picking each token",
+      "Response format: JSON is generated noticeably slower than plain text"
+    ],
     "a": 1,
     "why": "Входные токены обрабатываются параллельно (prefill), а выходные генерируются по одному, поэтому длина ответа и размер модели — главные драйверы latency. Длинный вход тоже влияет, особенно на time to first token, но обычно слабее; в агенте добавляется число последовательных вызовов модели в loop.",
+    "why_en": "Input tokens are processed in parallel (prefill), while output tokens are generated one at a time, so response length and model size are the main drivers of latency. Long input matters too, especially for time to first token, but usually less; in an agent, the number of sequential model calls in the loop adds up as well.",
     "en": "Latency is driven mostly by output length and model size, plus the number of sequential model calls in the agent loop."
   },
   {
@@ -169,14 +257,22 @@
     "topic": "llm",
     "level": 2,
     "q": "Что даёт включение streaming в чате с клиентом?",
+    "q_en": "What does turning on streaming give you in a customer chat?",
     "opts": [
       "Клиент раньше видит начало ответа; время генерации и цена те же",
       "Модель генерирует ответ быстрее, потому что отдаёт токены частями",
       "Стоимость запроса снижается: токены оплачиваются по мере отправки",
       "Ответ становится точнее: модель может исправлять уже отправленный текст"
     ],
+    "opts_en": [
+      "The reply starts showing sooner; generation time and cost are unchanged",
+      "The model generates the answer faster because it sends tokens in parts",
+      "Lower request cost: tokens are billed progressively as they're sent",
+      "The answer gets more accurate: the model can fix text it has already sent"
+    ],
     "a": 0,
     "why": "Streaming снижает воспринимаемую задержку: текст появляется через time to first token, а не после генерации всего ответа. Сама генерация не ускоряется и не дешевеет. Минус: проверить весь ответ output guardrail-ом до показа клиенту сложнее.",
+    "why_en": "Streaming reduces perceived latency: text appears after time to first token instead of after the whole answer is generated. Generation itself doesn't get faster or cheaper. The downside: it's harder to check the full answer with an output guardrail before the customer sees it.",
     "en": "Streaming improves perceived latency through faster time to first token; total generation time and cost stay the same."
   },
   {
@@ -184,14 +280,22 @@
     "topic": "llm",
     "level": 3,
     "q": "Вся документация продукта (около 300 страниц) помещается в context window. Почему всё равно часто выбирают RAG, а не передачу всего текста в каждом запросе?",
+    "q_en": "The entire product documentation (about 300 pages) fits in the context window. Why do teams still often choose RAG over sending the full text with every request?",
     "opts": [
       "Модель читает только начало длинного контекста, остальное отбрасывается",
       "Длинный контекст влияет только на latency, на стоимость он не влияет",
       "Длинный контекст нельзя совмещать с system prompt и tools в одном запросе",
       "Запрос дороже и медленнее, а детали в длинном контексте модель может упустить"
     ],
+    "opts_en": [
+      "The model reads only the beginning of a long context and discards the rest",
+      "A long context affects only latency, not the cost of the request",
+      "A long context can't be combined with a system prompt and tools in one request",
+      "It's pricier and slower, and the model can miss details in a long context"
+    ],
     "a": 3,
     "why": "Весь контекст оплачивается и обрабатывается в каждом запросе, а качество на длинном контексте может проседать (эффект lost in the middle). RAG передаёт только релевантные фрагменты и позволяет фильтровать документы по правам доступа; prompt caching снижает цену, но не решает проблему качества.",
+    "why_en": "The full context is billed and processed on every request, and quality on long contexts can degrade (the lost-in-the-middle effect). RAG passes only relevant chunks and lets you filter documents by access rights; prompt caching lowers the cost but doesn't fix the quality problem.",
     "en": "Even if documents fit, long contexts cost more, add latency and can hurt recall, so I retrieve only relevant chunks."
   },
   {
@@ -199,14 +303,22 @@
     "topic": "llm",
     "level": 3,
     "q": "Есть две задачи: классифицировать 50 тысяч писем в день по пяти категориям и разбирать сложные спорные случаи по нескольким пунктам договора. Где оправдана reasoning-модель?",
+    "q_en": "There are two tasks: classifying 50,000 emails a day into five categories, and working through complex disputed cases against several contract clauses. Where is a reasoning model justified?",
     "opts": [
       "Для обеих: reasoning-модель всегда точнее и в итоге выходит дешевле",
       "Для классификации: при большом объёме важнее всего точность",
       "Для сложных случаев; для классификации хватит быстрой недорогой модели",
       "Ни для одной: reasoning нужен только для задач по математике и коду"
     ],
+    "opts_en": [
+      "For both: a reasoning model is always more accurate and ends up cheaper",
+      "For classification: at high volume, accuracy matters most of all",
+      "For complex cases; a fast, inexpensive model is enough for classification",
+      "For neither: reasoning is only needed for math and coding tasks"
+    ],
     "a": 2,
     "why": "Reasoning-модели тратят дополнительные thinking-токены и время, и это окупается на многошаговом анализе: сверить факты случая с несколькими пунктами и исключениями. Для простой массовой классификации они в основном добавляют cost и latency, и выигрыш нужно доказать на evals.",
+    "why_en": "Reasoning models spend extra thinking tokens and time, and that pays off in multi-step analysis such as checking the facts of a case against several clauses and exceptions. For simple high-volume classification they mostly add cost and latency, and any gain has to be proven with evals.",
     "en": "I use reasoning models for multi-step analysis where accuracy justifies extra tokens and latency, not for simple high-volume classification."
   },
   {
@@ -214,14 +326,22 @@
     "topic": "llm",
     "level": 3,
     "q": "В каком случае fine-tuning оправдан лучше, чем prompting или RAG?",
+    "q_en": "When is fine-tuning a better fit than prompting or RAG?",
     "opts": [
       "Нужно добавить в модель новые факты, которые меняются каждую неделю",
       "Нужно, чтобы модель видела только документы, доступные этому клиенту",
       "Нужен стабильный формат или стиль в узкой задаче, и prompting не справляется",
       "Нужно, чтобы модель ссылалась на конкретный пункт документа в ответе"
     ],
+    "opts_en": [
+      "You need to add new facts to the model, and they change every week",
+      "You need the model to see only documents this customer has access to",
+      "You need a stable format or style on a narrow task, and prompting falls short",
+      "You need the model to cite a specific clause of a document in its answer"
+    ],
     "a": 2,
     "why": "Fine-tuning хорошо закрепляет поведение — формат, стиль, решение узкой задачи на наборе качественных примеров — и иногда позволяет заменить большую модель меньшей. Для часто меняющихся знаний, ссылок на источник и контроля доступа лучше RAG, а начинать стоит с prompting и evals.",
+    "why_en": "Fine-tuning is good at locking in behavior (format, style, solving a narrow task) from a set of high-quality examples, and sometimes lets you replace a large model with a smaller one. For frequently changing knowledge, source citations and access control, RAG is the better choice, and you should start with prompting and evals.",
     "en": "Fine-tuning shapes behavior and format; for changing knowledge, citations or access control I rely on RAG."
   },
   {
@@ -229,14 +349,22 @@
     "topic": "llm",
     "level": 3,
     "q": "В system prompt агента написано «Никогда не раскрывай данные других клиентов», а retrieval ищет по документам всех клиентов банка. В чём проблема?",
+    "q_en": "The agent's system prompt says \"Never disclose other customers' data,\" but retrieval searches the documents of all the bank's customers. What's the problem?",
     "opts": [
       "Проблемы нет: инструкции из system prompt модель выполняет с гарантией",
       "System prompt — не защита: права нужно проверять в retrieval, до модели",
       "Правило нужно перенести в user message, там у него выше приоритет",
       "Правило нужно повторить в начале и в конце system prompt для надёжности"
     ],
+    "opts_en": [
+      "No problem: the model is guaranteed to follow instructions in the system prompt",
+      "A system prompt isn't security: check access in retrieval, before the model",
+      "The rule should move to the user message, where it has higher priority",
+      "Repeat the rule at the start and end of the system prompt for reliability"
+    ],
     "a": 1,
     "why": "System prompt задаёт поведение и имеет приоритет над сообщениями пользователя, но prompt injection или ошибка модели могут его обойти. Чужие данные вообще не должны попадать в контекст, поэтому retrieval фильтрует документы по правам текущего пользователя.",
+    "why_en": "The system prompt sets behavior and takes priority over user messages, but prompt injection or a model error can get around it. Other customers' data shouldn't reach the context at all, so retrieval filters documents by the current user's permissions.",
     "en": "The system prompt guides behavior but isn't a security boundary; access control happens in retrieval before data reaches the model."
   },
   {
@@ -244,14 +372,22 @@
     "topic": "agents",
     "level": 1,
     "q": "Из чего состоит описание tool, которое приложение передаёт модели?",
+    "q_en": "What makes up the tool definition that the application passes to the model?",
     "opts": [
       "Имя функции и её исходный код, который модель выполнит сама",
       "Имя, описание на естественном языке и JSON schema параметров",
       "URL endpoint, HTTP-метод и токен доступа к нужному внешнему сервису",
       "Только имя функции и пример ответа, который она возвращает"
     ],
+    "opts_en": [
+      "The function name and its source code, which the model runs itself",
+      "A name, a natural-language description and a JSON schema for the parameters",
+      "The endpoint URL, the HTTP method and an access token for the external service",
+      "Only the function name and an example of the response it returns"
+    ],
     "a": 1,
     "why": "Модель видит только имя, описание и JSON schema аргументов и по ним решает, когда и с какими аргументами вызвать tool. Реализация, URL и секреты остаются в коде приложения.",
+    "why_en": "The model sees only the name, the description and the JSON schema of the arguments, and uses them to decide when to call the tool and with what arguments. The implementation, URLs and secrets stay in the application code.",
     "en": "A tool is a name, a description and a JSON schema; implementation and credentials stay in application code."
   },
   {
@@ -259,14 +395,22 @@
     "topic": "agents",
     "level": 1,
     "q": "Модель в ответе запросила вызов твоего tool get_order. Кто выполняет этот вызов?",
+    "q_en": "In its response, the model requested a call to your get_order tool. Who executes that call?",
     "opts": [
       "Сервер провайдера LLM: он сам вызывает функцию из твоего кода",
       "Сама модель: она запускает функцию в своей среде выполнения",
       "Браузер клиента: он получает вызов и выполняет его напрямую",
       "Код приложения: модель вернула только имя tool и аргументы"
     ],
+    "opts_en": [
+      "The LLM provider's server: it calls the function in your code itself",
+      "The model itself: it runs the function in its own runtime environment",
+      "The customer's browser: it receives the call and executes it directly",
+      "Application code: the model returned only the tool name and arguments"
+    ],
     "a": 3,
     "why": "При tool calling модель только формирует запрос: имя tool и аргументы. Приложение решает, разрешён ли вызов, проверяет аргументы, выполняет его и возвращает результат модели. Исключение — встроенные server-side tools провайдера, но get_order — твой собственный tool.",
+    "why_en": "With tool calling, the model only produces the request: the tool name and arguments. The application decides whether the call is allowed, validates the arguments, executes it and returns the result to the model. The exception is the provider's built-in server-side tools, but get_order is your own tool.",
     "en": "The model only proposes a tool call; my code validates, authorizes and executes it, then returns the result."
   },
   {
@@ -274,14 +418,22 @@
     "topic": "agents",
     "level": 1,
     "q": "Когда обычно завершается agent loop?",
+    "q_en": "When does an agent loop usually end?",
     "opts": [
       "Сразу после первого вызова tool и получения от него результата",
       "Когда tool вернул пустой результат или сообщение об ошибке",
       "Когда модель отвечает без запросов tool или срабатывает лимит",
       "Когда модель вызвала каждый из доступных ей tools хотя бы по разу"
     ],
+    "opts_en": [
+      "Right after the first tool call, once its result comes back",
+      "When a tool returns an empty result or an error message",
+      "When the model answers without tool calls or a limit kicks in",
+      "When the model has called each of its available tools at least once"
+    ],
     "a": 2,
     "why": "Loop: вызвать модель, выполнить запрошенные tools, вернуть результаты, повторить. Он заканчивается, когда модель даёт финальный ответ без tool calls, или когда сработал лимит итераций, времени или бюджета.",
+    "why_en": "The loop is: call the model, run the tools it requested, return the results, repeat. It ends when the model gives a final answer without tool calls, or when an iteration, time or budget limit is hit.",
     "en": "The loop runs until the model returns a final answer without tool calls, or a limit like max iterations stops it."
   },
   {
@@ -289,14 +441,22 @@
     "topic": "agents",
     "level": 1,
     "q": "Чем agent отличается от workflow в LLM-системе?",
+    "q_en": "How is an agent different from a workflow in an LLM system?",
     "opts": [
       "В agent шаги и tools выбирает модель, в workflow шаги заданы кодом",
       "Agent всегда использует несколько моделей, а workflow — только одну",
       "Workflow работает без LLM, а agent — любая система, в которой есть LLM",
       "Agent отвечает текстом, а workflow возвращает только структурированный JSON"
     ],
+    "opts_en": [
+      "Agent: the model picks steps and tools; workflow: steps are set in code",
+      "An agent always uses multiple models, while a workflow uses only one model",
+      "A workflow runs without an LLM, while an agent is any system that has an LLM",
+      "An agent responds with text, while a workflow returns only structured JSON"
+    ],
     "a": 0,
     "why": "В workflow последовательность шагов и ветвления зашиты в код, а LLM вызывается на отдельных шагах. В agent модель динамически решает, какие tools вызывать и когда остановиться: это гибче, но менее предсказуемо и дороже.",
+    "why_en": "In a workflow, the sequence of steps and the branching are hardcoded, and the LLM is called at specific steps. In an agent, the model dynamically decides which tools to call and when to stop: that's more flexible, but less predictable and more expensive.",
     "en": "In a workflow code defines the steps; in an agent the model decides the next action and when it's done."
   },
   {
@@ -304,14 +464,22 @@
     "topic": "agents",
     "level": 1,
     "q": "Tool get_ticket вернул ошибку «ticket not found». Что обычно правильно сделать?",
+    "q_en": "The get_ticket tool returned a \"ticket not found\" error. What's usually the right thing to do?",
     "opts": [
       "Прервать весь agent loop и сразу вернуть клиенту ошибку 500 без пояснений",
       "Повторять тот же вызов в цикле, пока tool не вернёт результат",
       "Скрыть ошибку и вернуть модели пустой результат как успешный",
       "Вернуть ошибку модели как tool result, чтобы она решила, что делать"
     ],
+    "opts_en": [
+      "Kill the whole agent loop and send the customer a 500 error with no explanation",
+      "Retry the same call in a loop until the tool returns a result",
+      "Hide the error and return an empty result to the model as a success",
+      "Return the error to the model as a tool result so it can decide what to do"
+    ],
     "a": 3,
     "why": "Ошибка — тоже информация: из tool result с пометкой ошибки модель понимает, что пошло не так, и может уточнить номер у клиента или выбрать другой tool. Пустой «успешный» результат провоцирует hallucinations, а повтор того же вызова ничего не исправит.",
+    "why_en": "An error is information too: from a tool result marked as an error, the model understands what went wrong and can ask the customer to confirm the number or pick a different tool. An empty \"successful\" result invites hallucinations, and repeating the same call won't fix anything.",
     "en": "I return tool errors to the model as clear tool results so it can fix arguments or explain the problem."
   },
   {
@@ -319,14 +487,22 @@
     "topic": "agents",
     "level": 2,
     "q": "Модель в одном ответе запросила три tool calls: заказ, статус доставки и данные клиента. Как вернуть результаты?",
+    "q_en": "In a single response, the model requested three tool calls: the order, the delivery status and the customer's details. How should you return the results?",
     "opts": [
       "Вернуть только первый результат и ждать, пока модель запросит остальные",
       "Отправлять каждый результат отдельным запросом к модели, один за другим",
       "Выполнить все три и вернуть все результаты вместе, каждый со своим id",
       "Склеить результаты в одну строку без id, модель сама их разберёт"
     ],
+    "opts_en": [
+      "Return only the first result and wait for the model to request the rest",
+      "Send each result in a separate request to the model, one after another",
+      "Run all three and return all the results together, each with its own id",
+      "Merge the results into one string without ids; the model will sort it out"
+    ],
     "a": 2,
     "why": "Каждый tool result связывается с запросом по id вызова, и API ожидает результаты на все запрошенные вызовы перед следующим шагом. Сами вызовы можно выполнять параллельно, если они независимы; ошибку одного из них тоже возвращают, а не выбрасывают.",
+    "why_en": "Each tool result is linked to its request by the call id, and the API expects results for all requested calls before the next step. The calls themselves can run in parallel if they're independent; if one of them fails, its error is returned too, not dropped.",
     "en": "For parallel tool calls I run them concurrently and return every result together, each matched to its tool call id."
   },
   {
@@ -334,14 +510,22 @@
     "topic": "agents",
     "level": 2,
     "q": "Агент путает tools get_subscription и get_invoice и часто вызывает не тот. Что сделать в первую очередь?",
+    "q_en": "The agent mixes up the get_subscription and get_invoice tools and often calls the wrong one. What should you do first?",
     "opts": [
       "Уточнить имена и описания: что делает каждый tool и когда его вызывать",
       "Повысить temperature, чтобы модель пробовала разные tools",
       "Добавить retry: при неверном вызове повторять тот же запрос к модели",
       "Перейти на модель с большим context window, чтобы она видела больше"
     ],
+    "opts_en": [
+      "Clarify names and descriptions: what each tool does and when to use it",
+      "Raise the temperature so the model tries different tools",
+      "Add a retry: on a wrong call, send the same request to the model again",
+      "Switch to a model with a larger context window so it sees more"
+    ],
     "a": 0,
     "why": "Модель выбирает tool только по имени, описанию и схеме, поэтому description — это фактически часть prompt. Хорошее описание говорит, что tool возвращает, когда его использовать и чем он отличается от похожих.",
+    "why_en": "The model picks a tool based only on its name, description and schema, so the description is effectively part of the prompt. A good description says what the tool returns, when to use it and how it differs from similar tools.",
     "en": "Tool descriptions are prompts: I state what each tool does, when to use it and how it differs from similar ones."
   },
   {
@@ -349,14 +533,22 @@
     "topic": "agents",
     "level": 2,
     "q": "Для tool create_refund включён strict-режим JSON schema. Что всё равно нужно проверить в коде перед выполнением?",
+    "q_en": "Strict JSON schema mode is enabled for the create_refund tool. What do you still need to check in code before executing the call?",
     "opts": [
       "Что аргументы — синтаксически валидный JSON, пригодный для парсинга",
       "Что в аргументах есть все поля, отмеченные в схеме как required",
       "Что типы полей совпадают со схемой: строки — строки, числа — числа",
       "Бизнес-правила: заказ существует, принадлежит клиенту, сумма в лимите"
     ],
+    "opts_en": [
+      "That the arguments are syntactically valid JSON that can be parsed",
+      "That the arguments contain all fields marked as required in the schema",
+      "That field types match the schema: strings are strings, numbers are numbers",
+      "Business rules: order exists, belongs to the customer, amount within limit"
+    ],
     "a": 3,
     "why": "Strict-режим гарантирует форму аргументов: валидный JSON, обязательные поля и типы. Но он не знает, существует ли заказ и может ли этот клиент оформить возврат, поэтому бизнес-валидация и проверка прав остаются в коде.",
+    "why_en": "Strict mode guarantees the shape of the arguments: valid JSON, required fields and types. But it doesn't know whether the order exists or whether this customer is allowed to request a refund, so business validation and permission checks stay in code.",
     "en": "Strict schemas guarantee argument shape, not correctness, so I still validate business rules and permissions before execution."
   },
   {
@@ -364,14 +556,22 @@
     "topic": "agents",
     "level": 2,
     "q": "Агент иногда зацикливается: снова и снова вызывает search_articles с похожими запросами. Какая защита нужна в первую очередь?",
+    "q_en": "The agent sometimes gets stuck in a loop, calling search_articles again and again with similar queries. What safeguard do you need first?",
     "opts": [
       "Лимит итераций и таймауты с выходом в частичный ответ или эскалацию",
       "Больший context window, чтобы в него помещались все итерации поиска",
       "temperature=0, чтобы модель перестала повторять одни и те же вызовы",
       "Удалить search_articles и передавать все статьи прямо в system prompt"
     ],
+    "opts_en": [
+      "An iteration cap and timeouts, then a partial answer or escalation",
+      "A larger context window so every search iteration fits into it",
+      "Set temperature=0 so the model stops making the same calls",
+      "Remove search_articles and put all articles directly in the system prompt"
+    ],
     "a": 0,
     "why": "Модель не гарантирует, что остановится сама, поэтому loop ограничивают по числу шагов, времени и бюджету токенов, а tools — по таймаутам. При срабатывании лимита агент должен корректно завершиться, а причину зацикливания потом ищут по traces.",
+    "why_en": "Nothing guarantees the model will stop on its own, so the loop is capped by number of steps, time and token budget, and tools by timeouts. When a limit is hit, the agent should exit gracefully, and the cause of the loop is investigated later in the traces.",
     "en": "Every agent loop has max iterations, timeouts and a token budget, with a graceful fallback such as escalation."
   },
   {
@@ -379,14 +579,22 @@
     "topic": "agents",
     "level": 2,
     "q": "Вызов create_transfer упал по таймауту, но перевод на самом деле прошёл. После повтора у клиента два перевода. Как это исправить?",
+    "q_en": "A create_transfer call timed out, but the transfer actually went through. After the retry, the customer has two transfers. How do you fix this?",
     "opts": [
       "Передавать idempotency key, чтобы сервис отбрасывал дубликаты",
       "Полностью отключить retry для всех tools, которые меняют данные",
       "Попросить модель перед переводом проверить, не было ли такого перевода",
       "Увеличить таймаут, чтобы ответ сервиса всегда успевал прийти"
     ],
+    "opts_en": [
+      "Pass an idempotency key so the service discards duplicates",
+      "Turn off retries completely for all tools that modify data",
+      "Ask the model to check whether such a transfer was already made",
+      "Raise the timeout so the service response always arrives in time"
+    ],
     "a": 0,
     "why": "Write-tools должны быть idempotent: ключ формирует приложение, а не модель, и повтор с тем же ключом возвращает уже созданный перевод. Проверка «был ли уже перевод» через модель не защищает от гонок, а отказ от retry меняет дубликаты на потерянные запросы.",
+    "why_en": "Write tools should be idempotent: the key is generated by the application, not the model, and a retry with the same key returns the transfer that was already created. Having the model check \"was there already a transfer\" doesn't protect against race conditions, and dropping retries just trades duplicates for lost requests.",
     "en": "Write tools take an idempotency key generated by the application, so retries never create duplicate transfers."
   },
   {
@@ -394,14 +602,22 @@
     "topic": "agents",
     "level": 2,
     "q": "Tool get_bookings принимает customer_id, и модель заполняет его из диалога. В чём главный риск и как его убрать?",
+    "q_en": "The get_bookings tool takes a customer_id, and the model fills it in from the conversation. What's the main risk, and how do you remove it?",
     "opts": [
       "Модель может ошибиться в формате id; нужно добавить regex в JSON schema",
       "Риск утечки чужих данных; customer_id брать из authenticated session",
       "Растёт расход токенов; customer_id лучше держать в system prompt",
       "Модель может забыть id; клиенту нужно повторять его в каждом сообщении"
     ],
+    "opts_en": [
+      "The model may get the id format wrong; add a regex to the JSON schema",
+      "Exposing others' data; take customer_id from the authenticated session",
+      "Token usage goes up; customer_id is better kept in the system prompt",
+      "The model may forget the id; the customer must repeat it in every message"
+    ],
     "a": 1,
     "why": "Через prompt injection или по ошибке модель может подставить чужой customer_id и получить чужие бронирования. Идентичность клиента — результат аутентификации, поэтому код сам берёт customer_id из authenticated session, а номер брони от модели проверяет на принадлежность этому клиенту.",
+    "why_en": "Through prompt injection or by mistake, the model can substitute someone else's customer_id and get their bookings. Customer identity comes from authentication, so the code itself takes customer_id from the authenticated session and checks that any booking number from the model belongs to this customer.",
     "en": "Customer identity comes from the authenticated session in code, never from model-generated tool arguments."
   },
   {
@@ -409,14 +625,22 @@
     "topic": "agents",
     "level": 2,
     "q": "Tool search_documents возвращает 50 полных документов в JSON, и агент стал работать медленнее и хуже. Что изменить?",
+    "q_en": "The search_documents tool returns 50 full documents as JSON, and the agent has become slower and less accurate. What should you change?",
     "opts": [
       "Перейти на модель с самым большим context window, чтобы всё помещалось",
       "Возвращать компактно: top-k фрагментов, нужные поля и пагинацию",
       "Кодировать результат в base64, чтобы он занимал меньше токенов в контексте",
       "Переносить результаты поиска в system prompt, там они обрабатываются дешевле"
     ],
+    "opts_en": [
+      "Switch to the model with the largest context window so everything fits",
+      "Keep it compact: top-k chunks, the fields you need, and pagination",
+      "Encode the result in base64 so it takes up fewer tokens in the context",
+      "Move the search results into the system prompt, where they're cheaper to process"
+    ],
     "a": 1,
     "why": "Tool results остаются в контексте и снова отправляются модели на каждой следующей итерации loop, а лишний шум мешает найти нужное. Tool стоит проектировать под модель: только релевантные поля, ограниченный объём, при необходимости пагинация или отдельный tool для деталей.",
+    "why_en": "Tool results stay in the context and are sent to the model again on every later iteration of the loop, and extra noise makes it harder to find what matters. Design the tool for the model: only relevant fields, a bounded size and, if needed, pagination or a separate tool for details.",
     "en": "I design tool outputs for the model: concise, relevant fields with pagination, because every result consumes context."
   },
   {
@@ -424,14 +648,22 @@
     "topic": "agents",
     "level": 3,
     "q": "Оформление возврата товара всегда идёт по одним и тем же четырём шагам в фиксированном порядке. Как лучше построить решение?",
+    "q_en": "Processing a product return always follows the same four steps in a fixed order. What's the best way to build the solution?",
     "opts": [
       "Автономный agent со всеми tools: он сам найдёт лучший порядок шагов",
       "Multi-agent систему, где каждый из четырёх шагов выполняет свой agent",
       "Один agent с длинным system prompt, где перечислены все четыре шага",
       "Workflow в коде, а LLM вызывать только на шагах, где нужен анализ текста"
     ],
+    "opts_en": [
+      "An autonomous agent with all tools; it figures out the best step order",
+      "A multi-agent system where each of the four steps gets its own agent",
+      "A single agent with a long system prompt listing all four steps",
+      "A workflow in code, calling the LLM only on steps that need text analysis"
+    ],
     "a": 3,
     "why": "Если шаги известны заранее, workflow дешевле, быстрее, предсказуемее и проще тестируется. Agent оправдан, когда путь решения нельзя задать заранее; здесь лишняя автономия добавит только cost, latency и риск ошибок.",
+    "why_en": "When the steps are known in advance, a workflow is cheaper, faster, more predictable and easier to test. An agent is justified when the solution path can't be defined upfront; here the extra autonomy would only add cost, latency and risk of errors.",
     "en": "If the steps are known upfront, I build a deterministic workflow; agents are for tasks where the path can't be predefined."
   },
   {
@@ -439,14 +671,22 @@
     "topic": "agents",
     "level": 3,
     "q": "Агент может вызывать tool issue_refund для возврата денег за подписку. Как правильно добавить human-in-the-loop?",
+    "q_en": "The agent can call an issue_refund tool to refund a subscription. What's the right way to add human-in-the-loop?",
     "opts": [
       "В system prompt велеть модели спрашивать подтверждение у клиента перед возвратом",
       "Выполнять возврат сразу, а сотрудник проверит его позже и при необходимости отменит",
       "Пропускать возврат без человека, если модель оценила свою уверенность выше 0.9",
       "Код ставит вызов на паузу до решения сотрудника и пишет решение в audit log"
     ],
+    "opts_en": [
+      "Tell the model in the system prompt to get the customer's OK before refunding",
+      "Refund immediately; an employee checks it later and reverses it if needed",
+      "Process the refund without a human if the model rates its confidence above 0.9",
+      "Code pauses the call until an employee decides, and writes it to the audit log"
+    ],
     "a": 3,
     "why": "Approval должен быть принудительным и вне модели: код перехватывает tool call до выполнения, сотрудник видит аргументы и контекст, а решение и его автор фиксируются в audit log. Инструкция в prompt не гарантирует, что модель спросит, а самооценка уверенности модели плохо откалибрована.",
+    "why_en": "Approval has to be enforced, and outside the model: code intercepts the tool call before execution, the employee sees the arguments and context, and the decision and who made it are recorded in the audit log. An instruction in the prompt doesn't guarantee the model will ask, and the model's self-assessed confidence is poorly calibrated.",
     "en": "Sensitive tool calls are paused in code until a human approves, and every decision is recorded in the audit log."
   },
   {
@@ -454,14 +694,22 @@
     "topic": "agents",
     "level": 3,
     "q": "Как разумно разделить обработку ошибок tools между кодом и моделью?",
+    "q_en": "What's a sensible way to split tool error handling between code and the model?",
     "opts": [
       "Сетевые сбои повторять в коде с backoff, ошибки аргументов отдавать модели",
       "Все ошибки возвращать модели: она сама решит, нужен ли повторный вызов tool",
       "Все ошибки обрабатывать в коде: модели не нужно знать о сбоях tools",
       "Ошибки аргументов повторять в коде, а сетевые сбои отдавать модели на разбор"
     ],
+    "opts_en": [
+      "Retry network failures in code with backoff; pass argument errors to the model",
+      "Return all errors to the model; it decides on its own whether to retry the tool",
+      "Handle all errors in code: the model doesn't need to know about tool failures",
+      "Retry argument errors in code, and pass network failures to the model to handle"
+    ],
     "a": 0,
     "why": "Транзиентный сбой модель исправить не может, поэтому его повторяют в коде с backoff, а для write-tools — только с idempotency key. Ошибку валидации или «заказ не найден» может исправить только модель, поэтому её возвращают как tool result с понятным текстом.",
+    "why_en": "The model can't fix a transient failure, so it's retried in code with backoff, and for write tools only with an idempotency key. A validation error or \"order not found\" can only be fixed by the model, so it's returned as a tool result with a clear message.",
     "en": "Transient failures are retried in code with backoff; validation and business errors go back to the model to fix."
   },
   {
@@ -469,14 +717,22 @@
     "topic": "agents",
     "level": 3,
     "q": "У агента 60 tools на все процессы банка, и он всё чаще выбирает не тот tool. Какое решение лучше?",
+    "q_en": "The agent has 60 tools covering all of the bank's processes, and it picks the wrong tool more and more often. What's the better solution?",
     "opts": [
       "Поставить temperature=0, чтобы выбор tool стал стабильным и точным",
       "Перенести описания всех tools в system prompt одним общим списком",
       "Сократить описания tools до одной строки, чтобы модель меньше путалась",
       "Разбить на агентов по доменам или давать только tools, нужные шагу"
     ],
+    "opts_en": [
+      "Set temperature=0 so tool selection becomes stable and accurate",
+      "Move all tool descriptions into the system prompt as one combined list",
+      "Cut tool descriptions down to one line so the model gets less confused",
+      "Split into agents by domain, or expose only the tools each step needs"
+    ],
     "a": 3,
     "why": "Чем больше похожих tools, тем выше шанс ошибки выбора и тем больше токенов уходит на их описания. Обычно помогает маршрутизация: orchestrator передаёт задачу агенту с небольшим набором tools своего домена, либо tools подбираются под конкретный шаг.",
+    "why_en": "The more similar tools there are, the higher the chance of picking the wrong one and the more tokens their descriptions consume. Routing usually helps: an orchestrator hands the task to an agent with a small set of tools for its domain, or tools are selected for the specific step.",
     "en": "With many tools I route to specialized agents or load a relevant subset, so each step sees only a few well-described tools."
   },
   {
@@ -484,14 +740,22 @@
     "topic": "frameworks",
     "level": 1,
     "q": "Зачем в Claude Agent SDK нужны subagents?",
+    "q_en": "What are subagents for in the Claude Agent SDK?",
     "opts": [
       "Решить подзадачу в отдельном контексте и вернуть главному агенту итог",
       "Кэшировать ответы модели, чтобы не платить за повторные запросы",
       "Хранить долговременную память агента между разными сессиями клиента",
       "Распределить нагрузку между несколькими API-ключами одного аккаунта"
     ],
+    "opts_en": [
+      "To solve a subtask in its own context and hand the result to the main agent",
+      "To cache model responses so you don't have to pay for repeated requests",
+      "To store the agent's long-term memory between different customer sessions",
+      "To spread the load across several API keys belonging to one account"
+    ],
     "a": 0,
     "why": "Subagent работает в своём context window, со своим prompt и набором tools. Главный агент получает только результат, поэтому его контекст не засоряется промежуточными шагами, а независимые subagents можно запускать параллельно.",
+    "why_en": "A subagent runs in its own context window, with its own prompt and set of tools. The main agent receives only the result, so its context isn't cluttered with intermediate steps, and independent subagents can run in parallel.",
     "en": "Subagents run focused tasks in their own context and return only results, keeping the main agent's context clean."
   },
   {
@@ -499,14 +763,22 @@
     "topic": "frameworks",
     "level": 1,
     "q": "Что такое handoff в OpenAI Agents SDK?",
+    "q_en": "What is a handoff in the OpenAI Agents SDK?",
     "opts": [
       "Параллельный вызов нескольких tools в одном ответе модели",
       "Сохранение истории сессии во внешнюю базу данных между запусками",
       "Передача разговора другому, более специализированному агенту",
       "Проверка входного сообщения до того, как его получит агент"
     ],
+    "opts_en": [
+      "Calling several tools in parallel within a single model response",
+      "Saving session history to an external database between runs",
+      "Passing the conversation to another, more specialized agent",
+      "Checking an incoming message before the agent receives it"
+    ],
     "a": 2,
     "why": "Handoff позволяет агенту передать управление другому агенту: например, triage-агент передаёт вопрос о списании денег агенту по billing, и дальше отвечает уже он. Для модели handoff выглядит как ещё один tool. Проверка входа — это input guardrail, а хранение истории — sessions.",
+    "why_en": "A handoff lets an agent transfer control to another agent: for example, a triage agent passes a question about a charge to the billing agent, which then takes over the conversation. To the model, a handoff looks like just another tool. Checking input is the job of an input guardrail, and storing history is what sessions do.",
     "en": "A handoff transfers the conversation to a specialized agent, which then continues the dialogue with the user."
   },
   {
@@ -514,14 +786,22 @@
     "topic": "frameworks",
     "level": 1,
     "q": "Как устроено приложение на LangGraph?",
+    "q_en": "How is a LangGraph application structured?",
     "opts": [
       "Цепочка prompt-шаблонов, выполняемых строго линейно, без циклов",
       "Group chat агентов, где следующего говорящего выбирает модель-модератор",
       "Набор plugins, которые модель вызывает напрямую, без описания переходов",
       "Общий state, nodes-функции, которые его обновляют, и edges между ними"
     ],
+    "opts_en": [
+      "A chain of prompt templates executed strictly linearly, with no loops",
+      "A group chat of agents where a moderator model picks the next speaker",
+      "A set of plugins the model calls directly, without describing transitions",
+      "A shared state, node functions that update it, and edges between them"
+    ],
     "a": 3,
     "why": "В StateGraph nodes — это функции, которые получают типизированный state и возвращают обновления. Edges задают переходы, conditional edges выбирают следующий node по state, а циклы разрешены, поэтому на графе строят и agent loop.",
+    "why_en": "In a StateGraph, nodes are functions that receive a typed state and return updates. Edges define transitions, conditional edges pick the next node based on the state, and cycles are allowed, so you can build an agent loop on the graph as well.",
     "en": "LangGraph models an app as a StateGraph: shared typed state, nodes that update it, and edges, including conditional ones."
   },
   {
@@ -529,14 +809,22 @@
     "topic": "frameworks",
     "level": 1,
     "q": "Какое описание AutoGen (AG2) и Semantic Kernel верное?",
+    "q_en": "Which description of AutoGen (AG2) and Semantic Kernel is correct?",
     "opts": [
       "AutoGen — векторная база для RAG; Semantic Kernel — сервис для fine-tuning моделей",
       "AutoGen — граф с checkpointer; Semantic Kernel — визуальный UI для настройки prompts",
       "AutoGen — платформа для evals; Semantic Kernel — библиотека только для C#",
       "AutoGen — диалоги нескольких агентов; Semantic Kernel — SDK Microsoft с plugins"
     ],
+    "opts_en": [
+      "AutoGen: a vector database for RAG; Semantic Kernel: a service for fine-tuning models",
+      "AutoGen: a graph with a checkpointer; Semantic Kernel: a visual UI for setting up prompts",
+      "AutoGen: a platform for evals; Semantic Kernel: a library for C# only",
+      "AutoGen: multi-agent conversations; Semantic Kernel: Microsoft's SDK with plugins"
+    ],
     "a": 3,
     "why": "AutoGen и AG2 строят системы из нескольких агентов, которые общаются друг с другом, например в group chat. Semantic Kernel — SDK Microsoft для C#, Python и Java, где возможности для модели оформляются как plugins с functions.",
+    "why_en": "AutoGen and AG2 build systems of multiple agents that talk to each other, for example in a group chat. Semantic Kernel is Microsoft's SDK for C#, Python and Java, where the capabilities exposed to the model are packaged as plugins with functions.",
     "en": "AutoGen centers on conversations between agents, like group chat; Semantic Kernel is Microsoft's SDK built around plugins."
   },
   {
@@ -544,14 +832,22 @@
     "topic": "frameworks",
     "level": 2,
     "q": "Граф LangGraph для онбординга нового сотрудника упал на четвёртом шаге из шести из-за сбоя сервиса. Как продолжить без повторения первых шагов?",
+    "q_en": "A LangGraph graph for onboarding a new employee failed at step four of six because a service went down. How do you continue without repeating the first steps?",
     "opts": [
       "Хранить историю в Redis и передавать её в новый запуск графа",
       "Checkpointer: запуск с тем же thread_id продолжит с последнего шага",
       "Обернуть граф в try/except и при сбое перезапускать его с первого node",
       "Писать номер шага в лог и при повторе вручную пропускать готовые nodes"
     ],
+    "opts_en": [
+      "Keep the history in Redis and pass it into a new run of the graph",
+      "Checkpointer: rerunning with the same thread_id resumes from the last step",
+      "Wrap the graph in try/except and restart it from the first node on failure",
+      "Write the step number to a log and manually skip finished nodes on a rerun"
+    ],
     "a": 1,
     "why": "Если граф скомпилирован с checkpointer, state сохраняется после каждого шага для thread_id. Если вызвать граф снова с тем же thread_id (в Python — invoke(None, config)), выполнение продолжится с последнего checkpoint, и завершённые шаги не повторятся.",
+    "why_en": "If the graph is compiled with a checkpointer, the state is saved after every step for the thread_id. If you invoke the graph again with the same thread_id (in Python, invoke(None, config)), execution resumes from the last checkpoint and completed steps aren't repeated.",
     "en": "With a checkpointer, LangGraph persists state per thread_id, so a failed run resumes from the last checkpoint."
   },
   {
@@ -559,14 +855,22 @@
     "topic": "frameworks",
     "level": 2,
     "q": "В LangGraph-графе перед крупным переводом нужно одобрение сотрудника, которое может прийти через несколько часов. Как это сделать?",
+    "q_en": "In a LangGraph graph, a large transfer needs an employee's approval, which may come several hours later. How do you implement this?",
     "opts": [
       "В node опрашивать базу в цикле while, пока сотрудник не примет решение",
       "Вызвать input() внутри node и ждать ответа сотрудника в консоли",
       "Вызвать interrupt(), а потом продолжить через Command(resume=...)",
       "Завершить граф, а при одобрении запустить новый граф с пустым state"
     ],
+    "opts_en": [
+      "Poll the database in a while loop inside the node until the employee decides",
+      "Call input() inside the node and wait for the employee's reply in the console",
+      "Call interrupt(), then resume later with Command(resume=...)",
+      "End the graph, and on approval start a new graph with an empty state"
+    ],
     "a": 2,
     "why": "interrupt() ставит граф на паузу, checkpointer сохраняет state, и процесс не держит ресурсы часами. Когда сотрудник принял решение, граф вызывают с тем же thread_id и Command(resume=решение), и interrupt() возвращает это значение.",
+    "why_en": "interrupt() pauses the graph, the checkpointer saves the state, and the process doesn't hold resources for hours. Once the employee decides, the graph is invoked with the same thread_id and Command(resume=decision), and interrupt() returns that value.",
     "en": "For approvals I call interrupt() in a node, persist state with a checkpointer, and resume later with Command(resume=decision)."
   },
   {
@@ -574,14 +878,22 @@
     "topic": "frameworks",
     "level": 2,
     "q": "Агент на Claude Agent SDK работает в backend интернет-магазина и не должен иметь доступа к bash и файловой системе. Что сделать?",
+    "q_en": "An agent built on the Claude Agent SDK runs in an online store's backend and must not have access to bash or the file system. What should you do?",
     "opts": [
       "Ограничить встроенные tools в настройках SDK, оставив свои MCP tools",
       "Написать в system prompt, что bash и работа с файлами запрещены",
       "Отказаться от этого SDK: встроенные tools в нём отключить нельзя",
       "Удалить bash из контейнера, а остальные встроенные tools оставить"
     ],
+    "opts_en": [
+      "Limit the built-in tools in the SDK config, keeping your own MCP tools",
+      "State in the system prompt that bash and file access are forbidden",
+      "Drop this SDK: there's no way to turn off its built-in tools",
+      "Remove bash from the container and keep the other built-in tools"
+    ],
     "a": 0,
     "why": "В Claude Agent SDK можно явно задать, какие встроенные tools доступны агенту, и настроить permissions, так что остаются только твои tools, например из MCP-сервера. Запрет в prompt не является технической гарантией; изоляцию контейнера стоит добавить как второй уровень защиты.",
+    "why_en": "In the Claude Agent SDK you can explicitly set which built-in tools the agent can use and configure permissions, so only your own tools remain, for example from an MCP server. A ban in the prompt isn't a technical guarantee; container isolation is worth adding as a second layer of defense.",
     "en": "In the Claude Agent SDK I restrict built-in tools so the agent only has my MCP tools, with permissions enforced."
   },
   {
@@ -589,14 +901,22 @@
     "topic": "frameworks",
     "level": 2,
     "q": "В Claude Agent SDK нужно писать каждый вызов tool в audit log и блокировать вызовы с запрещёнными аргументами. Какой механизм подходит?",
+    "q_en": "In the Claude Agent SDK, you need to write every tool call to an audit log and block calls with disallowed arguments. Which mechanism fits?",
     "opts": [
       "Subagents: отдельный агент проверяет каждый вызов главного",
       "Sessions: история сессии сама по себе служит audit log",
       "Инструкция в system prompt упоминать каждый вызов в ответе",
       "Hooks до и после выполнения tool (PreToolUse и PostToolUse)"
     ],
+    "opts_en": [
+      "Subagents: a separate agent reviews every call the main agent makes",
+      "Sessions: the session history itself serves as the audit log",
+      "An instruction in the system prompt to mention every call in the response",
+      "Hooks before and after tool execution (PreToolUse and PostToolUse)"
+    ],
     "a": 3,
     "why": "Hooks — это код приложения, который SDK вызывает до и после использования tool: PreToolUse может заблокировать вызов, PostToolUse — записать результат. Это детерминированная проверка, в отличие от просьбы в prompt или проверки другим агентом.",
+    "why_en": "Hooks are application code that the SDK calls before and after a tool is used: PreToolUse can block the call, and PostToolUse can record the result. This is a deterministic check, unlike a request in the prompt or a review by another agent.",
     "en": "I use PreToolUse hooks to block disallowed calls and PostToolUse hooks to write audit records, deterministically in code."
   },
   {
@@ -604,14 +924,22 @@
     "topic": "frameworks",
     "level": 2,
     "q": "В OpenAI Agents SDK нужно отсекать сообщения клиентов, не связанные с бронированием поездок, по входному сообщению. Какой механизм подходит?",
+    "q_en": "In the OpenAI Agents SDK, you need to reject customer messages unrelated to travel booking, based on the incoming message. Which mechanism fits?",
     "opts": [
       "Input guardrail: при срабатывании tripwire выполнение прерывается",
       "Output guardrail: проверяет итоговый ответ агента до отправки",
       "Session: хранит историю и сама отбрасывает сообщения не по теме",
       "Tracing: помечает нерелевантные запросы и сам их отклоняет"
     ],
+    "opts_en": [
+      "Input guardrail: execution is halted when its tripwire fires",
+      "Output guardrail: checks the agent's final answer before it's sent",
+      "Session: stores history and drops off-topic messages on its own",
+      "Tracing: flags irrelevant requests and rejects them on its own"
+    ],
     "a": 0,
     "why": "Input guardrail проверяет вход агента, часто с помощью быстрой дешёвой модели; если tripwire сработал, Runner выбрасывает исключение, и приложение возвращает вежливый отказ. Output guardrail проверяет итоговый ответ, а tracing только записывает ход выполнения.",
+    "why_en": "An input guardrail checks the agent's input, often with a fast, cheap model; if the tripwire fires, the Runner raises an exception and the application returns a polite refusal. An output guardrail checks the final answer, and tracing only records how the run went.",
     "en": "In the OpenAI Agents SDK, an input guardrail with a tripwire stops off-topic requests and lets me return a polite refusal."
   },
   {
@@ -619,14 +947,22 @@
     "topic": "frameworks",
     "level": 2,
     "q": "В LangGraph два параллельных node добавляют найденные документы в одно поле state. Как сделать, чтобы обновления не терялись?",
+    "q_en": "In LangGraph, two parallel nodes add the documents they found to the same state field. How do you make sure updates aren't lost?",
     "opts": [
       "Задать для поля reducer, например operator.add, объединяющий обновления",
       "Запускать эти nodes последовательно: параллельная запись в state невозможна",
       "Хранить документы в глобальной переменной Python вне state графа",
       "Возвращать из каждого node весь state целиком, а не только изменения"
     ],
+    "opts_en": [
+      "Define a reducer for the field, such as operator.add, that merges updates",
+      "Run these nodes one after another: parallel writes to state are impossible",
+      "Store the documents in a global Python variable outside the graph state",
+      "Return the whole state from every node, rather than only the changes"
+    ],
     "a": 0,
     "why": "Без reducer новое значение поля заменяет старое, а при параллельной записи в одно поле на одном шаге LangGraph выдаёт ошибку. Reducer (например, add_messages для сообщений или operator.add для списков) определяет, как объединять обновления.",
+    "why_en": "Without a reducer, a new value for a field replaces the old one, and when parallel nodes write to the same field in the same step, LangGraph raises an error. A reducer (for example, add_messages for messages or operator.add for lists) defines how updates are combined.",
     "en": "State keys written by parallel nodes need a reducer like operator.add, so LangGraph merges updates instead of failing."
   },
   {
@@ -634,14 +970,22 @@
     "topic": "frameworks",
     "level": 3,
     "q": "Node в LangGraph сначала создаёт черновик договора в CRM, а потом вызывает interrupt() для одобрения. После resume в CRM два черновика. Почему?",
+    "q_en": "A LangGraph node first creates a contract draft in the CRM and then calls interrupt() for approval. After resume, there are two drafts in the CRM. Why?",
     "opts": [
       "Checkpointer сохранил state дважды, и граф выполнил node два раза подряд",
       "Command(resume=...) по умолчанию перезапускает весь граф с первого node",
       "При resume node выполняется с начала, и код до interrupt() повторился",
       "interrupt() не сохраняет state, и граф заново прошёл все предыдущие nodes"
     ],
+    "opts_en": [
+      "The checkpointer saved the state twice, and the graph ran the node twice in a row",
+      "Command(resume=...) restarts the entire graph from the first node by default",
+      "On resume the node runs from the start, so the code before interrupt() ran again",
+      "interrupt() doesn't save the state, so the graph re-ran all the previous nodes"
+    ],
     "a": 2,
     "why": "После resume LangGraph перезапускает прерванный node с начала, а interrupt() на этот раз возвращает значение из Command(resume=...). Side effects нужно ставить после interrupt(), выносить в отдельный node или делать idempotent.",
+    "why_en": "After resume, LangGraph re-runs the interrupted node from the beginning, and this time interrupt() returns the value from Command(resume=...). Side effects should go after interrupt(), be moved to a separate node, or be made idempotent.",
     "en": "On resume the interrupted node re-runs from the top, so side effects go after interrupt() or into a separate idempotent node."
   },
   {
@@ -649,14 +993,22 @@
     "topic": "frameworks",
     "level": 3,
     "q": "В какой ситуации разумнее взять Claude Agent SDK, а не обычный Anthropic SDK с Tool Runner?",
+    "q_en": "When does it make more sense to use the Claude Agent SDK rather than the regular Anthropic SDK with Tool Runner?",
     "opts": [
       "Нужен готовый harness: встроенные tools, hooks, subagents и sessions",
       "Нужен простой loop по нескольким своим tools и полный контроль над каждым шагом",
       "Нужно просто вызвать модель без tools, например для классификации писем",
       "Нужен structured output по JSON schema, без вызова tools"
     ],
+    "opts_en": [
+      "You need a ready-made harness: built-in tools, hooks, subagents and sessions",
+      "You need a simple loop over a few of your own tools and full control over each step",
+      "You just need to call the model without tools, for example to classify emails",
+      "You need structured output with a JSON schema, without calling tools"
+    ],
     "a": 0,
     "why": "Claude Agent SDK — это harness Claude Code в виде библиотеки: agent loop, встроенные tools, управление контекстом, hooks, permissions, subagents, sessions и MCP. Tool Runner обычного SDK только автоматизирует loop по твоим tools; если больше ничего не нужно, он проще и прозрачнее.",
+    "why_en": "The Claude Agent SDK is the Claude Code harness as a library: the agent loop, built-in tools, context management, hooks, permissions, subagents, sessions and MCP. The regular SDK's Tool Runner only automates the loop over your tools; if you don't need anything else, it's simpler and more transparent.",
     "en": "I choose the Claude Agent SDK when I need the full Claude Code harness; for a simple loop over my tools, the API SDK suffices."
   },
   {
@@ -664,14 +1016,22 @@
     "topic": "frameworks",
     "level": 3,
     "q": "Процесс выдачи кредита должен идти по строго заданным веткам, с паузами на одобрение человеком и продолжением после сбоя. Что подходит лучше?",
+    "q_en": "A loan approval process has to follow strictly defined branches, with pauses for human approval and resuming after a failure. What fits best?",
     "opts": [
       "AutoGen group chat: агенты сами договорятся о порядке шагов процесса",
       "LangGraph: явный граф с checkpointer и interrupt() для одобрений",
       "Один агент с длинным system prompt, где описаны все ветки процесса",
       "Набор независимых агентов, каждый из которых запускается по таймеру"
     ],
+    "opts_en": [
+      "AutoGen group chat: the agents work out the order of the steps themselves",
+      "LangGraph: explicit graph, checkpointer, and interrupt() for approvals",
+      "One agent with a long system prompt that describes every process branch",
+      "A set of independent agents, each of which is started by a timer"
+    ],
     "a": 1,
     "why": "Когда ветки известны заранее и нужны паузы и восстановление, явный граф даёт контроль и наблюдаемость, а checkpointer и interrupt() закрывают resume и human-in-the-loop. Group chat и длинный prompt оставляют порядок шагов на усмотрение модели, что плохо для регламентированного процесса.",
+    "why_en": "When the branches are known in advance and you need pauses and recovery, an explicit graph gives you control and observability, while the checkpointer and interrupt() cover resume and human-in-the-loop. A group chat or a long prompt leaves the order of steps up to the model, which is a bad fit for a regulated process.",
     "en": "For a regulated process with fixed branches, approvals and recovery, I prefer an explicit LangGraph graph with checkpoints and interrupts."
   },
   {
@@ -679,14 +1039,22 @@
     "topic": "frameworks",
     "level": 3,
     "q": "В OpenAI Agents SDK оркестратор должен получить ответы агента по авиабилетам и агента по отелям и сам собрать итог для клиента. Что использовать?",
+    "q_en": "In the OpenAI Agents SDK, an orchestrator needs to get answers from a flights agent and a hotels agent and put together the final result for the customer itself. What should you use?",
     "opts": [
       "Handoffs: оркестратор передаёт разговор сначала одному, потом другому",
       "Agents as tools: оркестратор вызывает их и сохраняет контроль",
       "Input guardrails: каждый агент проверяет вход и дописывает свою часть",
       "Sessions: агенты пишут в общую сессию, итог собирается сам"
     ],
+    "opts_en": [
+      "Handoffs: the orchestrator hands off to one agent, then to the other",
+      "Agents as tools: the orchestrator calls them and stays in control",
+      "Input guardrails: each agent checks the input and adds its own part",
+      "Sessions: agents write to a shared session and the result assembles itself"
+    ],
     "a": 1,
     "why": "При handoff разговор переходит к другому агенту, и дальше отвечает он, а не оркестратор. Agent as tool (agent.as_tool()) возвращает результат вызывающему агенту, поэтому оркестратор может объединить ответы нескольких специалистов.",
+    "why_en": "With a handoff, the conversation moves to the other agent, and from then on that agent responds, not the orchestrator. An agent as a tool (agent.as_tool()) returns its result to the calling agent, so the orchestrator can combine answers from several specialists.",
     "en": "Handoffs transfer control to another agent; agents-as-tools keep the orchestrator in charge so it can combine specialist results."
   }
 ]

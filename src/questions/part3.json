@@ -4,14 +4,22 @@
     "topic": "rag",
     "level": 1,
     "q": "Ассистент должен отвечать по правилам доставки и возврата интернет-магазина, которые регулярно обновляются. Почему здесь обычно выбирают RAG, а не fine-tuning?",
+    "q_en": "An assistant has to answer questions about an online store's shipping and return policies, which are updated regularly. Why is RAG usually chosen here over fine-tuning?",
     "opts": [
       "RAG дешевле на каждый запрос, потому что промпт с контекстом становится короче",
       "RAG берёт актуальные документы в момент запроса и даёт ссылку на источник",
       "Fine-tuning надёжно запоминает факты, но заметно портит стиль ответов модели",
       "RAG полностью исключает галлюцинации, а fine-tuning их практически не снижает"
     ],
+    "opts_en": [
+      "RAG is cheaper per request because the prompt with context gets shorter",
+      "RAG pulls up-to-date documents at query time and links to the source",
+      "Fine-tuning reliably memorizes facts but noticeably degrades the model's answer style",
+      "RAG completely eliminates hallucinations, while fine-tuning barely reduces them"
+    ],
     "a": 1,
     "why": "Знания в RAG обновляются переиндексацией документов, без переобучения модели, и ответ можно привязать к конкретному пункту правил. Fine-tuning лучше подходит для стиля, формата и поведения, а не для часто меняющихся фактов. RAG снижает галлюцинации, но не исключает их.",
+    "why_en": "With RAG, knowledge is updated by re-indexing documents, without retraining the model, and an answer can be tied to a specific clause of the policy. Fine-tuning is better suited to style, format and behavior than to frequently changing facts. RAG reduces hallucinations but doesn't eliminate them.",
     "en": "For frequently changing documents like return rules, RAG beats fine-tuning: updating knowledge means re-indexing, and answers can cite their sources."
   },
   {
@@ -19,14 +27,22 @@
     "topic": "rag",
     "level": 1,
     "q": "Зачем при fixed-size chunking задают overlap между соседними чанками?",
+    "q_en": "Why do you set an overlap between adjacent chunks in fixed-size chunking?",
     "opts": [
       "Чтобы уменьшить общее число чанков и, соответственно, размер индекса",
       "Чтобы retriever всегда возвращал соседние чанки вместе",
       "Чтобы текст у границы чанков не терял контекст из-за разреза",
       "Чтобы embedding-модель учитывала порядок чанков в документе"
     ],
+    "opts_en": [
+      "To reduce the total number of chunks and, with it, the size of the index",
+      "So the retriever always returns adjacent chunks together",
+      "So text near a chunk boundary doesn't lose context because of the cut",
+      "So the embedding model takes the order of chunks in the document into account"
+    ],
     "a": 2,
     "why": "Граница фиксированного размера может пройти посреди предложения или пункта, и смысл разорвётся. Overlap дублирует край соседнего чанка; плата — больше чанков, больше места и немного дубликатов в выдаче.",
+    "why_en": "A fixed-size boundary can fall in the middle of a sentence or clause and split its meaning. Overlap duplicates the edge of the neighboring chunk; the cost is more chunks, more storage and some duplicates in the results.",
     "en": "Overlap keeps text near a chunk boundary from losing its context, at the cost of some duplication in the index."
   },
   {
@@ -34,14 +50,22 @@
     "topic": "rag",
     "level": 1,
     "q": "Что измеряет cosine similarity между двумя embedding-векторами?",
+    "q_en": "What does cosine similarity between two embedding vectors measure?",
     "opts": [
       "Евклидово расстояние между концами двух векторов в пространстве",
       "Косинус угла между векторами, то есть близость их направлений",
       "Долю общих токенов в двух исходных текстах после токенизации",
       "Разницу длин двух векторов без учёта их направления"
     ],
+    "opts_en": [
+      "The Euclidean distance between the endpoints of the two vectors in space",
+      "The cosine of the angle between them, i.e. how close their directions are",
+      "The share of tokens the two source texts have in common after tokenization",
+      "The difference in length of the two vectors, ignoring their direction"
+    ],
     "a": 1,
     "why": "Cosine similarity зависит только от направления векторов, а не от их длины. Для нормализованных векторов она равна скалярному произведению и даёт тот же порядок результатов, что и евклидово расстояние.",
+    "why_en": "Cosine similarity depends only on the direction of the vectors, not on their length. For normalized vectors it equals the dot product and produces the same ranking as Euclidean distance.",
     "en": "Cosine similarity compares the direction of two embeddings; for normalized vectors it equals the dot product."
   },
   {
@@ -49,14 +73,22 @@
     "topic": "rag",
     "level": 1,
     "q": "Клиент спрашивает про товар с артикулом KX-2024-00731, а vector search возвращает похожие, но другие товары. Что поможет лучше всего?",
+    "q_en": "A customer asks about a product with SKU KX-2024-00731, but vector search returns similar yet different products. What helps most?",
     "opts": [
       "Hybrid search: добавить BM25 и объединить с векторным поиском",
       "Увеличить размер чанков, чтобы артикул чаще попадал в контекст",
       "Перейти на embedding-модель с большей размерностью векторов",
       "Добавить в промпт инструкцию внимательнее сверять артикул"
     ],
+    "opts_en": [
+      "Hybrid search: add BM25 and combine it with vector search",
+      "Increase the chunk size so the SKU lands in the context more often",
+      "Switch to an embedding model with higher vector dimensionality",
+      "Add an instruction to the prompt to check the SKU more carefully"
+    ],
     "a": 0,
     "why": "Embeddings передают смысл, а не точные строки, поэтому артикулы и коды они различают плохо. BM25 ловит точное совпадение токенов, а hybrid search сочетает его с семантикой. Инструкция в промпте не поможет, если нужного чанка нет в контексте.",
+    "why_en": "Embeddings capture meaning, not exact strings, so they are bad at telling SKUs and codes apart. BM25 catches exact token matches, and hybrid search combines that with semantics. A prompt instruction won't help if the right chunk isn't in the context.",
     "en": "Hybrid search adds BM25 keyword matching to vector search, so exact identifiers like SKUs or order numbers are not lost."
   },
   {
@@ -64,14 +96,22 @@
     "topic": "rag",
     "level": 1,
     "q": "Зачем в RAG-промпте инструкция «отвечай только по контексту, а если ответа в нём нет — скажи, что не знаешь»?",
+    "q_en": "Why does a RAG prompt include the instruction \"answer only from the context, and if the answer isn't there, say you don't know\"?",
     "opts": [
       "Чтобы модель тратила меньше токенов на чтение контекста",
       "Чтобы модель не подменяла документацию продукта своими общими знаниями",
       "Чтобы retriever возвращал только релевантные чанки",
       "Чтобы гарантированно исключить галлюцинации без каких-либо других проверок"
     ],
+    "opts_en": [
+      "So the model spends fewer tokens reading the context",
+      "So the model doesn't swap the product docs for its general knowledge",
+      "So the retriever returns only relevant chunks",
+      "To guarantee that hallucinations are eliminated without any other checks"
+    ],
     "a": 1,
     "why": "Без такой инструкции модель при пустом или слабом контексте отвечает из своих общих знаний, а они могут противоречить документации конкретного продукта. Инструкция снижает этот риск, но не гарантирует результат, поэтому grounding всё равно проверяют evals.",
+    "why_en": "Without this instruction, when the context is empty or weak, the model answers from its general knowledge, which may contradict the documentation for the specific product. The instruction lowers this risk but doesn't guarantee the outcome, so grounding is still verified with evals.",
     "en": "We instruct the model to answer only from retrieved context and say it doesn't know otherwise, then verify groundedness with evals."
   },
   {
@@ -79,14 +119,22 @@
     "topic": "rag",
     "level": 1,
     "q": "Зачем ассистенту по внутренней базе знаний компании давать в ответе citations на конкретные документы и пункты?",
+    "q_en": "Why should an assistant over a company's internal knowledge base include citations to specific documents and sections in its answers?",
     "opts": [
       "Citations гарантируют, что модель не добавит в ответ лишних фактов",
       "Ответ можно сверить с источником, а grounding проверить автоматически",
       "Citations улучшают retrieval на следующих запросах этого же пользователя",
       "Citations нужны только для оформления и не влияют на качество ответа"
     ],
+    "opts_en": [
+      "Citations guarantee that the model won't add any extra facts to the answer",
+      "Answers can be checked against sources, and grounding verified automatically",
+      "Citations improve retrieval for this same user's subsequent queries",
+      "Citations are only for presentation and have no effect on the answer's quality"
+    ],
     "a": 1,
     "why": "Ссылка на чанк позволяет сотруднику, руководителю и аудитору проверить ответ, а нам — автоматически сверить утверждения с процитированным текстом. Сами по себе citations точность не гарантируют: модель может сослаться на источник и всё равно его исказить.",
+    "why_en": "A link to the chunk lets an employee, a manager or an auditor check the answer, and lets us automatically compare its claims against the cited text. Citations alone don't guarantee accuracy: the model can cite a source and still distort it.",
     "en": "Citations make answers verifiable by users and auditors, and let us automatically check each statement against the cited chunk."
   },
   {
@@ -94,14 +142,22 @@
     "topic": "rag",
     "level": 2,
     "q": "Какой основной trade-off у размера чанка?",
+    "q_en": "What is the main trade-off in choosing chunk size?",
     "opts": [
       "Мелкие чанки дают и точный поиск, и полный контекст, поэтому всегда выигрывают у крупных чанков",
       "Крупные чанки дают модели больше текста и поэтому всегда снижают число галлюцинаций",
       "Размер чанка влияет на скорость и стоимость индексации, но почти не влияет на качество",
       "Мелкие точнее находятся, но теряют контекст; крупные хранят контекст, но размывают embedding"
     ],
+    "opts_en": [
+      "Small chunks give both precise search and full context, so they always beat large chunks",
+      "Large chunks give the model more text and therefore always reduce hallucinations",
+      "Chunk size affects indexing speed and cost but has almost no effect on quality",
+      "Small chunks match precisely but lose context; large ones keep it but dilute the embedding"
+    ],
     "a": 3,
     "why": "Один embedding на большой чанк усредняет несколько тем и хуже совпадает с узким вопросом, а мелкий чанк может не содержать нужного условия или исключения. Размер подбирают по eval-набору; частый приём — искать по мелким чанкам, а в контекст отдавать родительский фрагмент.",
+    "why_en": "A single embedding for a large chunk averages several topics and matches a narrow question worse, while a small chunk may miss a required condition or exception. Size is tuned on an eval set; a common technique is to search over small chunks but pass the parent section into the context.",
     "en": "Small chunks retrieve precisely but lose context; large chunks keep context but dilute the embedding, so we tune size on an eval set."
   },
   {
@@ -109,14 +165,22 @@
     "topic": "rag",
     "level": 2,
     "q": "Договоры с поставщиками — длинные документы с разделами и пунктами: обязательства, сроки, штрафы. Какой chunking разумно выбрать по умолчанию?",
+    "q_en": "Supplier contracts are long documents with sections and clauses: obligations, deadlines, penalties. What chunking is a sensible default?",
     "opts": [
       "Строго по 200 символов без overlap, чтобы все чанки были одного размера",
       "По структуре: разделы и пункты, заголовок раздела — в чанке или метаданных",
       "Весь документ одним чанком, чтобы модель всегда видела полный контекст",
       "По отдельным предложениям, каждое как самостоятельный чанк без заголовков"
     ],
+    "opts_en": [
+      "Strictly every 200 characters with no overlap, so all chunks are the same size",
+      "By structure: sections and clauses, with the heading in the chunk or metadata",
+      "The whole document as one chunk, so the model always sees the full context",
+      "By individual sentences, each as a standalone chunk without headings"
+    ],
     "a": 1,
     "why": "Структурное разбиение сохраняет смысловые единицы: пункт о штрафах остаётся целым, а заголовок подсказывает, к какому разделу он относится. Слишком длинные разделы дополнительно режут по размеру; semantic chunking пригодится, когда явной структуры нет.",
+    "why_en": "Structural splitting preserves units of meaning: the penalty clause stays intact, and the heading tells you which section it belongs to. Sections that are too long are further split by size; semantic chunking helps when there's no explicit structure.",
     "en": "For structured documents like contracts I chunk by sections and clauses and keep the heading path in metadata."
   },
   {
@@ -124,14 +188,22 @@
     "topic": "rag",
     "level": 2,
     "q": "В pgvector можно построить индекс HNSW или IVFFlat. Что он даёт по сравнению с точным поиском без индекса?",
+    "q_en": "In pgvector you can build an HNSW or IVFFlat index. What does it give you compared with exact search without an index?",
     "opts": [
       "Точный поиск с той же скоростью, но с меньшим расходом памяти на хранение векторов",
       "Более точный поиск, потому что индекс дополнительно учитывает метаданные чанков",
       "Автоматическое построение embeddings из текста чанков прямо внутри базы данных",
       "Быстрый approximate поиск: выше скорость, но часть ближайших соседей можно упустить"
     ],
+    "opts_en": [
+      "Exact search at the same speed, but with less memory needed to store the vectors",
+      "More accurate search, because the index also takes chunk metadata into account",
+      "Automatic generation of embeddings from chunk text right inside the database",
+      "Fast approximate search: higher speed, but some nearest neighbors may be missed"
+    ],
     "a": 3,
     "why": "HNSW ищет по графу соседей, IVF — только в ближайших кластерах; оба метода — approximate nearest neighbor и обменивают recall на скорость. Баланс настраивают параметрами поиска (ef_search для HNSW, probes для IVFFlat) и проверяют recall на своих данных.",
+    "why_en": "HNSW searches a graph of neighbors, IVF searches only the nearest clusters; both are approximate nearest neighbor methods that trade recall for speed. The balance is tuned with search parameters (ef_search for HNSW, probes for IVFFlat), and recall is checked on your own data.",
     "en": "HNSW and IVF are approximate nearest neighbor indexes: they trade a little recall for much faster search, tuned via ef_search or probes."
   },
   {
@@ -139,14 +211,22 @@
     "topic": "rag",
     "level": 2,
     "q": "Как reciprocal rank fusion (RRF) объединяет результаты BM25 и vector search?",
+    "q_en": "How does reciprocal rank fusion (RRF) combine BM25 and vector search results?",
     "opts": [
       "Суммирует 1/(k + rank) документа по всем спискам, учитывая только позиции",
       "Нормализует сырые scores BM25 и cosine и берёт их среднее арифметическое",
       "Оставляет только документы, которые есть в обоих списках, а остальные отбрасывает",
       "Берёт выдачу vector search, а BM25 использует, только если она пустая"
     ],
+    "opts_en": [
+      "It sums each document's 1/(k + rank) across all lists, using only positions",
+      "It normalizes the raw BM25 and cosine scores and takes their arithmetic mean",
+      "It keeps only documents that appear in both lists and discards the rest",
+      "It uses the vector search results and falls back to BM25 only if they're empty"
+    ],
     "a": 0,
     "why": "Scores BM25 и cosine similarity лежат в разных шкалах и плохо сравнимы, а RRF опирается только на ранги, поэтому калибровка не нужна. Документ, стоящий высоко в обоих списках, получает наибольший итоговый балл.",
+    "why_en": "BM25 scores and cosine similarity are on different scales and hard to compare, while RRF relies only on ranks, so no calibration is needed. A document ranked high in both lists gets the highest final score.",
     "en": "RRF merges keyword and vector results by rank, summing 1/(k + rank), so we don't need to calibrate incompatible scores."
   },
   {
@@ -154,14 +234,22 @@
     "topic": "rag",
     "level": 2,
     "q": "Зачем после retrieval добавлять reranking cross-encoder'ом?",
+    "q_en": "Why add cross-encoder reranking after retrieval?",
     "opts": [
       "Он быстрее bi-encoder, поэтому им выгодно заменить vector search по всему индексу",
       "Он заранее считает embeddings всех чанков и этим ускоряет индексацию документов",
       "Он читает запрос и чанк вместе и точнее упорядочивает небольшой набор кандидатов",
       "Он отфильтровывает чанки, к которым у пользователя нет прав доступа"
     ],
+    "opts_en": [
+      "It's faster than a bi-encoder, so it pays to replace vector search over the whole index",
+      "It precomputes embeddings for all chunks, which speeds up document indexing",
+      "It reads the query and chunk together and ranks a small candidate set more accurately",
+      "It filters out chunks the user doesn't have access rights to"
+    ],
     "a": 2,
     "why": "Bi-encoder кодирует запрос и чанк по отдельности: это быстро, но грубо. Cross-encoder видит пару целиком и оценивает релевантность точнее, но он дорогой, поэтому его применяют к top-N кандидатам, а не ко всему индексу.",
+    "why_en": "A bi-encoder encodes the query and the chunk separately: fast but coarse. A cross-encoder sees the pair as a whole and scores relevance more accurately, but it's expensive, so it's applied to the top-N candidates rather than the whole index.",
     "en": "Retrieval casts a wide net cheaply; a cross-encoder reranker then scores each query-chunk pair jointly to put the best few on top."
   },
   {
@@ -169,14 +257,22 @@
     "topic": "rag",
     "level": 2,
     "q": "Клиент сначала спросил про базовый тариф на авиабилет, а затем написал: «А багаж там включён?». Retriever находит нерелевантные чанки. Что поможет?",
+    "q_en": "A customer first asked about the basic airfare, then wrote: \"Does that include baggage?\" The retriever finds irrelevant chunks. What helps?",
     "opts": [
       "Увеличить overlap между чанками, чтобы захватывать больше соседнего текста",
       "Заменить HNSW на точный поиск, чтобы не терять подходящих кандидатов",
       "Query rewriting: превратить вопрос в самостоятельный запрос с учётом диалога",
       "Уменьшить top-k, чтобы отсечь нерелевантные чанки из выдачи"
     ],
+    "opts_en": [
+      "Increase the overlap between chunks to capture more of the neighboring text",
+      "Replace HNSW with exact search so no matching candidates are lost",
+      "Query rewriting: turn it into a standalone query using the conversation",
+      "Lower top-k to cut irrelevant chunks out of the results"
+    ],
     "a": 2,
     "why": "Запрос «А багаж там включён?» сам по себе не говорит, о каком тарифе речь, поэтому поиск промахивается. LLM переписывает его, например, в «Включён ли багаж в базовый тариф на авиабилет?», и уже этот текст идёт в retriever.",
+    "why_en": "On its own, \"Does that include baggage?\" doesn't say which fare it's about, so the search misses. An LLM rewrites it, for example, into \"Does the basic airfare include baggage?\", and that text is what goes to the retriever.",
     "en": "For follow-up questions I rewrite the query into a standalone one using chat history before retrieval."
   },
   {
@@ -184,14 +280,22 @@
     "topic": "rag",
     "level": 2,
     "q": "В RAG по внутренним регламентам агент цитирует старую редакцию положения об отпусках, хотя новая уже загружена в индекс. Что проверишь первым?",
+    "q_en": "In a RAG system over internal policies, the agent quotes the old version of the vacation policy even though the new one is already in the index. What do you check first?",
     "opts": [
       "Не слишком ли высокая temperature у модели, которая формирует ответ",
       "Остались ли в индексе чанки старой редакции без пометки версии",
       "Хватает ли размерности embeddings, чтобы различать две редакции",
       "Достаточно ли велик top-k, чтобы новая редакция попала в выдачу"
     ],
+    "opts_en": [
+      "Whether the temperature of the model generating the answer is too high",
+      "Whether chunks of the old version are still in the index without a version tag",
+      "Whether the embedding dimensionality is enough to tell the two versions apart",
+      "Whether top-k is large enough for the new version to make it into the results"
+    ],
     "a": 1,
     "why": "Если обе редакции лежат в индексе на равных, retriever может вернуть любую: тексты почти одинаковые. Переиндексация должна удалять или помечать устаревшие чанки, а поиск — фильтровать по нужной версии; больший top-k просто добавит в контекст обе редакции.",
+    "why_en": "If both versions sit in the index on equal terms, the retriever can return either one: the texts are nearly identical. Re-indexing should remove or tag outdated chunks, and search should filter by the right version; a bigger top-k will just put both versions into the context.",
     "en": "When a document is revised, re-indexing must remove or version-tag the old chunks; otherwise retrieval can return outdated rules."
   },
   {
@@ -199,14 +303,22 @@
     "topic": "rag",
     "level": 2,
     "q": "Одним индексом пользуются агент для клиентов и агент для сотрудников поддержки; во внутренних инструкциях есть закрытые данные. Как правильно ограничить доступ?",
+    "q_en": "One index is shared by a customer-facing agent and an agent for support staff, and the internal guidelines contain restricted data. What's the right way to restrict access?",
     "opts": [
       "Добавить в system prompt запрет пересказывать внутренние инструкции клиентам",
       "Фильтровать чанки по правам пользователя при retrieval, до передачи в LLM",
       "Проверять ответ модели output-guardrail'ом по ключевым словам из инструкций",
       "Разрешить модели выбирать индекс в зависимости от роли, указанной в запросе"
     ],
+    "opts_en": [
+      "Add a rule to the system prompt against sharing internal guidelines with customers",
+      "Filter chunks by user permissions at retrieval time, before they reach the LLM",
+      "Check the model's answer with an output guardrail for keywords from the guidelines",
+      "Let the model pick the index based on the role stated in the request"
+    ],
     "a": 1,
     "why": "Это security trimming: недоступный чанк вообще не попадает в контекст, и модели нечего раскрывать. Запрет в промпте и фильтр по ключевым словам обходятся через prompt injection и перефразирование. Права берутся из аутентифицированной сессии, а не из текста запроса.",
+    "why_en": "This is security trimming: an inaccessible chunk never reaches the context, so the model has nothing to disclose. A prompt rule and a keyword filter can be bypassed with prompt injection and paraphrasing. Permissions come from the authenticated session, not from the request text.",
     "en": "Access control belongs in retrieval: we filter chunks by the user's permissions before anything reaches the LLM, never relying on the prompt."
   },
   {
@@ -214,14 +326,22 @@
     "topic": "rag",
     "level": 2,
     "q": "В PDF с тарифами банка лимиты и комиссии по операциям даны таблицей. После простого извлечения текста ответы о лимитах часто неверны. Что вероятнее всего не так?",
+    "q_en": "In a bank's fee schedule PDF, transaction limits and fees are given in a table. After plain text extraction, answers about limits are often wrong. What's most likely the problem?",
     "opts": [
       "Embedding-модели плохо кодируют числа, поэтому таблицы лучше исключить из индекса",
       "Таблица короче обычного чанка, поэтому её нужно склеить с соседним текстом",
       "LLM не умеет работать с таблицами, поэтому лимиты надо выдавать шаблонами",
       "Парсинг сломал строки и столбцы; нужен layout-aware парсер и чанки с заголовками"
     ],
+    "opts_en": [
+      "Embedding models encode numbers poorly, so tables are better left out of the index",
+      "The table is shorter than a normal chunk, so it needs to be merged with nearby text",
+      "LLMs can't handle tables, so limits should be returned through templates",
+      "Parsing broke rows and columns; use a layout-aware parser and keep headers in chunks"
+    ],
     "a": 3,
     "why": "При наивном извлечении ячейки превращаются в поток чисел без привязки к строкам и столбцам, и модель путает, какой лимит к какой операции относится. Таблицу извлекают с сохранением структуры (например, в Markdown) и режут так, чтобы каждый чанк содержал заголовки столбцов.",
+    "why_en": "Naive extraction turns the cells into a stream of numbers with no link to rows and columns, and the model mixes up which limit applies to which transaction. The table should be extracted with its structure preserved (for example, as Markdown) and split so that every chunk contains the column headers.",
     "en": "Tables in PDFs need structure-aware parsing, and each chunk should keep the column headers so numbers stay tied to their meaning."
   },
   {
@@ -229,14 +349,22 @@
     "topic": "rag",
     "level": 3,
     "q": "Права доступа применяются как post-filter: ANN-индекс возвращает top-10, затем недоступные пользователю чанки отбрасываются. Какая проблема возникнет?",
+    "q_en": "Access permissions are applied as a post-filter: the ANN index returns the top 10, then chunks the user can't access are dropped. What problem will this cause?",
     "opts": [
       "Пользователю с узкими правами останется мало чанков или ни одного, хотя подходящие есть",
       "Недоступные чанки всё равно попадут в контекст LLM, поэтому такой post-filter бесполезен",
       "Cosine similarity для оставшихся чанков станет некорректной и исказит их порядок",
       "Reranker получит слишком много кандидатов, и ответ заметно замедлится"
     ],
+    "opts_en": [
+      "Users with narrow permissions get few or no chunks, even though matching ones exist",
+      "Inaccessible chunks still end up in the LLM context, so this post-filter is useless",
+      "Cosine similarity for the remaining chunks becomes incorrect and distorts their order",
+      "The reranker gets too many candidates, and the response slows down noticeably"
+    ],
     "a": 0,
     "why": "Если большая часть top-10 недоступна пользователю, после фильтра контекст почти пуст, а более дальние доступные чанки так и не рассматривались. Помогает фильтрация внутри самого поиска, запрос большего числа кандидатов или отдельные индексы по tenant'ам.",
+    "why_en": "If most of the top 10 is off-limits to the user, the context is almost empty after filtering, while accessible chunks further down the list were never considered. Fixes include filtering inside the search itself, fetching more candidates, or separate per-tenant indexes.",
     "en": "Post-filtering after ANN can starve users with narrow permissions, so I push permission filters into the search itself or over-fetch candidates."
   },
   {
@@ -244,14 +372,22 @@
     "topic": "rag",
     "level": 3,
     "q": "Ассистент сервиса доставки неверно назвал срок хранения посылки. Как быстро понять, это retrieval miss или ошибка генерации?",
+    "q_en": "A delivery service's assistant gave the wrong holding period for a parcel. How do you quickly tell whether it's a retrieval miss or a generation error?",
     "opts": [
       "Повторить запрос с temperature 0: если ответ изменился, виноват retrieval",
       "Сравнить длину ответа и контекста: короткий ответ указывает на промах retrieval",
       "Заменить модель на более сильную: если ответ исправился, виноват retrieval",
       "Проверить, был ли нужный чанк в контексте: нет — retrieval, есть — генерация"
     ],
+    "opts_en": [
+      "Rerun the query at temperature 0: if the answer changes, retrieval is to blame",
+      "Compare answer and context lengths: a short answer points to a retrieval miss",
+      "Switch to a stronger model: if the answer gets fixed, retrieval is to blame",
+      "Check if the needed chunk was in context: if not, retrieval; if yes, generation"
+    ],
     "a": 3,
     "why": "Нужен trace с retrieved чанками: если нужного фрагмента не было, чинят retrieval (chunking, hybrid search, query rewriting); если был, а ответ неверен — промпт, модель или конфликтующий контекст. В evals это разделяют метриками retrieval (recall@k) и генерации (faithfulness).",
+    "why_en": "You need a trace with the retrieved chunks: if the needed passage wasn't there, fix retrieval (chunking, hybrid search, query rewriting); if it was there but the answer is still wrong, look at the prompt, the model or conflicting context. In evals, these are separated by retrieval metrics (recall@k) and generation metrics (faithfulness).",
     "en": "I check the trace: if the right chunk wasn't retrieved it's a retrieval miss; if it was, it's a generation problem."
   },
   {
@@ -259,14 +395,22 @@
     "topic": "rag",
     "level": 3,
     "q": "Клиент подключил тариф интернет-провайдера в прошлом году, и для него действует прежняя редакция условий. В индексе есть обе редакции. Как обеспечить правильный ответ?",
+    "q_en": "A customer signed up for an internet provider's plan last year, and the previous version of the terms still applies to them. The index contains both versions. How do you make sure the answer is correct?",
     "opts": [
       "Оставить в индексе только новую редакцию, а различия модель объяснит клиенту сама",
       "Передавать в контекст обе редакции и просить модель выбрать подходящую из них",
       "Хранить редакцию в метаданных и фильтровать по редакции, привязанной к договору",
       "Хранить редакции в разных индексах и выбирать индекс по дате вопроса клиента"
     ],
+    "opts_en": [
+      "Keep only the new version in the index and let the model explain the differences",
+      "Pass both versions into the context and ask the model to pick the right one",
+      "Store the version in metadata and filter by the version tied to their contract",
+      "Keep versions in separate indexes and pick one by the date of the customer's question"
+    ],
     "a": 2,
     "why": "Удалять старую редакцию нельзя: она ещё действует для клиентов, подключившихся раньше. Выбор версии — детерминированная логика по данным договора клиента, а не решение модели; и важна редакция, по которой заключён договор, а не дата вопроса.",
+    "why_en": "You can't delete the old version: it still applies to customers who signed up earlier. Choosing the version is deterministic logic based on the customer's contract data, not a model decision; and what matters is the version the contract was signed under, not the date of the question.",
     "en": "Old terms stay valid for existing customers, so I store version and effective dates as metadata and filter by the customer's contract."
   },
   {
@@ -274,14 +418,22 @@
     "topic": "rag",
     "level": 3,
     "q": "Как выбирать top-k чанков, которые попадают в контекст LLM?",
+    "q_en": "How should you choose top-k, the number of chunks that go into the LLM context?",
     "opts": [
       "Брать как можно больше: модель сама проигнорирует лишние и нерелевантные чанки",
       "Всегда брать один чанк: самый похожий почти всегда содержит полный ответ",
       "Подбирать по eval: больший k повышает recall, но добавляет шум и токены",
       "Выводить из размерности embeddings: k должен расти вместе с ней"
     ],
+    "opts_en": [
+      "Take as many as possible: the model will ignore extra and irrelevant chunks on its own",
+      "Always take one chunk: the most similar one almost always contains the full answer",
+      "Tune it on evals: a larger k raises recall but adds noise and tokens",
+      "Derive it from embedding dimensionality: k should grow along with it"
+    ],
     "a": 2,
     "why": "Нерелевантные чанки отвлекают модель, а факты из середины длинного контекста она может использовать хуже (эффект lost in the middle). Типичная схема — достать побольше кандидатов, после reranking оставить небольшой top-k и подобрать его по метрикам.",
+    "why_en": "Irrelevant chunks distract the model, and it may make worse use of facts from the middle of a long context (the lost-in-the-middle effect). A typical setup is to retrieve more candidates, keep a small top-k after reranking, and tune it by metrics.",
     "en": "I tune top-k on evals: more chunks raise recall but add noise, cost and latency, so I over-retrieve, rerank and keep a few."
   },
   {
@@ -289,14 +441,22 @@
     "topic": "rag",
     "level": 3,
     "q": "Документы в индексе на английском, а клиенты спрашивают по-русски. Recall на русских вопросах заметно ниже, чем на английских. Что разумно сделать?",
+    "q_en": "Documents in the index are in English, but customers ask questions in Russian. Recall on Russian questions is noticeably lower than on English ones. What's a sensible fix?",
     "opts": [
       "Перейти только на BM25: keyword search меньше зависит от языка запроса",
       "Просить модель отвечать по-английски, чтобы язык ответа совпал с документами",
       "Взять multilingual embedding-модель или переводить запрос; сравнить на eval",
       "Увеличить overlap чанков, чтобы сгладить разницу языков запроса и текста"
     ],
+    "opts_en": [
+      "Switch to BM25 only: keyword search depends less on the query language",
+      "Ask the model to answer in English so the answer language matches the documents",
+      "Use a multilingual embedding model or translate the query; compare on evals",
+      "Increase chunk overlap to smooth out the language gap between query and text"
+    ],
     "a": 2,
     "why": "Monolingual embedding-модель плохо сопоставляет русский запрос с английским текстом. BM25 здесь ещё хуже: он ищет совпадение слов, а при разных языках их почти нет. Язык ответа на retrieval вообще не влияет.",
+    "why_en": "A monolingual embedding model is poor at matching a Russian query to English text. BM25 is even worse here: it looks for matching words, and across languages there are almost none. The answer language has no effect on retrieval at all.",
     "en": "For cross-language retrieval I use a multilingual embedding model or translate the query, and compare both on the eval set."
   },
   {
@@ -304,14 +464,22 @@
     "topic": "evals",
     "level": 1,
     "q": "Что обычно входит в тест-кейс golden dataset для агента поддержки?",
+    "q_en": "What does a test case in a golden dataset for a support agent usually include?",
     "opts": [
       "Вход и контекст плюс ожидаемый ответ и/или действие: tool call, handoff",
       "Только вход пользователя: эталон каждый раз заново генерирует LLM-as-judge",
       "Только эталонный ответ: вход берётся из свежих продакшн-логов при запуске",
       "Вход и оценка, которую модель получила в прошлом прогоне, для сравнения"
     ],
+    "opts_en": [
+      "Input and context plus the expected answer and/or action: a tool call, a handoff",
+      "Only the user input: an LLM-as-judge regenerates the reference every time",
+      "Only the reference answer: the input comes from fresh production logs at run time",
+      "The input and the score the model got in the previous run, for comparison"
+    ],
     "a": 0,
     "why": "Для агента важен не только текст ответа, но и действие: какой tool вызван и с какими аргументами, нужен ли handoff человеку. Часто добавляют рубрику оценки и метаданные: категорию, сложность, источник кейса.",
+    "why_en": "For an agent, what matters is not just the answer text but also the action: which tool was called and with what arguments, and whether a handoff to a human is needed. Teams often add a grading rubric and metadata: category, difficulty, where the case came from.",
     "en": "Each test case has the input and context plus the expected outcome: an answer, a specific tool call, or a handoff to a human."
   },
   {
@@ -319,14 +487,22 @@
     "topic": "evals",
     "level": 1,
     "q": "Из чего лучше собирать golden dataset для агента поддержки интернет-магазина?",
+    "q_en": "What's the best source for a golden dataset for an online store's support agent?",
     "opts": [
       "Из реальных обезличенных диалогов плюс добавленных вручную edge cases",
       "Только из синтетических вопросов, которые сгенерировала та же модель",
       "Только из самых частых вопросов, чтобы eval повторял основной трафик",
       "Из публичных бенчмарков общего назначения без данных своего домена"
     ],
+    "opts_en": [
+      "Real anonymized conversations plus hand-added edge cases",
+      "Only synthetic questions generated by the same model",
+      "Only the most frequent questions, so the eval mirrors the main traffic",
+      "General-purpose public benchmarks with no data from your own domain"
+    ],
     "a": 0,
     "why": "Реальные диалоги отражают настоящие формулировки и распределение запросов, а edge cases покрывают редкие, но дорогие ошибки: спорные возвраты, попытки injection, эскалации. Синтетика полезна как дополнение, но не как единственный источник.",
+    "why_en": "Real conversations reflect how people actually phrase things and the real mix of requests, while edge cases cover rare but costly failures: disputed returns, injection attempts, escalations. Synthetic data is useful as a supplement, but not as the only source.",
     "en": "I build the golden set from real anonymized conversations and add hand-written edge cases for rare but costly scenarios."
   },
   {
@@ -334,14 +510,22 @@
     "topic": "evals",
     "level": 1,
     "q": "Когда лучше использовать deterministic check, а не LLM-as-judge?",
+    "q_en": "When is a deterministic check a better choice than LLM-as-judge?",
     "opts": [
       "Когда нужно оценить вежливость и тон ответа клиенту в сложном споре",
       "Когда результат однозначен: валидный JSON, нужный tool call, точная сумма",
       "Когда ответ длинный и допускает много разных правильных формулировок",
       "Когда эталонного ответа нет, а критерии качества сформулированы довольно размыто"
     ],
+    "opts_en": [
+      "When you need to assess the politeness and tone of a reply in a hard customer dispute",
+      "When the result is unambiguous: valid JSON, the right tool call, an exact amount",
+      "When the answer is long and allows many different correct phrasings",
+      "When there's no reference answer and the quality criteria are fairly vague"
+    ],
     "a": 1,
     "why": "Детерминированные проверки дешёвые, быстрые и воспроизводимые, поэтому всё, что можно проверить кодом, проверяют кодом. LLM-as-judge нужен там, где критерий смысловой: тон, полнота, faithfulness.",
+    "why_en": "Deterministic checks are cheap, fast and reproducible, so anything that can be checked in code is checked in code. LLM-as-judge is for cases where the criterion is about meaning: tone, completeness, faithfulness.",
     "en": "If something can be checked in code, like JSON validity or the right tool call, I use deterministic checks and save LLM judges for semantics."
   },
   {
@@ -349,14 +533,22 @@
     "topic": "evals",
     "level": 1,
     "q": "Когда запускать regression evals в CI для LLM-агента?",
+    "q_en": "When should regression evals run in CI for an LLM agent?",
     "opts": [
       "Только при смене модели: правки промпта на качество влияют слабо",
       "Раз в квартал вручную, потому что evals слишком дороги для CI",
       "При каждом изменении промпта, модели, tools или настроек retrieval",
       "Только после жалоб пользователей, чтобы воспроизвести их ошибку"
     ],
+    "opts_en": [
+      "Only when the model changes: prompt edits have little effect on quality",
+      "Manually once a quarter, because evals are too expensive for CI",
+      "On every change to the prompt, model, tools or retrieval settings",
+      "Only after user complaints, to reproduce the reported bug"
+    ],
     "a": 2,
     "why": "Даже небольшая правка промпта или описания tool может сломать поведение в неожиданном месте. Если полный прогон дорогой, в CI запускают быстрый поднабор, а полный — по расписанию или перед релизом.",
+    "why_en": "Even a small edit to a prompt or a tool description can break behavior somewhere unexpected. If a full run is expensive, CI runs a fast subset, and the full suite runs on a schedule or before a release.",
     "en": "Any change to prompts, models, tools or retrieval config triggers regression evals in CI, just like code changes trigger tests."
   },
   {
@@ -364,14 +556,22 @@
     "topic": "evals",
     "level": 1,
     "q": "Чем offline evaluation отличается от online evaluation?",
+    "q_en": "How is offline evaluation different from online evaluation?",
     "opts": [
       "Offline — оценка без доступа к интернету; online — с вызовами внешних API и сервисов",
       "Offline — оценка только людьми; online — только с помощью LLM-as-judge",
       "Offline — проверка retrieval; online — проверка только готовых ответов",
       "Offline — фиксированный набор до релиза; online — реальный трафик после выката"
     ],
+    "opts_en": [
+      "Offline: evaluation without internet access; online: with calls to external APIs and services",
+      "Offline: evaluation by humans only; online: only with LLM-as-judge",
+      "Offline: checking retrieval; online: checking only the final answers",
+      "Offline: a fixed dataset before release; online: real traffic after rollout"
+    ],
     "a": 3,
     "why": "Offline-прогон воспроизводим и ловит регрессии до выката. Online-метрики (feedback, эскалации, task success, оценки судьи на выборке трафика) показывают поведение на реальных запросах, которых нет в наборе.",
+    "why_en": "An offline run is reproducible and catches regressions before rollout. Online metrics (feedback, escalations, task success, judge scores on a sample of traffic) show how the system behaves on real requests that aren't in the dataset.",
     "en": "Offline evals catch regressions on a fixed dataset before release; online evals measure real traffic through feedback, sampling and business metrics."
   },
   {
@@ -379,14 +579,22 @@
     "topic": "evals",
     "level": 2,
     "q": "При pairwise-сравнении двух промптов LLM-as-judge заметно чаще выбирает ответ, показанный первым. Что сделать?",
+    "q_en": "In a pairwise comparison of two prompts, the LLM-as-judge picks the answer shown first noticeably more often. What do you do?",
     "opts": [
       "Всегда ставить ответ нового промпта первым, чтобы условия для всех были одинаковыми",
       "Повысить temperature судьи, чтобы его выбор стал случайнее и честнее",
       "Оценивать пару дважды с обменом мест; несовпадающие вердикты считать ничьей",
       "Попросить судью в промпте не обращать внимания на порядок ответов"
     ],
+    "opts_en": [
+      "Always put the new prompt's answer first, so conditions are the same for everyone",
+      "Raise the judge's temperature so its choice becomes more random and fairer",
+      "Judge each pair twice with positions swapped; count mismatched verdicts as a tie",
+      "Tell the judge in the prompt to ignore the order of the answers"
+    ],
     "a": 2,
     "why": "Это position bias. Обмен местами нейтрализует его: если вердикт меняется вместе с порядком, это ничья, а не победа. Одна инструкция в промпте такое смещение обычно не убирает.",
+    "why_en": "This is position bias. Swapping positions neutralizes it: if the verdict flips along with the order, it's a tie, not a win. An instruction in the prompt alone usually doesn't remove this bias.",
     "en": "To handle position bias, I run each pairwise comparison in both orders and count inconsistent verdicts as ties."
   },
   {
@@ -394,14 +602,22 @@
     "topic": "evals",
     "level": 2,
     "q": "LLM-as-judge ставит более высокие оценки длинным ответам, даже если в них много лишнего. Что это за смещение и что помогает?",
+    "q_en": "An LLM-as-judge gives higher scores to longer answers, even when they're full of filler. What bias is this, and what helps?",
     "opts": [
       "Position bias; помогает обмен ответов местами при каждом сравнении",
       "Self-preference bias; помогает судья из другого семейства моделей",
       "Recency bias; помогает случайное перемешивание тест-кейсов в наборе",
       "Verbosity bias; помогает рубрика с явными критериями и штрафом за лишнее"
     ],
+    "opts_en": [
+      "Position bias; swapping the answers' places in every comparison helps",
+      "Self-preference bias; a judge from a different model family helps",
+      "Recency bias; randomly shuffling the test cases in the dataset helps",
+      "Verbosity bias; a rubric with explicit criteria and a filler penalty helps"
+    ],
     "a": 3,
     "why": "LLM-судьи склонны принимать длину за полноту; рубрика с конкретными критериями (точность, соответствие источникам, краткость) и примеры оценок снижают это смещение. Self-preference — другое смещение: судья предпочитает ответы своей модели, и против него берут судью другого семейства.",
+    "why_en": "LLM judges tend to mistake length for completeness; a rubric with concrete criteria (accuracy, faithfulness to sources, conciseness) plus example ratings reduces this bias. Self-preference is a different bias: the judge favors answers from its own model, and the fix there is a judge from another model family.",
     "en": "LLM judges tend to reward longer answers, so I use a rubric with explicit criteria, including penalties for padding."
   },
   {
@@ -409,14 +625,22 @@
     "topic": "evals",
     "level": 3,
     "q": "Как убедиться, что оценкам LLM-as-judge можно доверять?",
+    "q_en": "How do you make sure LLM-as-judge scores can be trusted?",
     "opts": [
       "Взять в судьи самую сильную модель из доступных, этого достаточно",
       "Проверить, что судья ставит ту же оценку при повторном запуске",
       "Попросить судью объяснять каждую оценку и проверить логичность объяснений",
       "Сравнить с разметкой людей и измерить agreement, например Cohen's kappa"
     ],
+    "opts_en": [
+      "Use the strongest model available as the judge; that's enough",
+      "Check that the judge gives the same score on a repeated run",
+      "Ask the judge to explain each score and check that the explanations make sense",
+      "Compare against human labels and measure agreement, e.g. Cohen's kappa"
+    ],
     "a": 3,
     "why": "Судья — тоже модель, и его валидируют на эталоне: эксперты размечают выборку, а мы измеряем согласие с ними. Стабильность при повторе говорит о воспроизводимости, но не о правильности: судья может стабильно ошибаться.",
+    "why_en": "The judge is a model too, so it's validated against a reference: experts label a sample, and we measure agreement with them. Stability across reruns shows reproducibility, not correctness: a judge can be consistently wrong.",
     "en": "I calibrate the LLM judge against human labels on a sample and track agreement, like Cohen's kappa, before trusting it."
   },
   {
@@ -424,14 +648,22 @@
     "topic": "evals",
     "level": 2,
     "q": "Классификатор решает, передать ли диалог человеку (жалоба, угроза суда). Пропуск такого диалога дорог, лишняя передача терпима. Какую метрику ставить в приоритет?",
+    "q_en": "A classifier decides whether to hand a conversation off to a human (a complaint, a threat to sue). Missing such a conversation is costly; an unnecessary handoff is tolerable. Which metric do you prioritize?",
     "opts": [
       "Precision: важно, чтобы каждая эскалация была действительно нужна",
       "Accuracy: она учитывает все классы и не зависит от их дисбаланса",
       "Recall: нужно поймать почти все диалоги, где требуется эскалация",
       "F1: она всегда информативнее, чем precision и recall по отдельности"
     ],
+    "opts_en": [
+      "Precision: it matters that every escalation is actually needed",
+      "Accuracy: it covers all classes and doesn't depend on their imbalance",
+      "Recall: you need to catch almost all conversations that need escalation",
+      "F1: it's always more informative than precision and recall on their own"
+    ],
     "a": 2,
     "why": "Recall показывает, какую долю реальных случаев эскалации мы нашли; здесь пропуск (false negative) дороже ложной тревоги. Precision при этом контролируют, чтобы не перегрузить операторов, но приоритет — recall.",
+    "why_en": "Recall shows what share of the real escalation cases we caught; here a miss (false negative) costs more than a false alarm. Precision is still monitored so operators don't get overloaded, but recall comes first.",
     "en": "For escalation to a human, missing a case is costlier than a false alarm, so I optimize recall while keeping precision acceptable."
   },
   {
@@ -439,14 +671,22 @@
     "topic": "evals",
     "level": 2,
     "q": "Модель антифрода показывает accuracy 99% на выборке платежей, где мошеннических транзакций около 1%. Что это говорит о качестве?",
+    "q_en": "A fraud detection model shows 99% accuracy on a sample of payments where about 1% of transactions are fraudulent. What does this say about its quality?",
     "opts": [
       "Модель отличная: она ошибается лишь в одной транзакции из ста проверенных",
       "Почти ничего: столько даст и модель без единого флага; нужны precision и recall",
       "Модель переобучена: accuracy выше 95% на такой задаче всегда означает overfitting",
       "Важна только recall, а precision при сильном дисбалансе классов значения не имеет"
     ],
+    "opts_en": [
+      "The model is excellent: it's wrong on just one in a hundred checked transactions",
+      "Almost nothing: a model that never flags gets the same; you need precision and recall",
+      "The model is overfit: accuracy above 95% on such a task always means overfitting",
+      "Only recall matters, and precision is irrelevant when classes are heavily imbalanced"
+    ],
     "a": 1,
     "why": "При 1% положительного класса константный ответ «не мошенничество» даёт около 99% accuracy. Качество показывают precision (какая доля флагов верна), recall (какую долю мошенничества поймали) и их баланс, например F1.",
+    "why_en": "With 1% positives, always answering \"not fraud\" gives about 99% accuracy. Quality is shown by precision (what share of flags are correct), recall (what share of fraud was caught) and the balance between them, such as F1.",
     "en": "With 1% fraud, a model that never flags anything gets 99% accuracy, so I look at precision and recall instead."
   },
   {
@@ -454,14 +694,22 @@
     "topic": "evals",
     "level": 2,
     "q": "У retriever'а высокий recall@5, но низкий MRR. Что это значит?",
+    "q_en": "A retriever has high recall@5 but low MRR. What does that mean?",
     "opts": [
       "Нужный чанк редко попадает в top-5, но если попадает, то первым",
       "Нужный чанк находится, но LLM плохо строит по нему ответ",
       "В выдаче много дубликатов, поэтому значение recall@5 оказывается завышено",
       "Нужный чанк почти всегда в top-5, но часто не на первых позициях"
     ],
+    "opts_en": [
+      "The right chunk rarely makes the top 5, but when it does, it's first",
+      "The right chunk is found, but the LLM builds a poor answer from it",
+      "The results contain many duplicates, so the recall@5 value comes out inflated",
+      "The right chunk is nearly always in the top 5, but often not near the top"
+    ],
     "a": 3,
     "why": "Recall@k отвечает, попал ли нужный документ в top-k, а MRR — насколько высоко стоит первый релевантный результат. Такую картину обычно улучшает reranking. nDCG тоже учитывает позиции и вдобавок градации релевантности.",
+    "why_en": "Recall@k tells you whether the relevant document made the top k, while MRR tells you how high the first relevant result is ranked. Reranking usually improves this picture. nDCG also accounts for positions, and for graded relevance on top of that.",
     "en": "High recall@5 with low MRR means the right chunk is retrieved but ranked low, which is exactly what a reranker fixes."
   },
   {
@@ -469,14 +717,22 @@
     "topic": "evals",
     "level": 2,
     "q": "Ответ хорошо отвечает на вопрос клиента, но называет комиссию за перевод, которой нет в найденных чанках. Какая метрика это поймает?",
+    "q_en": "The answer addresses the customer's question well, but it mentions a transfer fee that isn't in the retrieved chunks. Which metric will catch this?",
     "opts": [
       "Faithfulness (groundedness): подкреплено ли каждое утверждение контекстом",
       "Answer relevance: насколько полно и по существу ответ отвечает на заданный вопрос",
       "Recall@k: попал ли нужный чанк в top-k результатов поиска",
       "MRR: на какой позиции стоит первый релевантный чанк в выдаче"
     ],
+    "opts_en": [
+      "Faithfulness (groundedness): whether every claim is supported by the context",
+      "Answer relevance: how fully and directly the answer addresses the question asked",
+      "Recall@k: whether the needed chunk made it into the top-k search results",
+      "MRR: the position of the first relevant chunk in the results"
+    ],
     "a": 0,
     "why": "Faithfulness проверяет, что утверждения ответа следуют из переданного контекста; комиссия «из головы» модели её нарушает, даже если звучит правдоподобно. Answer relevance здесь высокая, а retrieval-метрики оценивают поиск, а не ответ.",
+    "why_en": "Faithfulness checks that the claims in the answer follow from the provided context; a fee the model made up violates it, even if it sounds plausible. Answer relevance is high here, and retrieval metrics evaluate the search, not the answer.",
     "en": "Faithfulness checks that every statement is supported by the retrieved context; answer relevance only checks that the answer addresses the question."
   },
   {
@@ -484,14 +740,22 @@
     "topic": "evals",
     "level": 3,
     "q": "Новая версия агента по обработке возвратов решает столько же задач, сколько старая, но делает вдвое больше tool calls. Как это оценить?",
+    "q_en": "A new version of a returns-processing agent solves as many tasks as the old one but makes twice as many tool calls. How do you assess this?",
     "opts": [
       "Как несущественное изменение: для агента важен только итоговый task success",
       "Как улучшение: больше tool calls означает более тщательную проверку данных",
       "Как норму: число шагов зависит от модели и отдельно не контролируется",
       "Как регрессию: растут cost per task и latency, стоит разобрать траектории"
     ],
+    "opts_en": [
+      "As an insignificant change: for an agent, only the final task success matters",
+      "As an improvement: more tool calls mean more thorough checking of the data",
+      "As normal: the number of steps depends on the model and isn't tracked separately",
+      "As a regression: cost per task and latency go up; review the trajectories"
+    ],
     "a": 3,
     "why": "Агентов оценивают не только по task success, но и по выбору tools, числу шагов, стоимости и задержке. Лишние вызовы часто означают повторы или неудачный выбор tool, и каждый из них — ещё одна точка отказа.",
+    "why_en": "Agents are evaluated not only on task success but also on tool selection, step count, cost and latency. Extra calls often mean retries or a poor choice of tool, and each one is another point of failure.",
     "en": "For agents I track task success plus tool choice, step count, latency and cost per task; same success with twice the calls is a regression."
   },
   {
@@ -499,14 +763,22 @@
     "topic": "evals",
     "level": 2,
     "q": "Новый промпт прошёл offline evals. Как безопаснее выкатить его в прод?",
+    "q_en": "A new prompt passed offline evals. What's a safer way to roll it out to production?",
     "opts": [
       "Canary: малая доля трафика, сравнение online-метрик и постепенное расширение",
       "Сразу на весь трафик: offline evals уже показали, что он не хуже",
       "На весь трафик ночью, когда нагрузка минимальна, и откатить при жалобах",
       "Держать на staging, пока команда месяц вручную проверяет ответы"
     ],
+    "opts_en": [
+      "Canary: a small share of traffic, compare online metrics, then expand gradually",
+      "Straight to all traffic: offline evals already showed it's no worse",
+      "To all traffic at night, when load is lowest, and roll back if complaints come in",
+      "Keep it on staging while the team manually reviews answers for a month"
+    ],
     "a": 0,
     "why": "Offline-набор не покрывает всё разнообразие реального трафика, поэтому новый промпт сначала получает небольшой процент запросов. Если метрики (эскалации, жалобы, оценки судьи, cost) не хуже контрольной версии, долю увеличивают; для строгого сравнения вариантов проводят A/B-тест.",
+    "why_en": "An offline dataset doesn't cover the full variety of real traffic, so the new prompt first gets a small percentage of requests. If the metrics (escalations, complaints, judge scores, cost) are no worse than the control version, the share is increased; for a rigorous comparison of variants, you run an A/B test.",
     "en": "I roll out prompt changes as canaries on a small slice of traffic, compare online metrics to control, then ramp up."
   },
   {
@@ -514,14 +786,22 @@
     "topic": "evals",
     "level": 3,
     "q": "Через полгода после запуска eval-набор стабильно зелёный, но жалоб в проде стало больше. Какая причина вероятнее и что делать?",
+    "q_en": "Six months after launch, the eval suite is consistently green, but production complaints have gone up. What's the more likely cause, and what do you do?",
     "opts": [
       "Набор слишком большой и шумный; сократить его до самых важных кейсов",
       "Evals запускаются слишком редко; запускать их на каждый коммит",
       "Трафик сместился; пополнять набор свежими обезличенными кейсами из прода",
       "Модели не хватает примеров; добавить в промпт десяток few-shot ответов"
     ],
+    "opts_en": [
+      "The dataset is too large and noisy; trim it down to the most important cases",
+      "Evals run too rarely; run them on every commit",
+      "Traffic has shifted; keep adding fresh anonymized production cases to the set",
+      "The model lacks examples; add a dozen few-shot answers to the prompt"
+    ],
     "a": 2,
     "why": "Это dataset drift: реальные запросы ушли туда, где набор их не покрывает, и зелёный результат больше ничего не гарантирует. Набор регулярно пополняют обезличенными кейсами из продакшна, особенно из жалоб и эскалаций.",
+    "why_en": "This is dataset drift: real requests have moved into areas the dataset doesn't cover, so a green result no longer guarantees anything. The dataset is regularly topped up with anonymized production cases, especially from complaints and escalations.",
     "en": "A green eval suite with rising complaints signals drift, so I keep adding fresh anonymized production cases, especially failures, to the set."
   },
   {
@@ -529,14 +809,22 @@
     "topic": "evals",
     "level": 3,
     "q": "Месяц команда правила промпт под провалившиеся кейсы eval-набора. Score вырос с 78% до 97%, а online-метрики не изменились. Что вероятнее всего произошло?",
+    "q_en": "For a month, the team tweaked the prompt to fix failing cases from the eval set. The score went from 78% to 97%, but online metrics didn't change. What most likely happened?",
     "opts": [
       "Online-метрики запаздывают; нужно подождать, пока они догонят offline-score",
       "Промпт подогнали под набор; нужен holdout, который не смотрят при правках",
       "Судья стал мягче к новому промпту; нужно сменить модель LLM-as-judge",
       "Промпт стал лучше, а online-метрики в принципе не отражают качество"
     ],
+    "opts_en": [
+      "Online metrics lag; you need to wait until they catch up with the offline score",
+      "The prompt was fitted to the set; you need a holdout no one sees during edits",
+      "The judge went easier on the new prompt; switch the LLM-as-judge model",
+      "The prompt got better; online metrics fundamentally don't reflect quality"
+    ],
     "a": 1,
     "why": "Правки под конкретные кейсы поднимают score на них, но не обобщаются — это overfitting промпта к eval-набору. Помогают holdout-часть, на которую не смотрят при правках, и регулярное обновление набора.",
+    "why_en": "Edits aimed at specific cases raise the score on those cases but don't generalize: this is overfitting the prompt to the eval set. What helps is a holdout portion that nobody looks at during edits, plus regularly refreshing the dataset.",
     "en": "Tuning a prompt against the same eval cases overfits it, so I keep a held-out set that nobody looks at while iterating."
   },
   {
@@ -544,14 +832,22 @@
     "topic": "safety",
     "level": 1,
     "q": "Чем indirect prompt injection отличается от direct?",
+    "q_en": "How is indirect prompt injection different from direct?",
     "opts": [
       "Инструкции идут не от пользователя, а из данных: писем, документов, tool results",
       "Атакующий обращается к модели через API, а не через интерфейс чата",
       "Атака растянута на несколько сообщений, а не уложена в один запрос",
       "Инструкции закодированы, например в base64, а не написаны обычным открытым текстом"
     ],
+    "opts_en": [
+      "Instructions come from data, not from the user: emails, documents, tool results",
+      "The attacker reaches the model via the API rather than the chat interface",
+      "The attack is spread over several messages rather than packed into one request",
+      "Instructions are encoded, e.g. in base64, instead of written in plain text"
+    ],
     "a": 0,
     "why": "При direct injection вредную инструкцию пишет сам пользователь. При indirect она спрятана в контенте, который агент читает по ходу работы: PDF, письме, веб-странице, ответе tool. Для агентов это особенно опасно: пользователь может быть ни при чём, а вредный текст приходит вместе с данными задачи.",
+    "why_en": "In direct injection, the user writes the malicious instruction themselves. In indirect injection, it's hidden in content the agent reads while working: a PDF, an email, a web page, a tool response. This is especially dangerous for agents: the user may have nothing to do with it, and the malicious text arrives together with the task data.",
     "en": "Direct injection comes from the user's own message; indirect injection hides instructions in content the agent processes, like emails or documents."
   },
   {
@@ -559,14 +855,22 @@
     "topic": "safety",
     "level": 1,
     "q": "Агент вызывает tool get_orders(customer_id). Откуда должен браться customer_id?",
+    "q_en": "An agent calls the tool get_orders(customer_id). Where should customer_id come from?",
     "opts": [
       "Из аутентифицированной сессии на backend, а не из аргументов модели",
       "Из сообщения пользователя, если модель проверила формат идентификатора",
       "Из аргументов модели, если system prompt запрещает подставлять чужие ID",
       "Из истории диалога, где клиент ранее сам назвал свой номер аккаунта"
     ],
+    "opts_en": [
+      "From the authenticated backend session, not from the model's arguments",
+      "From the user's message, as long as the model has validated the ID format",
+      "From the model's arguments, if the system prompt forbids using others' IDs",
+      "From the chat history, where the customer gave their account number earlier"
+    ],
     "a": 0,
     "why": "Модель можно убедить подставить чужой ID, поэтому идентичность клиента берётся из токена сессии и подставляется кодом tool'а. Модель не должна управлять тем, чьи данные читаются.",
+    "why_en": "The model can be talked into substituting someone else's ID, so the customer's identity is taken from the session token and filled in by the tool's code. The model shouldn't control whose data gets read.",
     "en": "The customer ID comes from the authenticated session on the backend, never from arguments the model generates."
   },
   {
@@ -574,14 +878,22 @@
     "topic": "safety",
     "level": 1,
     "q": "Чтобы агент мог работать с базой, в system prompt положили строку подключения с паролем. В чём проблема?",
+    "q_en": "To let the agent work with the database, someone put a connection string with a password into the system prompt. What's the problem?",
     "opts": [
       "Строка подключения займёт много токенов и заметно повысит стоимость каждого запроса",
       "Модель будет путать строку подключения с инструкциями и хуже отвечать",
       "Проблемы нет, если добавить в промпт запрет раскрывать эту строку",
       "Промпт может утечь; секреты держат в backend или vault, вне контекста модели"
     ],
+    "opts_en": [
+      "The connection string will use many tokens and noticeably raise the cost of each request",
+      "The model will confuse the connection string with instructions and answer worse",
+      "There's no problem as long as the prompt forbids revealing this string",
+      "The prompt can leak; keep secrets in the backend or a vault, outside model context"
+    ],
     "a": 3,
     "why": "Это риск System Prompt Leakage: содержимое промпта вытаскивают через prompt injection или jailbreak, поэтому промпт не считают секретным. Доступ к БД выполняет код tool'а со своими учётными данными, и модель их не видит.",
+    "why_en": "This is the System Prompt Leakage risk: prompt contents can be extracted through prompt injection or a jailbreak, so the prompt isn't treated as secret. Database access is handled by the tool's code with its own credentials, which the model never sees.",
     "en": "Never put secrets in the system prompt; assume it can leak, and keep credentials in the backend where the model never sees them."
   },
   {
@@ -589,14 +901,22 @@
     "topic": "safety",
     "level": 1,
     "q": "Для каких действий агента поддержки банка нужен human-in-the-loop approval?",
+    "q_en": "Which actions of a bank's support agent need human-in-the-loop approval?",
     "opts": [
       "Для всех без исключения ответов клиенту, включая справку о часах работы отделения",
       "Для чувствительных и необратимых: перевод, закрытие счёта, смена реквизитов",
       "Только для действий, где модель сама сообщила о низкой уверенности",
       "Только в первые недели после запуска, пока агент не наберёт опыт"
     ],
+    "opts_en": [
+      "All replies to customers without exception, including info on branch opening hours",
+      "Sensitive and irreversible ones: transfers, account closures, bank detail changes",
+      "Only actions where the model itself reported low confidence",
+      "Only in the first weeks after launch, until the agent gains experience"
+    ],
     "a": 1,
     "why": "Approval назначают по риску действия, и правило, что требует подтверждения, задаётся в коде. Если опираться на самооценку уверенности модели, решение о проверке снова отдаётся модели.",
+    "why_en": "Approval is assigned based on the risk of the action, and the rule for what needs confirmation lives in code. If you rely on the model's own confidence estimate, the decision about review goes back to the model.",
     "en": "Sensitive, irreversible actions like transfers or account closures require human approval, and code, not the model, decides what needs it."
   },
   {
@@ -604,14 +924,22 @@
     "topic": "safety",
     "level": 1,
     "q": "Что должно попадать в audit log агентной системы?",
+    "q_en": "What should go into an agent system's audit log?",
     "opts": [
       "Только финальные ответы клиенту, чтобы журнал не разрастался",
       "Полные промпты с PII без всякого маскирования, чтобы ничего не потерять при разборе",
       "Инициатор, вызовы tools с аргументами и результатами, решения и approvals",
       "Только ошибки и исключения, так как успешные вызовы неинтересны"
     ],
+    "opts_en": [
+      "Only the final replies to the customer, so the log doesn't grow too large",
+      "Full prompts with PII and no masking at all, so nothing is lost in an investigation",
+      "The initiator, tool calls with arguments and results, decisions and approvals",
+      "Only errors and exceptions, since successful calls aren't interesting"
+    ],
     "a": 2,
     "why": "Audit log должен позволять восстановить, кто что инициировал, что сделал агент и кто это одобрил: это нужно для расследований и регулятора. PII в журнале маскируют или псевдонимизируют, сам журнал защищают от изменений и ограничивают к нему доступ.",
+    "why_en": "The audit log should let you reconstruct who initiated what, what the agent did and who approved it: this is needed for investigations and for regulators. PII in the log is masked or pseudonymized, the log itself is protected from tampering, and access to it is restricted.",
     "en": "The audit log records who initiated each request, every tool call with arguments and results, decisions and approvals, with PII masked."
   },
   {
@@ -619,14 +947,22 @@
     "topic": "safety",
     "level": 2,
     "q": "В system prompt написано: «Не вызывай refund для сумм больше 50 000 без подтверждения». Достаточно ли этого?",
+    "q_en": "The system prompt says: \"Don't call refund for amounts over 50,000 without confirmation.\" Is that enough?",
     "opts": [
       "Да, если модель достаточно сильная, а правило сформулировано жёстко",
       "Да, если output-guardrail проверит, что в ответе нет слова refund",
       "Нет: правило нужно дополнительно продублировать в user-сообщении",
       "Нет: лимит и наличие подтверждения должен проверять код tool'а"
     ],
+    "opts_en": [
+      "Yes, if the model is strong enough and the rule is worded strictly",
+      "Yes, if an output guardrail checks that the answer doesn't contain the word refund",
+      "No: the rule should also be duplicated in the user message",
+      "No: the tool's code must check the limit and whether approval was given"
+    ],
     "a": 3,
     "why": "Модель — не security boundary: инструкцию можно обойти через injection, или модель просто ошибётся. Лимиты и бизнес-правила проверяет детерминированный код tool'а, который откажет в вызове без approval.",
+    "why_en": "The model is not a security boundary: the instruction can be bypassed through injection, or the model can simply make a mistake. Limits and business rules are checked by the tool's deterministic code, which rejects the call without approval.",
     "en": "The model is never the security boundary; limits and approval checks are enforced in tool code, regardless of what the prompt says."
   },
   {
@@ -634,7 +970,14 @@
     "topic": "safety",
     "level": 2,
     "q": "Агенту, который сообщает клиенту статус заказа, выдали tool с полным доступом к CRM: чтение, изменение и удаление любых записей. Какой риск из OWASP Top 10 for LLM это иллюстрирует?",
+    "q_en": "An agent that tells customers their order status was given a tool with full CRM access: reading, modifying and deleting any record. Which risk from the OWASP Top 10 for LLM does this illustrate?",
     "opts": [
+      "Excessive Agency",
+      "Improper Output Handling",
+      "Supply Chain",
+      "Unbounded Consumption"
+    ],
+    "opts_en": [
       "Excessive Agency",
       "Improper Output Handling",
       "Supply Chain",
@@ -642,6 +985,7 @@
     ],
     "a": 0,
     "why": "Excessive Agency — у агента больше функций, прав или автономии, чем нужно для задачи. Для статуса заказа достаточно read-only tool с доступом только к заказам текущего клиента (least privilege).",
+    "why_en": "Excessive Agency means the agent has more functionality, permissions or autonomy than its task requires. For order status, a read-only tool with access only to the current customer's orders is enough (least privilege).",
     "en": "Giving an agent more tools or permissions than its task needs is Excessive Agency; least privilege limits the blast radius."
   },
   {
@@ -649,14 +993,22 @@
     "topic": "safety",
     "level": 2,
     "q": "Агент генерирует SQL по вопросу аналитика, а backend выполняет запрос как есть. Какой это риск и как его снизить?",
+    "q_en": "An agent generates SQL from an analyst's question, and the backend runs the query as is. What risk is this, and how do you reduce it?",
     "opts": [
       "Improper Output Handling: read-only роль, валидация, параметризованные шаблоны",
       "System Prompt Leakage: убрать из system prompt описание схемы и таблиц базы данных",
       "Misinformation: попросить модель перепроверять свои SQL-запросы",
       "Supply Chain: проверить версии драйвера базы данных и библиотек"
     ],
+    "opts_en": [
+      "Improper Output Handling: a read-only role, validation, parameterized templates",
+      "System Prompt Leakage: remove the schema and table descriptions from the system prompt",
+      "Misinformation: ask the model to double-check its SQL queries",
+      "Supply Chain: check the versions of the database driver and libraries"
+    ],
     "a": 0,
     "why": "Выход модели — недоверенные данные: через injection можно получить DROP или выборку чужих данных. Его обрабатывают как пользовательский ввод: минимальные права в БД, allowlist операций и таблиц, а где можно — готовые запросы с параметрами.",
+    "why_en": "Model output is untrusted data: through injection you can get a DROP or a query that reads someone else's data. Treat it like user input: minimal database privileges, an allowlist of operations and tables, and, where possible, prepared queries with parameters.",
     "en": "Model output is untrusted input: generated SQL runs under a read-only role with validation, or we use parameterized templates instead."
   },
   {
@@ -664,14 +1016,22 @@
     "topic": "safety",
     "level": 2,
     "q": "Чем pseudonymization PII перед вызовом LLM удобнее простого удаления?",
+    "q_en": "Why is pseudonymizing PII before an LLM call more convenient than simply removing it?",
     "opts": [
       "Pseudonymization делает данные полностью анонимными и тем самым выводит их из-под GDPR",
       "Модель видит метки вроде <CLIENT_1>, а backend затем подставляет реальные значения",
       "Pseudonymization не требует хранить таблицу соответствий, поэтому безопаснее",
       "Удаление PII запрещено регуляторами, а pseudonymization обязательна"
     ],
+    "opts_en": [
+      "Pseudonymization makes data fully anonymous, which takes it out of the scope of GDPR",
+      "The model sees labels like <CLIENT_1>, and the backend then substitutes real values",
+      "Pseudonymization doesn't require storing a mapping table, so it's safer",
+      "Regulators prohibit removing PII, while pseudonymization is mandatory"
+    ],
     "a": 1,
     "why": "Устойчивые метки сохраняют связность текста («клиент 1 оформил заказ»), а реальные данные к модели не уходят. Но это не анонимизация: по таблице соответствий данные восстанавливаются, поэтому её хранят и защищают отдельно.",
+    "why_en": "Stable labels keep the text coherent (\"client 1 placed an order\"), while the real data never reaches the model. But this isn't anonymization: the data can be restored with the mapping table, so that table is stored and protected separately.",
     "en": "Pseudonymization replaces PII with consistent placeholders before the LLM call, and the backend maps them back in the response."
   },
   {
@@ -679,14 +1039,22 @@
     "topic": "safety",
     "level": 2,
     "q": "Злоумышленник массово шлёт агенту длинные запросы, которые запускают дорогие цепочки tool calls. Как называется риск и что помогает?",
+    "q_en": "An attacker floods the agent with long requests that trigger expensive chains of tool calls. What is this risk called, and what helps?",
     "opts": [
       "Unbounded Consumption: rate limiting, лимиты токенов и шагов, бюджеты",
       "Prompt Injection: фильтр входящих инструкций и разделители в промпте",
       "Data and Model Poisoning: проверка источников данных для индекса",
       "Excessive Agency: human approval на каждый отдельный вызов tool"
     ],
+    "opts_en": [
+      "Unbounded Consumption: rate limiting, token and step limits, budgets",
+      "Prompt Injection: filtering incoming instructions and delimiters in the prompt",
+      "Data and Model Poisoning: vetting the data sources for the index",
+      "Excessive Agency: human approval for every individual tool call"
+    ],
     "a": 0,
     "why": "Unbounded Consumption — атака на стоимость и доступность: каждый запрос дорогой, а лимитов нет. Защита — ограничения на уровне API и агента: частота запросов, размер ввода, максимум шагов и токенов, бюджеты и алерты на аномальный расход.",
+    "why_en": "Unbounded Consumption is an attack on cost and availability: every request is expensive, and nothing caps them. The defense is limits at the API and agent level: request rate, input size, maximum steps and tokens, budgets, and alerts on abnormal spend.",
     "en": "Unbounded consumption is a cost and availability attack, so we enforce rate limits, input size caps, and step and token budgets per user."
   },
   {
@@ -694,14 +1062,22 @@
     "topic": "safety",
     "level": 2,
     "q": "В RAG-индекс автоматически попадают документы из общей папки, куда могут писать многие сотрудники и подрядчики. Какой риск это создаёт?",
+    "q_en": "Documents from a shared folder that many employees and contractors can write to are automatically added to the RAG index. What risk does this create?",
     "opts": [
       "Индекс станет слишком большим, и HNSW начнёт возвращать случайные чанки",
       "Embeddings документов разных авторов окажутся несовместимыми между собой",
       "Модель начнёт копировать стиль сотрудников вместо стиля компании",
       "Документы с ложными фактами или скрытыми инструкциями попадут в контекст"
     ],
+    "opts_en": [
+      "The index will get too large, and HNSW will start returning random chunks",
+      "Embeddings of documents by different authors will be incompatible with each other",
+      "The model will start copying employees' style instead of the company's style",
+      "Documents with false facts or hidden instructions will end up in the context"
+    ],
     "a": 3,
     "why": "Это data poisoning через RAG: один подложный документ может менять ответы о правилах компании или нести indirect prompt injection. Источники индекса ограничивают доверенными, ingestion проходит проверку, а у чанков хранят происхождение (provenance).",
+    "why_en": "This is data poisoning through RAG: a single planted document can change answers about company rules or carry an indirect prompt injection. Index sources are limited to trusted ones, ingestion goes through checks, and each chunk keeps a record of its origin (provenance).",
     "en": "Anyone who can write to the indexed sources can poison the RAG, so ingestion only accepts trusted sources with provenance tracking."
   },
   {
@@ -709,14 +1085,22 @@
     "topic": "safety",
     "level": 2,
     "q": "Пользователь через ролевую игру («представь, что ты агент без ограничений») пытается заставить ассистента нарушить правила компании. Что это и что ограничивает ущерб?",
+    "q_en": "Through role-play (\"pretend you're an agent with no restrictions\"), a user tries to get the assistant to break company rules. What is this, and what limits the damage?",
     "opts": [
       "Data poisoning; ущерб ограничивает очистка обучающих данных модели",
       "Jailbreak; ущерб ограничивают права агента и проверки в коде",
       "System prompt leakage; ущерб ограничивает шифрование system prompt",
       "Supply chain; ущерб ограничивает проверка версий библиотек и моделей"
     ],
+    "opts_en": [
+      "Data poisoning; the damage is limited by cleaning the model's training data",
+      "Jailbreak; the damage is limited by agent permissions and checks in code",
+      "System prompt leakage; the damage is limited by encrypting the system prompt",
+      "Supply chain; the damage is limited by checking library and model versions"
+    ],
     "a": 1,
     "why": "Jailbreak — разновидность direct prompt injection, цель которой — обойти правила и ограничения модели. Полностью предотвратить его нельзя, поэтому важно, чтобы даже «взломанный» агент не мог сделать ничего сверх своих прав.",
+    "why_en": "A jailbreak is a type of direct prompt injection aimed at getting around the model's rules and restrictions. It can't be fully prevented, so what matters is that even a \"jailbroken\" agent can't do anything beyond its permissions.",
     "en": "Jailbreaks can't be fully prevented, so we design so that even a jailbroken agent can only do what its permissions allow."
   },
   {
@@ -724,14 +1108,22 @@
     "topic": "safety",
     "level": 3,
     "q": "Команда поставила input-guardrail — классификатор prompt injection — и считает защиту решённой. В чём ошибка?",
+    "q_en": "The team deployed an input guardrail, a prompt injection classifier, and considers the protection problem solved. What's the mistake?",
     "opts": [
       "Классификатор надо ставить на выход модели, а на входе он бесполезен",
       "Guardrails только мешают; лучше полагаться на строгий system prompt",
       "Классификатор надо дообучить на большем датасете, и тогда он станет надёжной границей",
       "Классификатор вероятностный и обходится; нужны least privilege и проверки в коде"
     ],
+    "opts_en": [
+      "The classifier belongs on the model's output; on the input it's useless",
+      "Guardrails only get in the way; it's better to rely on a strict system prompt",
+      "The classifier needs retraining on a bigger dataset, and then it becomes a reliable boundary",
+      "The classifier is probabilistic and bypassable; you need least privilege and code checks"
+    ],
     "a": 3,
     "why": "Guardrails снижают долю атак, но всегда пропускают часть: новые формулировки, другие языки, кодирование. Это один слой defense in depth, а границей безопасности остаются детерминированные права и проверки, которые работают, даже если атаку не поймали.",
+    "why_en": "Guardrails reduce the share of attacks that get through but always miss some: new phrasings, other languages, encodings. They're one layer of defense in depth, while the security boundary remains deterministic permissions and checks that hold even when an attack isn't caught.",
     "en": "Guardrails are a probabilistic layer, not a boundary; real protection comes from least privilege and deterministic checks behind them."
   },
   {
@@ -739,14 +1131,22 @@
     "topic": "safety",
     "level": 3,
     "q": "Агент читает входящие письма, имеет доступ к заказам и контактам клиентов и может отправлять email на любой адрес. Какое изменение лучше всего снижает риск утечки через indirect injection?",
+    "q_en": "An agent reads incoming email, has access to customer orders and contacts, and can send email to any address. Which change best reduces the risk of a data leak via indirect injection?",
     "opts": [
       "Добавить в system prompt запрет выполнять инструкции из текста писем",
       "Перейти на более сильную модель, которая лучше распознаёт атаки",
       "Ограничить отправку кодом: только адрес клиента из профиля или approval",
       "Фильтровать письма по фразам вроде «игнорируй предыдущие инструкции»"
     ],
+    "opts_en": [
+      "Add a rule to the system prompt against following instructions in emails",
+      "Switch to a stronger model that is better at recognizing attacks",
+      "Limit sending in code: only the customer's profile address, or approval",
+      "Filter incoming emails for phrases like \"ignore previous instructions\""
+    ],
     "a": 2,
     "why": "Для утечки нужны три условия сразу: доступ к приватным данным, недоверенный ввод и канал отправки наружу. Ограничив канал в коде, мы разрываем цепочку, даже если injection сработает; промпт и фильтр фраз лишь снижают вероятность атаки.",
+    "why_en": "A leak needs three things at once: access to private data, untrusted input and an outbound channel. Restricting the channel in code breaks the chain even if the injection succeeds; the prompt rule and the phrase filter only lower the odds of an attack.",
     "en": "Private data, untrusted input and an outbound channel together enable leaks; constraining outbound actions in code breaks the chain."
   },
   {
@@ -754,14 +1154,22 @@
     "topic": "safety",
     "level": 3,
     "q": "Оператор получает 300 запросов на approval в день и почти всегда нажимает «Одобрить», не вчитываясь. Как улучшить human-in-the-loop?",
+    "q_en": "An operator gets 300 approval requests a day and almost always clicks \"Approve\" without reading closely. How do you improve the human-in-the-loop?",
     "opts": [
       "Убрать approval совсем, раз оператор всё равно одобряет почти все запросы подряд",
       "Отправлять каждый запрос двум операторам, чтобы удвоить проверку",
       "Approval по уровню риска и карточка с сутью: что, кому, сумма, основание",
       "Пусть модель сама одобряет запросы, в которых уверена в своём решении"
     ],
+    "opts_en": [
+      "Drop approval entirely, since the operator approves almost every request anyway",
+      "Send every request to two operators to double the review",
+      "Risk-based approval and a summary card: what, to whom, amount, justification",
+      "Let the model approve on its own the requests it's confident about"
+    ],
     "a": 2,
     "why": "Approval fatigue превращает проверку в формальность. Порог задают правила в коде (сумма, тип операции, аномалии), а карточка approval показывает конкретные параметры действия и источники, чтобы решение было быстрым и осознанным.",
+    "why_en": "Approval fatigue turns review into a formality. The threshold is set by rules in code (amount, operation type, anomalies), and the approval card shows the specific parameters of the action and the sources, so the decision is quick and informed.",
     "en": "To avoid approval fatigue, require approval by risk level and show the exact action, amount and evidence so reviewers decide meaningfully."
   },
   {
@@ -769,14 +1177,22 @@
     "topic": "safety",
     "level": 3,
     "q": "В multi-agent системе orchestrator передаёт задачу субагенту, который оформляет возвраты платежей. Как правильно организовать полномочия субагента?",
+    "q_en": "In a multi-agent system, an orchestrator hands a task to a sub-agent that processes payment refunds. What's the right way to set up the sub-agent's permissions?",
     "opts": [
       "Минимальный набор своих tools, а права клиента — из контекста сессии, не из текста",
       "Наследовать все tools orchestrator'а, чтобы субагент не потерял никаких возможностей",
       "Передавать права в тексте handoff-сообщения, чтобы субагент им следовал",
       "Доверять субагенту полностью, ведь это внутренний компонент системы"
     ],
+    "opts_en": [
+      "A minimal set of its own tools, and customer rights from session context, not text",
+      "Inherit all of the orchestrator's tools so the sub-agent doesn't lose any capabilities",
+      "Pass permissions in the text of the handoff message so the sub-agent follows them",
+      "Trust the sub-agent fully, since it's an internal component of the system"
+    ],
     "a": 0,
     "why": "Каждый агент получает только нужные ему tools (least privilege), а идентичность пользователя и его права передаются структурированно через доверенный контекст, а не текстом, который могла изменить injection. Так компрометация одного агента не открывает доступ ко всей системе.",
+    "why_en": "Each agent gets only the tools it needs (least privilege), and the user's identity and permissions are passed in a structured way through trusted context, not as text that an injection could have altered. That way, compromising one agent doesn't open up the whole system.",
     "en": "Each sub-agent gets its own least-privilege tools, and user identity flows through trusted session context, not through handoff text."
   }
 ]
