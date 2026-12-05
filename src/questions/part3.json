@@ -800,8 +800,8 @@
       "The model lacks examples; add a dozen few-shot answers to the prompt"
     ],
     "a": 2,
-    "why": "Это dataset drift: реальные запросы ушли туда, где набор их не покрывает, и зелёный результат больше ничего не гарантирует. Набор регулярно пополняют обезличенными кейсами из продакшна, особенно из жалоб и эскалаций.",
-    "why_en": "This is dataset drift: real requests have moved into areas the dataset doesn't cover, so a green result no longer guarantees anything. The dataset is regularly topped up with anonymized production cases, especially from complaints and escalations.",
+    "why": "Это data drift: распределение реальных запросов сместилось туда, где набор их не покрывает, и зелёный результат больше ничего не гарантирует. Набор регулярно пополняют обезличенными кейсами из продакшна, особенно из жалоб и эскалаций.",
+    "why_en": "This is data drift: the distribution of real requests has shifted into areas the eval set doesn't cover, so a green result no longer guarantees anything. The set is regularly topped up with anonymized production cases, especially from complaints and escalations.",
     "en": "A green eval suite with rising complaints signals drift, so I keep adding fresh anonymized production cases, especially failures, to the set."
   },
   {

@@ -808,8 +808,8 @@
     "id": "frameworks-04",
     "topic": "frameworks",
     "level": 1,
-    "q": "Какое описание AutoGen (AG2) и Semantic Kernel верное?",
-    "q_en": "Which description of AutoGen (AG2) and Semantic Kernel is correct?",
+    "q": "Какое описание AutoGen и Semantic Kernel верное?",
+    "q_en": "Which description of AutoGen and Semantic Kernel is correct?",
     "opts": [
       "AutoGen — векторная база для RAG; Semantic Kernel — сервис для fine-tuning моделей",
       "AutoGen — граф с checkpointer; Semantic Kernel — визуальный UI для настройки prompts",
@@ -823,8 +823,8 @@
       "AutoGen: multi-agent conversations; Semantic Kernel: Microsoft's SDK with plugins"
     ],
     "a": 3,
-    "why": "AutoGen и AG2 строят системы из нескольких агентов, которые общаются друг с другом, например в group chat. Semantic Kernel — SDK Microsoft для C#, Python и Java, где возможности для модели оформляются как plugins с functions.",
-    "why_en": "AutoGen and AG2 build systems of multiple agents that talk to each other, for example in a group chat. Semantic Kernel is Microsoft's SDK for C#, Python and Java, where the capabilities exposed to the model are packaged as plugins with functions.",
+    "why": "AutoGen строит системы из нескольких агентов, которые общаются друг с другом, например в group chat; AG2 — отдельный форк ранней версии AutoGen с той же идеей. Semantic Kernel — SDK Microsoft для C#, Python и Java, где возможности для модели оформляются как plugins с functions.",
+    "why_en": "AutoGen builds systems of multiple agents that talk to each other, for example in a group chat; AG2 is a separate fork of early AutoGen built on the same idea. Semantic Kernel is Microsoft's SDK for C#, Python and Java, where the capabilities exposed to the model are packaged as plugins with functions.",
     "en": "AutoGen centers on conversations between agents, like group chat; Semantic Kernel is Microsoft's SDK built around plugins."
   },
   {
