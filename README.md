@@ -34,7 +34,7 @@ Questions live in `src/questions/*.json`. One question looks like this:
 
 - `a` is the index of the correct option (0–3). It applies to both `opts` and `opts_en`, so keep the options in the same order in both languages.
 - `level` is 1 (basic), 2 (intermediate) or 3 (senior).
-- `en` is shown after an answer only if "Interview line" is switched on in Settings; it is off by default.
+- `en` is a one-line English summary kept in the data; the site does not show it.
 
 After editing, rebuild the page:
 
