@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,18 +27,27 @@ button:disabled{cursor:default}
 .strip{background:#1240e0;color:#fff;padding:18px max(5vw,16px)}
 .strip h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:600}
 .strip p{margin:6px 0 0;font-size:15px;color:#dfe6ff;max-width:70ch}
+.strip :focus-visible{outline-color:#fff}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lang{display:flex;flex:none;gap:4px}
+.lang button{min-height:40px;min-width:46px;padding:6px 10px;border:1px solid rgba(255,255,255,.6);border-radius:8px;background:transparent;color:#fff;font-size:14px;font-weight:600;letter-spacing:.04em}
+.lang button[aria-pressed=true]{background:#fff;border-color:#fff;color:#1240e0}
 .wrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 56px}
 .grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:24px;align-items:start}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 h2{font-size:22px;line-height:1.1;margin:0;font-weight:600}
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
-.topic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);opacity:.55}
+.topic{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);opacity:.55}
 .topic[aria-pressed=true]{opacity:1;border-color:var(--co);background:var(--zone)}
 .tn{font-weight:600;line-height:1.25}
 .tc{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .tb,.prog,.rb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;grid-column:1/-1}
 .tb i,.prog i,.rb i{display:block;height:100%;background:var(--co);transition:width .3s}
 .tm{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.ck{width:20px;height:20px;border:2px solid var(--mute);border-radius:5px;display:grid;place-items:center;background:var(--bg)}
+.ck svg{width:14px;height:14px;fill:none;stroke:var(--bg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.topic[aria-pressed=true] .ck{background:var(--co);border-color:var(--co)}
+.topic[aria-pressed=true] .ck svg{opacity:1}
 .panel{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
 .lab{font-size:14px;font-weight:600;margin:16px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -87,72 +96,107 @@ h2{font-size:22px;line-height:1.1;margin:0;font-weight:600}
 .wa{color:var(--good)}
 .wp{color:var(--bad)}
 @media(max-width:860px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.topic{padding:10px}.tn{font-size:15px;hyphens:auto;overflow-wrap:anywhere}.rt{grid-template-columns:minmax(0,1fr) auto}.rt .rb{grid-column:1/-1;grid-row:2}}
+@media(max-width:520px){.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.topic{padding:10px;grid-template-columns:auto minmax(0,1fr);column-gap:8px}.tc{display:none}.tn{font-size:15px;hyphens:auto;overflow-wrap:anywhere}.rt{grid-template-columns:minmax(0,1fr) auto}.rt .rb{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.tb i,.prog i,.rb i{transition:none}}
 </style>
 </head>
 <body>
 <header class="strip">
-<h1>AI Engineer: тренажёр</h1>
-<p id="sum">Загружаю вопросы…</p>
+<div class="head"><h1 data-i="title">AI Engineer Quiz</h1><div class="lang" id="langs" role="group" aria-label="Language"><button type="button" data-lang="ru" lang="ru" title="Русский">RU</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div></div>
+<p id="sum"></p>
 </header>
 <main class="wrap">
 <section id="setup">
 <div class="grid">
 <div>
-<div class="bar"><h2>Темы</h2><div class="row" style="margin:0"><button type="button" class="btn" id="all">Выбрать все</button><button type="button" class="btn" id="none">Снять все</button></div></div>
+<div class="bar"><h2 data-i="topics">Topics</h2><div class="row" style="margin:0"><button type="button" class="btn" id="all" data-i="selAll">Select all</button><button type="button" class="btn" id="none" data-i="selNone">Clear all</button></div></div>
 <div class="topics" id="topics"></div>
 </div>
 <aside class="panel">
-<h2>Настройки</h2>
-<div class="lab">Сложность</div><div class="chips" id="lvl"></div>
-<div class="lab">Какие вопросы</div><div class="chips" id="mode"></div>
-<div class="lab">Сколько за раз</div><div class="chips" id="cnt"></div>
+<h2 data-i="settings">Settings</h2>
+<div class="lab" data-i="level">Difficulty</div><div class="chips" id="lvl"></div>
+<div class="lab" data-i="which">Which questions</div><div class="chips" id="mode"></div>
+<div class="lab" data-i="count">Questions per round</div><div class="chips" id="cnt"></div>
 <div class="pool" id="pool"></div>
-<button type="button" class="btn main wide" id="start">Начать</button>
+<button type="button" class="btn main wide" id="start" data-i="start">Start</button>
 <div class="overall" id="overall"></div>
-<div class="row"><button type="button" class="btn" id="reset">Сбросить прогресс</button></div>
+<div class="row"><button type="button" class="btn" id="reset" data-i="reset">Reset progress</button></div>
 </aside>
 </div>
 </section>
 <section id="quiz" hidden>
-<div class="qtop"><span id="qpos"></span><button type="button" class="btn" id="quit">Завершить</button></div>
+<div class="qtop"><span id="qpos"></span><button type="button" class="btn" id="quit" data-i="quit">Finish</button></div>
 <div class="prog"><i id="qbar"></i></div>
 <article class="card">
 <div class="meta"><span id="qtopic"></span><span id="qlvl"></span></div>
 <h2 class="q" id="qtext"></h2>
 <div class="opts" id="opts"></div>
-<div class="row" id="idkrow"><button type="button" class="btn" id="idk">Не знаю</button></div>
+<div class="row" id="idkrow"><button type="button" class="btn" id="idk" data-i="idk">I don't know</button></div>
 <div class="fb" id="fb" hidden>
 <p class="verdict" id="verdict"></p>
 <p id="why"></p>
-<div class="en"><span>Как сказать на интервью</span><p id="en"></p></div>
-<button type="button" class="btn main" id="next">Дальше</button>
+<div class="en"><span data-i="say">How to say it in an interview</span><p id="en" lang="en"></p></div>
+<button type="button" class="btn main" id="next">Next</button>
 </div>
 </article>
-<p class="hint">Клавиши: 1–4 ответ, 0 «не знаю», Enter дальше.</p>
+<p class="hint" data-i="hint">Keys: 1–4 to answer, 0 for "I don't know", Enter for next.</p>
 </section>
 <section id="res" hidden>
 <p class="big" id="rscore"></p>
 <div class="rgrid">
 <div id="rtopics"></div>
-<div class="row col"><button type="button" class="btn main" id="again">Повторить ошибки</button><button type="button" class="btn" id="back">К выбору тем</button><button type="button" class="btn" id="copy">Скопировать итоги</button></div>
+<div class="row col"><button type="button" class="btn main" id="again" data-i="again">Retry mistakes</button><button type="button" class="btn" id="back" data-i="back">Back to topics</button><button type="button" class="btn" id="copy" data-i="copy">Copy results</button></div>
 </div>
-<textarea class="out" id="out" readonly aria-label="Итоги для копирования"></textarea>
-<div class="wl"><h2>Разбор ошибок</h2><div id="rwrong"></div></div>
+<textarea class="out" id="out" readonly aria-label="Results to copy"></textarea>
+<div class="wl"><h2 data-i="review">Mistakes review</h2><div id="rwrong"></div></div>
 </section>
 </main>
 <script>
 {
 const DATA=/*DATA*/[];
-const T={llm:"Основы LLM",agents:"Агенты и tool calling",frameworks:"SDK и фреймворки",mcp:"MCP",multi:"Мультиагенты и память",cost:"Кэш, стоимость, задержка",rag:"RAG",evals:"Evals и качество",safety:"Безопасность",azure:"Azure",backend:"Python и бэкенд",design:"Прод и system design"};
-const ORDER=Object.keys(T).filter(t=>DATA.some(d=>d.topic===t));
-const LV={1:"базовый",2:"рабочий",3:"senior"};
+const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
+const I={
+ru:{
+title:"AI Engineer: тренажёр",lang:"Язык",topics:"Темы",selAll:"Выбрать все",selNone:"Снять все",settings:"Настройки",level:"Сложность",which:"Какие вопросы",count:"Сколько за раз",start:"Начать",reset:"Сбросить прогресс",resetSure:"Точно? Нажми ещё раз",quit:"Завершить",idk:"Не знаю",say:"Как сказать на интервью",hint:"Клавиши: 1–4 ответ, 0 «не знаю», Enter дальше.",again:"Повторить ошибки",back:"К выбору тем",copy:"Скопировать итоги",copied:"Скопировано",out:"Итоги для копирования",review:"Разбор ошибок",
+T:{llm:"Основы LLM",agents:"Агенты и tool calling",frameworks:"SDK и фреймворки",mcp:"MCP",multi:"Мультиагенты и память",cost:"Кэш, стоимость, задержка",rag:"RAG",evals:"Evals и качество",safety:"Безопасность",azure:"Azure",backend:"Python и бэкенд",design:"Прод и system design"},
+LV:{1:"базовый",2:"рабочий",3:"senior"},any:"Любая",allN:"Все",
+modes:{smart:"Сначала новые и ошибки",all:"Все вперемешку",wrong:"Только ошибки"},
+sum:(n,k,store)=>`${n} ${plural(n,"вопрос","вопроса","вопросов")} по ${k} темам. Выбери темы, сложность и режим, затем нажми «Начать». ${store?"Прогресс хранится только в этом браузере, на твоём устройстве.":"Этот браузер не даёт сохранять данные (например, приватный режим), поэтому прогресс пропадёт после закрытия вкладки."}`,
+tile:(k,n,w)=>`Освоено ${k} из ${n}${w?", ошибок "+w:""}`,
+pool:n=>`Подходит вопросов: ${n}`,noWrong:"В выбранных темах ошибок нет",noMatch:"Нет вопросов с такими настройками",noTopic:"Выбери хотя бы одну тему",
+overall:(k,n)=>`<b>${k}</b> из ${n} освоено`,
+qpos:(i,n)=>`Вопрос ${i} из ${n}`,lvl:"Уровень",next:"Дальше",finish:"Итоги",
+ok:"Верно",shown:"Правильный ответ отмечен зелёным",bad:"Неверно. Правильный ответ отмечен зелёным",
+score:(ok,n,p)=>`${ok} из ${n} верно, ${p}%`,noAnswers:"Ни одного ответа",of:(a,b)=>`${a} из ${b}`,
+right:"Правильно:",yours:"Твой ответ:",mine:"Мой ответ:",dunno:"не знаю",clean:"Ошибок нет.",
+head:(ok,n)=>`Тренажёр AI Engineer: ${ok} из ${n} верно`,byTopic:"По темам:",mistakes:"Ошибки:"
+},
+en:{
+title:"AI Engineer Quiz",lang:"Language",topics:"Topics",selAll:"Select all",selNone:"Clear all",settings:"Settings",level:"Difficulty",which:"Which questions",count:"Questions per round",start:"Start",reset:"Reset progress",resetSure:"Sure? Click again",quit:"Finish",idk:"I don't know",say:"How to say it in an interview",hint:"Keys: 1–4 to answer, 0 for \"I don't know\", Enter for next.",again:"Retry mistakes",back:"Back to topics",copy:"Copy results",copied:"Copied",out:"Results to copy",review:"Mistakes review",
+T:{llm:"LLM basics",agents:"Agents and tool calling",frameworks:"SDKs and frameworks",mcp:"MCP",multi:"Multi-agent and memory",cost:"Caching, cost, latency",rag:"RAG",evals:"Evals and quality",safety:"Safety and security",azure:"Azure",backend:"Python and backend",design:"Production and system design"},
+LV:{1:"basic",2:"intermediate",3:"senior"},any:"Any",allN:"All",
+modes:{smart:"New and missed first",all:"All, shuffled",wrong:"Mistakes only"},
+sum:(n,k,store)=>`${n} ${n===1?"question":"questions"} across ${k} topics. Pick topics, difficulty and mode, then press Start. ${store?"Your progress is saved only in this browser, on your device.":"This browser doesn't let the page save data (private mode, for example), so your progress will be lost when you close the tab."}`,
+tile:(k,n,w)=>`Mastered ${k} of ${n}${w?`, ${w} wrong`:""}`,
+pool:n=>`Matching questions: ${n}`,noWrong:"No mistakes in the selected topics",noMatch:"No questions match these settings",noTopic:"Select at least one topic",
+overall:(k,n)=>`<b>${k}</b> of ${n} mastered`,
+qpos:(i,n)=>`Question ${i} of ${n}`,lvl:"Level",next:"Next",finish:"Results",
+ok:"Correct",shown:"The correct answer is marked in green",bad:"Wrong. The correct answer is marked in green",
+score:(ok,n,p)=>`${ok} of ${n} correct, ${p}%`,noAnswers:"No answers",of:(a,b)=>`${a} of ${b}`,
+right:"Correct:",yours:"Your answer:",mine:"My answer:",dunno:"I don't know",clean:"No mistakes.",
+head:(ok,n)=>`AI Engineer Quiz: ${ok} of ${n} correct`,byTopic:"By topic:",mistakes:"Mistakes:"
+}
+};
+const ORDER=Object.keys(I.ru.T).filter(t=>DATA.some(d=>d.topic===t));
 const KEY="ai-engineer-quiz-v1";
-let S={sel:ORDER.slice(),lvl:0,mode:"smart",n:20,st:{}};
+const LANG0=(navigator.language||"").toLowerCase().startsWith("ru")?"ru":"en";
+let S={lang:LANG0,sel:ORDER.slice(),lvl:0,mode:"smart",n:20,st:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){S=Object.assign(S,s);S.sel=Array.isArray(S.sel)?S.sel.filter(t=>ORDER.includes(t)):ORDER.slice();S.st=S.st&&typeof S.st==="object"?S.st:{}}}catch(e){}
+if(S.lang!=="ru"&&S.lang!=="en")S.lang=LANG0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const canStore=(()=>{try{const k=KEY+"-test";localStorage.setItem(k,"1");const ok=localStorage.getItem(k)==="1";localStorage.removeItem(k);return ok}catch(e){return false}})();
+const ui=()=>I[S.lang];
+const qf=(d,f)=>S.lang==="en"&&d[f+"_en"]?d[f+"_en"]:d[f];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -163,33 +207,48 @@ const wrong=d=>!!S.st[d.id]&&S.st[d.id].last===0;
 const pool=()=>DATA.filter(d=>S.sel.includes(d.topic)&&(!S.lvl||d.level===S.lvl)&&(S.mode!=="wrong"||wrong(d)));
 const chips=(id,items,cur,fn)=>{$(id).innerHTML=items.map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join("");$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;fn(b.dataset.v);save();setup()}};
 const show=v=>{for(const s of ["setup","quiz","res"])$(s).hidden=s!==v;window.scrollTo(0,0)};
+const paint=()=>{
+const U=ui();
+document.documentElement.lang=S.lang;document.title=U.title;
+for(const el of document.querySelectorAll("[data-i]"))el.textContent=U[el.dataset.i];
+$("out").setAttribute("aria-label",U.out);$("langs").setAttribute("aria-label",U.lang);
+for(const b of $("langs").children)b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang));
+};
 const setup=()=>{
-const n=DATA.length,f=n%10===1&&n%100!==11?"вопрос":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"вопроса":"вопросов";
-$("sum").textContent=`${n} ${f} по ${ORDER.length} темам. Выбери темы, сложность и режим, затем нажми «Начать». ${canStore?"Прогресс хранится только в этом браузере, на твоём устройстве.":"Этот браузер не даёт сохранять данные (например, приватный режим), поэтому прогресс пропадёт после закрытия вкладки."}`;
-$("topics").innerHTML=ORDER.map(t=>{const L=byT(t),k=L.filter(known).length,w=L.filter(wrong).length;return `<button type="button" class="topic" data-t="${t}" aria-pressed="${S.sel.includes(t)}"><span class="tn">${esc(T[t])}</span><span class="tc">${L.length}</span><span class="tb"><i style="width:${Math.round(k/L.length*100)}%"></i></span><span class="tm">Освоено ${k} из ${L.length}${w?", ошибок "+w:""}</span></button>`}).join("");
-chips("lvl",[[0,"Любая"],[1,"1 базовый"],[2,"2 рабочий"],[3,"3 senior"]],S.lvl,v=>{S.lvl=+v});
-chips("mode",[["smart","Сначала новые и ошибки"],["all","Все вперемешку"],["wrong","Только ошибки"]],S.mode,v=>{S.mode=v});
-chips("cnt",[[10,"10"],[20,"20"],[50,"50"],[0,"Все"]],S.n,v=>{S.n=+v});
+const U=ui();
+$("sum").textContent=U.sum(DATA.length,ORDER.length,canStore);
+$("topics").innerHTML=ORDER.map(t=>{const L=byT(t),k=L.filter(known).length,w=L.filter(wrong).length;return `<button type="button" class="topic" data-t="${t}" aria-pressed="${S.sel.includes(t)}"><span class="ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span><span class="tn">${esc(U.T[t])}</span><span class="tc">${L.length}</span><span class="tb"><i style="width:${Math.round(k/L.length*100)}%"></i></span><span class="tm">${U.tile(k,L.length,w)}</span></button>`}).join("");
+chips("lvl",[[0,U.any],...[1,2,3].map(v=>[v,`${v} ${U.LV[v]}`])],S.lvl,v=>{S.lvl=+v});
+chips("mode",["smart","all","wrong"].map(v=>[v,U.modes[v]]),S.mode,v=>{S.mode=v});
+chips("cnt",[[10,"10"],[20,"20"],[50,"50"],[0,U.allN]],S.n,v=>{S.n=+v});
 const P=pool();
-$("pool").textContent=P.length?`Подходит вопросов: ${P.length}`:(S.sel.length?(S.mode==="wrong"?"В выбранных темах ошибок нет":"Нет вопросов с такими настройками"):"Выбери хотя бы одну тему");
+$("pool").textContent=P.length?U.pool(P.length):(S.sel.length?(S.mode==="wrong"?U.noWrong:U.noMatch):U.noTopic);
 $("start").disabled=!P.length;
-$("overall").innerHTML=`<b>${DATA.filter(known).length}</b> из ${DATA.length} освоено`;
+$("overall").innerHTML=U.overall(DATA.filter(known).length,DATA.length);
 };
 $("topics").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;S.sel=S.sel.includes(t)?S.sel.filter(x=>x!==t):[...S.sel,t];save();setup()});
 $("all").addEventListener("click",()=>{S.sel=ORDER.slice();save();setup()});
 $("none").addEventListener("click",()=>{S.sel=[];save();setup()});
 let Q=null,answered=false;
 const build=()=>{let P=pool();if(S.mode==="smart"){P=[...shuf(P.filter(d=>!known(d))),...shuf(P.filter(known))]}else P=shuf(P);return S.n?P.slice(0,S.n):P};
-const ask=()=>{
-const it=Q.qs[Q.i],d=it.d;answered=false;
-$("qpos").textContent=`Вопрос ${Q.i+1} из ${Q.qs.length}`;
-$("qbar").style.width=(Q.i/Q.qs.length*100)+"%";
-$("qtopic").textContent=T[d.topic];
-$("qlvl").textContent="Уровень "+d.level+", "+LV[d.level];
-$("qtext").textContent=d.q;
-$("opts").innerHTML=it.ord.map((o,k)=>`<button type="button" class="opt" data-o="${o}"><span class="k">${k+1}</span><span>${esc(d.opts[o])}</span></button>`).join("");
-$("fb").hidden=true;$("idkrow").hidden=false;
+const mark=()=>{
+const U=ui(),r=Q.res[Q.res.length-1],d=r.d;
+for(const b of $("opts").children){const v=+b.dataset.o;b.disabled=true;if(v===d.a)b.classList.add("right");else if(v===r.pick)b.classList.add("wrong")}
+const v=$("verdict");v.textContent=r.ok?U.ok:(r.pick<0?U.shown:U.bad);v.className="verdict "+(r.ok?"good":"bad");
+$("why").textContent=qf(d,"why");$("en").textContent=d.en;
+$("next").textContent=Q.i+1<Q.qs.length?U.next:U.finish;
 };
+const drawQ=()=>{
+const U=ui(),it=Q.qs[Q.i],d=it.d,O=qf(d,"opts");
+$("qpos").textContent=U.qpos(Q.i+1,Q.qs.length);
+$("qtopic").textContent=U.T[d.topic];
+$("qlvl").textContent=`${U.lvl} ${d.level}, ${U.LV[d.level]}`;
+$("qtext").textContent=qf(d,"q");
+$("opts").innerHTML=it.ord.map((o,k)=>`<button type="button" class="opt" data-o="${o}"><span class="k">${k+1}</span><span>${esc(O[o])}</span></button>`).join("");
+$("fb").hidden=!answered;$("idkrow").hidden=answered;
+if(answered)mark();
+};
+const ask=()=>{answered=false;$("qbar").style.width=(Q.i/Q.qs.length*100)+"%";drawQ()};
 const run=list=>{Q={qs:list.map(d=>({d,ord:shuf([0,1,2,3])})),i:0,res:[]};show("quiz");ask()};
 const answer=o=>{
 if(answered||!Q)return;answered=true;
@@ -197,25 +256,22 @@ const d=Q.qs[Q.i].d,ok=o===d.a;
 const s=S.st[d.id]||(S.st[d.id]={r:0,w:0,last:0});
 if(ok)s.r++;else s.w++;s.last=ok?1:0;save();
 Q.res.push({d,ok,pick:o});
-for(const b of $("opts").children){const v=+b.dataset.o;b.disabled=true;if(v===d.a)b.classList.add("right");else if(v===o)b.classList.add("wrong")}
-const v=$("verdict");v.textContent=ok?"Верно":(o<0?"Правильный ответ отмечен зелёным":"Неверно. Правильный ответ отмечен зелёным");v.className="verdict "+(ok?"good":"bad");
-$("why").textContent=d.why;$("en").textContent=d.en;
+mark();
 $("fb").hidden=false;$("idkrow").hidden=true;
 $("qbar").style.width=((Q.i+1)/Q.qs.length*100)+"%";
-$("next").textContent=Q.i+1<Q.qs.length?"Дальше":"Итоги";
 $("next").focus({preventScroll:true});
 $("fb").scrollIntoView({block:"nearest",behavior:smooth()});
 };
 const byTopic=R=>{const by={};for(const r of R){const t=r.d.topic;(by[t]=by[t]||{n:0,ok:0}).n++;if(r.ok)by[t].ok++}return by};
-const results=()=>{
-show("res");
-const R=Q.res,ok=R.filter(r=>r.ok).length,by=byTopic(R),W=R.filter(r=>!r.ok);
-$("rscore").textContent=R.length?`${ok} из ${R.length} верно, ${Math.round(ok/R.length*100)}%`:"Ни одного ответа";
-$("rtopics").innerHTML=Object.keys(by).map(t=>{const b=by[t];return `<div class="rt"><span>${esc(T[t])}</span><span class="rb"><i style="width:${Math.round(b.ok/b.n*100)}%"></i></span><span class="rn">${b.ok} из ${b.n}</span></div>`}).join("");
+const drawRes=()=>{
+const U=ui(),R=Q.res,ok=R.filter(r=>r.ok).length,by=byTopic(R),W=R.filter(r=>!r.ok);
+$("rscore").textContent=R.length?U.score(ok,R.length,Math.round(ok/R.length*100)):U.noAnswers;
+$("rtopics").innerHTML=Object.keys(by).map(t=>{const b=by[t];return `<div class="rt"><span>${esc(U.T[t])}</span><span class="rb"><i style="width:${Math.round(b.ok/b.n*100)}%"></i></span><span class="rn">${U.of(b.ok,b.n)}</span></div>`}).join("");
 $("again").hidden=!W.length;
-$("rwrong").innerHTML=W.length?W.map(r=>`<div class="wr"><div class="meta"><span>${esc(T[r.d.topic])}</span><span>Уровень ${r.d.level}</span></div><p class="wq">${esc(r.d.q)}</p><p class="wa">Правильно: ${esc(r.d.opts[r.d.a])}</p>${r.pick>=0?`<p class="wp">Твой ответ: ${esc(r.d.opts[r.pick])}</p>`:`<p class="wp">Твой ответ: не знаю</p>`}<p>${esc(r.d.why)}</p></div>`).join(""):"<p>Ошибок нет.</p>";
+$("rwrong").innerHTML=W.length?W.map(r=>{const d=r.d,O=qf(d,"opts");return `<div class="wr"><div class="meta"><span>${esc(U.T[d.topic])}</span><span>${U.lvl} ${d.level}</span></div><p class="wq">${esc(qf(d,"q"))}</p><p class="wa">${U.right} ${esc(O[d.a])}</p><p class="wp">${U.yours} ${r.pick>=0?esc(O[r.pick]):U.dunno}</p><p>${esc(qf(d,"why"))}</p></div>`}).join(""):`<p>${U.clean}</p>`;
 $("out").style.display="none";
 };
+const results=()=>{show("res");drawRes()};
 const next=()=>{if(!answered)return;Q.i++;if(Q.i<Q.qs.length)ask();else results()};
 $("opts").addEventListener("click",e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.o)});
 $("idk").addEventListener("click",()=>answer(-1));
@@ -224,11 +280,16 @@ $("start").addEventListener("click",()=>{const L=build();if(L.length)run(L)});
 $("quit").addEventListener("click",()=>{if(Q&&Q.res.length)results();else{show("setup");setup()}});
 $("again").addEventListener("click",()=>run(shuf(Q.res.filter(r=>!r.ok).map(r=>r.d))));
 $("back").addEventListener("click",()=>{show("setup");setup()});
-const summary=()=>{const R=Q.res,ok=R.filter(r=>r.ok).length,by=byTopic(R),W=R.filter(r=>!r.ok);const L=[`Тренажёр AI Engineer: ${ok} из ${R.length} верно`,"","По темам:"];for(const t of Object.keys(by))L.push(`${T[t]}: ${by[t].ok} из ${by[t].n}`);if(W.length){L.push("","Ошибки:");W.forEach((r,i)=>L.push(`${i+1}. [${T[r.d.topic]}] ${r.d.q}`,`   Правильно: ${r.d.opts[r.d.a]}`,`   Мой ответ: ${r.pick>=0?r.d.opts[r.pick]:"не знаю"}`))}return L.join("\n")};
-$("copy").addEventListener("click",async()=>{const s=summary(),o=$("out");o.value=s;try{await navigator.clipboard.writeText(s);o.style.display="none";$("copy").textContent="Скопировано";setTimeout(()=>{$("copy").textContent="Скопировать итоги"},2000)}catch(err){o.style.display="block";o.focus();o.select()}});
-let armed=false;
-$("reset").addEventListener("click",()=>{if(!armed){armed=true;$("reset").textContent="Точно? Нажми ещё раз";setTimeout(()=>{armed=false;$("reset").textContent="Сбросить прогресс"},4000);return}armed=false;S.st={};save();$("reset").textContent="Сбросить прогресс";setup()});
+const summary=()=>{const U=ui(),R=Q.res,ok=R.filter(r=>r.ok).length,by=byTopic(R),W=R.filter(r=>!r.ok);const L=[U.head(ok,R.length),"",U.byTopic];for(const t of Object.keys(by))L.push(`${U.T[t]}: ${U.of(by[t].ok,by[t].n)}`);if(W.length){L.push("",U.mistakes);W.forEach((r,i)=>{const d=r.d,O=qf(d,"opts");L.push(`${i+1}. [${U.T[d.topic]}] ${qf(d,"q")}`,`   ${U.right} ${O[d.a]}`,`   ${U.mine} ${r.pick>=0?O[r.pick]:U.dunno}`)})}return L.join("\n")};
+let copyT=0;
+$("copy").addEventListener("click",async()=>{const s=summary(),o=$("out");o.value=s;try{await navigator.clipboard.writeText(s);o.style.display="none";$("copy").textContent=ui().copied;clearTimeout(copyT);copyT=setTimeout(()=>{$("copy").textContent=ui().copy},2000)}catch(err){o.style.display="block";o.focus();o.select()}});
+let armed=false,armT=0;
+const disarm=()=>{armed=false;clearTimeout(armT);$("reset").textContent=ui().reset};
+$("reset").addEventListener("click",()=>{if(!armed){armed=true;$("reset").textContent=ui().resetSure;armT=setTimeout(disarm,4000);return}disarm();S.st={};save();setup()});
+const setLang=l=>{if(l===S.lang||(l!=="ru"&&l!=="en"))return;S.lang=l;save();disarm();clearTimeout(copyT);paint();if(!$("setup").hidden)setup();else if(!$("quiz").hidden)drawQ();else drawRes()};
+$("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)});
 document.addEventListener("keydown",e=>{if($("quiz").hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(!answered){if(/^[1-4]$/.test(e.key)){const b=$("opts").children[+e.key-1];if(b)b.click()}else if(e.key==="0")answer(-1)}else if(e.key==="Enter"){e.preventDefault();next()}});
+paint();
 setup();
 }
 </script>
