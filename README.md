@@ -2,9 +2,9 @@
 
 **Open the quiz: https://kirillswed.github.io/ai-engineer-quiz/**
 
-192 multiple-choice questions for preparing for an AI Engineer interview. Topics: LLM basics, agents and tool calling, SDKs and frameworks, MCP, multi-agent systems and memory, caching, cost and latency, RAG, evals, safety and security, Azure, Python and backend, production and system design.
+192 multiple-choice questions on how AI systems are built and run in practice. Topics: LLM basics, agents and tool calling, SDKs and frameworks, MCP, multi-agent systems and memory, caching, cost and latency, RAG, evals, safety and security, Azure, Python and backend, production and system design.
 
-After each answer you see why the right answer is right, plus a short line you could say in an interview.
+Pick the topics and difficulty you need. After each answer you see why the right answer is right.
 
 The quiz is in English and Russian. It picks the language from your browser; switch with RU | EN in the top corner.
 
@@ -28,12 +28,13 @@ Questions live in `src/questions/*.json`. One question looks like this:
   "a": 1,
   "why": "Объяснение",
   "why_en": "Explanation",
-  "en": "A short line to say in an interview"
+  "en": "A one-line English summary"
 }
 ```
 
 - `a` is the index of the correct option (0–3). It applies to both `opts` and `opts_en`, so keep the options in the same order in both languages.
 - `level` is 1 (basic), 2 (intermediate) or 3 (senior).
+- `en` is shown after an answer only if "Interview line" is switched on in Settings; it is off by default.
 
 After editing, rebuild the page:
 
