@@ -1,0 +1,416 @@
+[
+  {
+    "id": "ml-01",
+    "topic": "ml",
+    "level": 1,
+    "q": "Модель показывает 99% accuracy на train и 71% на validation. Что это, скорее всего, значит?",
+    "q_en": "A model scores 99% accuracy on the training set and 71% on validation. What does this most likely mean?",
+    "opts": [
+      "Underfitting: модель слишком простая и не уловила закономерности в данных",
+      "Overfitting: модель запомнила train вместе с шумом и плохо обобщает",
+      "Validation-выборка слишком большая, её стоит уменьшить до 5% данных",
+      "Learning rate слишком мал, и модель просто не успела доучиться"
+    ],
+    "opts_en": [
+      "Underfitting: the model is too simple to capture the patterns in the data",
+      "Overfitting: the model memorized train, noise included, and generalizes poorly",
+      "The validation set is too large and should be cut to 5% of the data",
+      "The learning rate is too low, and the model simply hasn't finished training yet"
+    ],
+    "a": 1,
+    "why": "Большой разрыв между train и validation — классический признак overfitting: модель подстроилась под конкретные примеры и шум в них. Underfitting выглядит иначе: качество низкое и на train, и на validation. Помогают regularization, больше данных, более простая модель или early stopping.",
+    "why_en": "A large gap between training and validation scores is the classic sign of overfitting: the model fit specific examples and their noise. Underfitting looks different: quality is low on both train and validation. Regularization, more data, a simpler model or early stopping help.",
+    "en": "A big train–validation gap signals overfitting; underfitting means low scores on both."
+  },
+  {
+    "id": "ml-02",
+    "topic": "ml",
+    "level": 1,
+    "q": "Зачем держать отдельную test-выборку, если уже есть validation?",
+    "q_en": "Why keep a separate test set if you already have a validation set?",
+    "opts": [
+      "По validation подбирают гиперпараметры, поэтому оценка на ней завышена",
+      "На test модель дополнительно дообучают на данных, которых не было в train",
+      "Validation нужна только нейросетям, а test — классическим моделям",
+      "Test ускоряет обучение: с ним модели нужно меньше эпох"
+    ],
+    "opts_en": [
+      "Validation is used to tune hyperparameters, so its score is inflated",
+      "The test set is for further training on data that wasn't in train",
+      "Validation is only for neural networks, while test is for classic models",
+      "The test set speeds up training: with it the model needs fewer epochs"
+    ],
+    "a": 0,
+    "why": "Каждый раз, когда по validation выбирают гиперпараметры или момент остановки обучения, модель косвенно под неё подстраивается, и оценка становится оптимистичной. Test смотрят один раз в конце, чтобы получить честную оценку на данных, которые модель не видела. Дообучать на test нельзя: тогда он перестаёт быть проверкой.",
+    "why_en": "Every time you pick hyperparameters or the point to stop training based on validation, the model indirectly adapts to it, and the score becomes optimistic. The test set is checked once at the end to get an honest estimate on unseen data. Training on the test set defeats its purpose.",
+    "en": "Validation guides tuning and gets optimistic; the untouched test set gives the final honest estimate."
+  },
+  {
+    "id": "ml-03",
+    "topic": "ml",
+    "level": 1,
+    "q": "Что означает bias–variance tradeoff?",
+    "q_en": "What does the bias–variance tradeoff mean?",
+    "opts": [
+      "Bias — это ошибки в разметке данных, а variance — шум в признаках",
+      "Чем больше bias-параметров в слоях, тем меньше разброс предсказаний",
+      "Простая модель ошибается систематически, сложная — чувствительна к выборке",
+      "Модель с высоким bias лучше работает на train, а с высокой variance — на test"
+    ],
+    "opts_en": [
+      "Bias is labeling errors in the data, while variance is noise in the features",
+      "The more bias parameters in the layers, the lower the spread of predictions",
+      "A simple model errs systematically; a complex one is sensitive to the sample",
+      "A high-bias model does better on train; a high-variance one on test"
+    ],
+    "a": 2,
+    "why": "Bias — систематическая ошибка из-за слишком простых допущений модели (underfitting). Variance — насколько модель меняется, если обучить её на другой выборке из того же распределения (overfitting). Усложнение модели обычно снижает bias и повышает variance, и задача — найти баланс с минимальной ошибкой на новых данных. Bias-параметры в слоях нейросети — другое понятие с тем же названием.",
+    "why_en": "Bias is systematic error from overly simple model assumptions (underfitting). Variance is how much the model changes when trained on a different sample from the same distribution (overfitting). Making the model more complex usually lowers bias and raises variance, and the goal is the balance with the lowest error on new data. Bias parameters in network layers are a different concept with the same name.",
+    "en": "Bias is systematic error from simplicity, variance is sensitivity to the training sample; complexity trades one for the other."
+  },
+  {
+    "id": "ml-04",
+    "topic": "ml",
+    "level": 2,
+    "q": "Чем L1 regularization отличается от L2 по влиянию на веса модели?",
+    "q_en": "How does L1 regularization differ from L2 in its effect on model weights?",
+    "opts": [
+      "L1 увеличивает веса редких признаков, а L2 уменьшает веса частых",
+      "L1 действует только на bias, а L2 — на все остальные веса модели",
+      "Разницы нет: это два названия одного штрафа за большие веса",
+      "L1 обнуляет часть весов, а L2 плавно уменьшает все веса"
+    ],
+    "opts_en": [
+      "L1 boosts the weights of rare features, while L2 shrinks frequent ones",
+      "L1 only affects the bias term, while L2 affects all the other weights",
+      "There's no difference: they're two names for the same weight penalty",
+      "L1 drives some weights to zero, while L2 shrinks all weights smoothly"
+    ],
+    "a": 3,
+    "why": "L1 штрафует сумму модулей весов, и оптимум часто лежит там, где часть весов ровно ноль, поэтому L1 даёт разреженную модель и работает как отбор признаков. L2 штрафует сумму квадратов: большие веса уменьшаются сильнее, но до нуля обычно не доходят. Оба способа борются с overfitting.",
+    "why_en": "L1 penalizes the sum of absolute weights, and the optimum often has some weights at exactly zero, so L1 gives a sparse model and acts as feature selection. L2 penalizes the sum of squares: large weights shrink the most, but they rarely reach zero. Both fight overfitting.",
+    "en": "L1 produces sparse weights (feature selection); L2 shrinks all weights without zeroing them."
+  },
+  {
+    "id": "ml-05",
+    "topic": "ml",
+    "level": 2,
+    "q": "Данных мало: 2000 размеченных примеров. Зачем использовать k-fold cross-validation вместо одного разбиения на train и validation?",
+    "q_en": "Data is scarce: 2,000 labeled examples. Why use k-fold cross-validation instead of a single train/validation split?",
+    "opts": [
+      "Чтобы модель обучалась в k раз быстрее за счёт параллельных фолдов",
+      "Каждый пример один раз попадёт в validation, и оценка стабильнее",
+      "Чтобы убрать дисбаланс классов: каждый фолд балансируется заново",
+      "Чтобы итоговая модель обучилась на k копиях данных и стала точнее"
+    ],
+    "opts_en": [
+      "So the model trains k times faster thanks to parallel folds",
+      "Every example lands in validation once, so the estimate is more stable",
+      "To fix class imbalance: each fold is rebalanced from scratch",
+      "So the final model trains on k copies of the data and gets more accurate"
+    ],
+    "a": 1,
+    "why": "При k-fold данные делятся на k частей, модель обучается k раз и каждый раз проверяется на новой части. Оценка усредняется по k прогонам, поэтому меньше зависит от удачного или неудачного разбиения — это важно, когда данных мало. Цена — k обучений вместо одного. Stratified k-fold сохраняет доли классов в фолдах, но дисбаланс не устраняет.",
+    "why_en": "With k-fold, the data is split into k parts, the model is trained k times, and each time it's validated on a different part. The score is averaged over k runs, so it depends less on a lucky or unlucky split, which matters when data is scarce. The cost is k training runs instead of one. Stratified k-fold keeps class proportions in each fold but doesn't fix imbalance.",
+    "en": "k-fold CV uses every example for validation once and averages the score, giving a more stable estimate on small data."
+  },
+  {
+    "id": "ml-06",
+    "topic": "ml",
+    "level": 2,
+    "q": "Почему F1 считают как гармоническое среднее precision и recall, а не как обычное среднее?",
+    "q_en": "Why is F1 computed as the harmonic mean of precision and recall rather than the plain average?",
+    "opts": [
+      "Гармоническое среднее проще и быстрее считать на больших выборках",
+      "Так F1 перестаёт зависеть от порога классификации",
+      "Гармоническое среднее учитывает ещё и true negatives",
+      "Оно тянется к меньшему из двух, и перекос в одну метрику не скрыть"
+    ],
+    "opts_en": [
+      "The harmonic mean is simpler and faster to compute on large datasets",
+      "That way F1 no longer depends on the classification threshold",
+      "The harmonic mean also takes true negatives into account",
+      "It's pulled toward the smaller value, so a lopsided model can't hide"
+    ],
+    "a": 3,
+    "why": "Гармоническое среднее тянется к меньшему значению: при precision 1.0 и recall 0.1 обычное среднее — 0.55, а F1 — около 0.18. Поэтому модель не получит высокий F1, если хороша только по одной метрике. True negatives в F1 не входят вообще, поэтому метрика удобна, когда положительный класс редкий. F1, как precision и recall, зависит от порога.",
+    "why_en": "The harmonic mean is pulled toward the smaller value: with precision 1.0 and recall 0.1, the plain average is 0.55, but F1 is about 0.18. So a model can't get a high F1 by doing well on only one of the two. True negatives don't enter F1 at all, which makes it useful when the positive class is rare. Like precision and recall, F1 depends on the threshold.",
+    "en": "F1 is a harmonic mean, so it stays low unless both precision and recall are high."
+  },
+  {
+    "id": "ml-07",
+    "topic": "ml",
+    "level": 2,
+    "q": "Классификатор спама выдаёт вероятность, а порог сейчас 0.5. Если поднять порог до 0.9, что обычно произойдёт?",
+    "q_en": "A spam classifier outputs a probability, and the threshold is currently 0.5. If you raise it to 0.9, what usually happens?",
+    "opts": [
+      "Вырастут и precision, и recall: модель станет увереннее в ответах",
+      "Precision вырастет, recall упадёт: спамом будет помечено меньше писем",
+      "Precision упадёт, recall вырастет: модель будет чаще ставить метку «спам»",
+      "Ничего не изменится: порог влияет только на ROC-AUC модели"
+    ],
+    "opts_en": [
+      "Both precision and recall go up: the model becomes more confident",
+      "Precision goes up and recall goes down: fewer emails get flagged as spam",
+      "Precision goes down and recall goes up: the model applies the spam label more often",
+      "Nothing changes: the threshold only affects the model's ROC-AUC"
+    ],
+    "a": 1,
+    "why": "С высоким порогом спамом помечаются только письма, в которых модель очень уверена: ложных срабатываний меньше, precision растёт, но часть спама проходит, и recall падает. Поэтому порог выбирают по цене ошибок, а не оставляют 0.5 по умолчанию. ROC-AUC от порога не зависит: она описывает модель сразу по всем порогам.",
+    "why_en": "With a high threshold, only emails the model is very sure about get flagged: fewer false positives, so precision rises, but some spam slips through and recall drops. That's why the threshold is chosen based on the cost of errors rather than left at the default 0.5. ROC-AUC doesn't depend on the threshold: it describes the model across all thresholds.",
+    "en": "Raising the decision threshold usually trades recall for precision; pick it by error costs."
+  },
+  {
+    "id": "ml-08",
+    "topic": "ml",
+    "level": 3,
+    "q": "Модель прогноза оттока клиентов показала на validation AUC 0.99, а в проде работает заметно хуже. Среди признаков есть «дата расторжения договора». Что произошло?",
+    "q_en": "A customer churn model showed an AUC of 0.99 on validation but performs much worse in production. One of the features is \"contract termination date.\" What happened?",
+    "opts": [
+      "Underfitting: модели не хватает признаков, и нужно добавить ещё",
+      "Class imbalance: ушедших клиентов мало, и AUC на них не работает",
+      "Data leakage: признак появляется только после ухода клиента",
+      "Validation-выборка слишком маленькая, поэтому AUC случайно завышен"
+    ],
+    "opts_en": [
+      "Underfitting: the model lacks features, and more should be added",
+      "Class imbalance: there are few churned customers, so AUC doesn't work",
+      "Data leakage: the feature only appears after the customer leaves",
+      "The validation set is too small, so the AUC is inflated by chance"
+    ],
+    "a": 2,
+    "why": "Дата расторжения договора есть только у тех, кто уже ушёл, поэтому признак фактически содержит ответ. На исторических данных модель почти идеальна, а в проде на момент прогноза этого признака ещё нет. Признаки берут только из того, что известно на момент предсказания, а подозрительно высокое качество — повод искать leakage.",
+    "why_en": "A contract termination date only exists for customers who have already left, so the feature effectively contains the answer. On historical data the model looks nearly perfect, but in production the feature isn't available at prediction time. Use only features known at prediction time, and treat a suspiciously high score as a reason to look for leakage.",
+    "en": "Features available only after the outcome leak the label; use only what's known at prediction time."
+  },
+  {
+    "id": "ml-09",
+    "topic": "ml",
+    "level": 3,
+    "q": "Мошеннических транзакций 0.1%. У двух моделей ROC-AUC около 0.97, но PR-AUC — 0.62 и 0.35. Как это понимать?",
+    "q_en": "Fraudulent transactions make up 0.1% of the data. Two models both have a ROC-AUC of about 0.97, but their PR-AUC is 0.62 and 0.35. How should you read this?",
+    "opts": [
+      "Первая лучше: на редком классе PR-AUC честнее показывает precision",
+      "Модели равны: важнее ROC-AUC, а PR-AUC на редком классе шумит",
+      "PR-AUC посчитан с ошибкой: при такой ROC-AUC он не бывает ниже 0.9",
+      "Вторая лучше: низкий PR-AUC означает меньше ложных тревог"
+    ],
+    "opts_en": [
+      "The first is better: on a rare class PR-AUC shows precision more honestly",
+      "The models are equal: ROC-AUC matters more, and PR-AUC is noisy on a rare class",
+      "The PR-AUC was computed wrong: with that ROC-AUC it can't be below 0.9",
+      "The second is better: a lower PR-AUC means fewer false alarms"
+    ],
+    "a": 0,
+    "why": "При сильном дисбалансе ROC-AUC высокий почти у любой приличной модели, потому что false positive rate считается от огромного числа обычных транзакций. PR-AUC строится по precision и recall и показывает, сколько ложных тревог приходится на каждый найденный случай мошенничества. Поэтому на редком классе PR-AUC лучше различает модели. Одинаковый ROC-AUC не делает модели равными: кривые расходятся в области малых FPR, которая здесь и важна. А низкий PR-AUC при высоком ROC-AUC — нормально: у случайной модели PR-AUC равен доле мошенничества, 0.001.",
+    "why_en": "With heavy imbalance, ROC-AUC is high for almost any decent model, because the false positive rate is computed over a huge number of normal transactions. PR-AUC is built from precision and recall and shows how many false alarms come with each fraud case found. So on a rare class, PR-AUC separates models better. Equal ROC-AUC doesn't make the models equal: their curves differ at low FPR, which is exactly what matters here. And a low PR-AUC next to a high ROC-AUC is normal: a random model's PR-AUC equals the fraud rate, 0.001.",
+    "en": "On rare positives ROC-AUC flatters models; PR-AUC reflects precision and separates them better."
+  },
+  {
+    "id": "ml-10",
+    "topic": "ml",
+    "level": 3,
+    "q": "В обучающих данных 1% положительных примеров, и модель почти никогда их не предсказывает. Какой подход разумен?",
+    "q_en": "Only 1% of the training examples are positive, and the model almost never predicts the positive class. What's a sensible approach?",
+    "opts": [
+      "Веса классов в loss или ресэмплинг train, затем подбор порога",
+      "Убрать часть признаков: модель переобучилась на отрицательный класс",
+      "Сбалансировать и test-выборку тоже, чтобы метрики стали сравнимыми",
+      "Увеличить число эпох: модель просто ещё не выучила редкий класс"
+    ],
+    "opts_en": [
+      "Class weights in the loss or resampling train, then threshold tuning",
+      "Drop some features: the model has overfit to the negative class",
+      "Balance the test set too, so the metrics become comparable",
+      "Train for more epochs: the model just hasn't learned the rare class yet"
+    ],
+    "a": 0,
+    "why": "Class weights или oversampling и undersampling в train заставляют модель обращать внимание на редкий класс, а порог потом подбирают под нужный баланс precision и recall. Test-выборку не балансируют: она должна отражать реальное распределение, иначе метрики разойдутся с продом. Оценивают по PR-AUC, precision и recall, а не по accuracy.",
+    "why_en": "Class weights, or oversampling and undersampling in train, make the model pay attention to the rare class, and the threshold is then tuned for the needed balance of precision and recall. Don't balance the test set: it has to reflect the real distribution, or the metrics won't match production. Evaluate with PR-AUC, precision and recall rather than accuracy.",
+    "en": "Handle imbalance with class weights or resampling in train plus threshold tuning; keep the test set realistic."
+  },
+  {
+    "id": "nn-01",
+    "topic": "nn",
+    "level": 1,
+    "q": "Что делает один шаг gradient descent?",
+    "q_en": "What does one step of gradient descent do?",
+    "opts": [
+      "Сдвигает веса против градиента loss, шаг задаёт learning rate",
+      "Перебирает возможные значения весов и оставляет лучшие по loss",
+      "Сдвигает веса по направлению градиента, чтобы loss рос как можно быстрее",
+      "Добавляет к сети новый слой, если loss перестал уменьшаться"
+    ],
+    "opts_en": [
+      "Moves the weights against the loss gradient; the learning rate sets the step",
+      "Tries out many possible weight values and keeps the ones with the best loss",
+      "Moves the weights along the gradient so the loss grows as fast as possible",
+      "Adds a new layer to the network if the loss has stopped decreasing"
+    ],
+    "a": 0,
+    "why": "Градиент показывает направление самого быстрого роста loss, поэтому веса сдвигают в обратную сторону: w ← w − lr · ∇L. Learning rate задаёт размер шага. Перебор значений невозможен: у современных сетей миллионы и миллиарды весов.",
+    "why_en": "The gradient points in the direction where the loss grows fastest, so the weights move the opposite way: w ← w − lr · ∇L. The learning rate sets the step size. Trying out values is impossible: modern networks have millions or billions of weights.",
+    "en": "Gradient descent steps the weights against the loss gradient, scaled by the learning rate."
+  },
+  {
+    "id": "nn-02",
+    "topic": "nn",
+    "level": 1,
+    "q": "Какую задачу решает backpropagation при обучении нейросети?",
+    "q_en": "What problem does backpropagation solve when training a neural network?",
+    "opts": [
+      "Передаёт ошибку модели обратно в датасет, чтобы исправить разметку",
+      "Эффективно считает градиент loss по всем весам через chain rule",
+      "Обновляет веса сам, поэтому optimizer в обучении не нужен",
+      "Прогоняет вход через сеть от первого слоя к последнему"
+    ],
+    "opts_en": [
+      "Sends the model's error back into the dataset so the labels can be fixed",
+      "Efficiently computes gradients for all weights using the chain rule",
+      "Updates the weights itself, so training needs no optimizer",
+      "Runs the input through the network from the first layer to the last one"
+    ],
+    "a": 1,
+    "why": "Backpropagation идёт от loss к первым слоям и по chain rule считает, как loss зависит от каждого веса, переиспользуя промежуточные результаты. Само обновление весов по этим градиентам делает optimizer (SGD, Adam). Прогон от входа к выходу — это forward pass.",
+    "why_en": "Backpropagation goes from the loss back to the first layers and uses the chain rule to compute how the loss depends on each weight, reusing intermediate results. The weight update itself is done by the optimizer (SGD, Adam) using these gradients. Running from input to output is the forward pass.",
+    "en": "Backprop computes gradients for all weights via the chain rule; the optimizer then applies the update."
+  },
+  {
+    "id": "nn-03",
+    "topic": "nn",
+    "level": 1,
+    "q": "В датасете 10 000 примеров, batch size 100. Сколько шагов обновления весов будет за одну эпоху?",
+    "q_en": "A dataset has 10,000 examples and the batch size is 100. How many weight updates happen in one epoch?",
+    "opts": [
+      "Один: эпоха — это один шаг сразу по всему датасету",
+      "10 000: веса обновляются после каждого примера",
+      "100: шаг на каждый batch, эпоха — проход по данным",
+      "1 000 000: каждый пример проходит через каждый batch"
+    ],
+    "opts_en": [
+      "One: an epoch is a single gradient step over the whole dataset",
+      "10,000: the weights are updated after every single example",
+      "100: one step per batch; an epoch is a pass over the data",
+      "1,000,000: every example goes through every batch"
+    ],
+    "a": 2,
+    "why": "Эпоха — один полный проход по датасету. Mini-batch SGD считает градиент по batch-у и делает шаг, поэтому шагов за эпоху 10 000 / 100 = 100. Шаг сразу по всему датасету — это full-batch gradient descent, а шаг после каждого примера — SGD с batch size 1.",
+    "why_en": "An epoch is one full pass over the dataset. Mini-batch SGD computes the gradient on a batch and takes a step, so there are 10,000 / 100 = 100 steps per epoch. A step over the whole dataset at once is full-batch gradient descent, and a step after every example is SGD with a batch size of 1.",
+    "en": "Steps per epoch = dataset size / batch size; here 100."
+  },
+  {
+    "id": "nn-04",
+    "topic": "nn",
+    "level": 2,
+    "q": "Во время обучения loss скачет и иногда превращается в NaN. Какая причина наиболее вероятна?",
+    "q_en": "During training, the loss jumps around and sometimes turns into NaN. What's the most likely cause?",
+    "opts": [
+      "Слишком маленький learning rate: веса почти не меняются",
+      "Слишком большая validation-выборка забирает данные у train",
+      "Слишком мало эпох: модель не успевает сойтись к минимуму",
+      "Слишком большой learning rate: шаги перескакивают минимум"
+    ],
+    "opts_en": [
+      "The learning rate is too low: the weights barely change",
+      "The validation set is too large and takes data away from train",
+      "Too few epochs: the model doesn't have time to converge",
+      "The learning rate is too high: steps overshoot the minimum"
+    ],
+    "a": 3,
+    "why": "При большом learning rate шаги перелетают через минимум, loss растёт и колеблется, а веса могут разойтись до бесконечности и NaN. Слишком маленький learning rate выглядит иначе: loss падает, но очень медленно. Помогают меньший learning rate, warmup и gradient clipping.",
+    "why_en": "With a high learning rate, steps overshoot the minimum, the loss rises and oscillates, and the weights can diverge to infinity and NaN. A learning rate that's too low looks different: the loss falls, but very slowly. A lower learning rate, warmup and gradient clipping help.",
+    "en": "Oscillating or exploding loss usually means the learning rate is too high."
+  },
+  {
+    "id": "nn-05",
+    "topic": "nn",
+    "level": 2,
+    "q": "Классификатор дал правильному классу вероятность 0.9 в одном примере и 0.01 в другом. Как cross-entropy loss оценит эти примеры?",
+    "q_en": "A classifier gave the correct class a probability of 0.9 on one example and 0.01 on another. How does cross-entropy loss score these examples?",
+    "opts": [
+      "Loss −log p: около 0.1 и 4.6, уверенная ошибка стоит дорого",
+      "Loss 1 − p: 0.1 и 0.99, штраф растёт линейно вместе с ошибкой",
+      "Loss 0 и 1: важно только, угадан ли класс в итоге",
+      "Loss (1 − p)²: 0.01 и около 0.98, как в MSE"
+    ],
+    "opts_en": [
+      "Loss is −log p: about 0.1 and 4.6, so a confident mistake costs a lot",
+      "Loss is 1 − p: 0.1 and 0.99, so the penalty grows linearly with error",
+      "Loss is 0 and 1: all that matters is whether the class was right",
+      "Loss is (1 − p)²: 0.01 and about 0.98, like MSE"
+    ],
+    "a": 0,
+    "why": "Cross-entropy для правильного класса равна −log p (логарифм натуральный). При p = 0.9 штраф мал, а при p = 0.01 он большой и растёт без ограничений при p → 0. Поэтому модель сильно наказывается за уверенные ошибки, и градиент остаётся полезным там, где оценка «0 или 1» не дала бы сигнала. Это стандартная loss для классификации и для next-token prediction в LLM.",
+    "why_en": "Cross-entropy for the correct class is −log p (natural log). At p = 0.9 the penalty is small, while at p = 0.01 it's large and grows without bound as p → 0. So the model is punished hard for confident mistakes, and the gradient stays useful where a 0-or-1 score would give no signal. It's the standard loss for classification and for next-token prediction in LLMs.",
+    "en": "Cross-entropy is −log p of the true class, so confident mistakes are penalized heavily."
+  },
+  {
+    "id": "nn-06",
+    "topic": "nn",
+    "level": 2,
+    "q": "Что делает softmax на выходе классификатора?",
+    "q_en": "What does softmax do at the output of a classifier?",
+    "opts": [
+      "Выбирает класс с максимальным logit и обнуляет все остальные",
+      "Масштабирует logits в диапазон от −1 до 1 для стабильного обучения",
+      "Делит каждый logit на их сумму, чтобы получить доли классов",
+      "Превращает logits в вероятности: все положительные, сумма равна 1"
+    ],
+    "opts_en": [
+      "Picks the class with the highest logit and zeroes out all the rest",
+      "Scales logits into the range from −1 to 1 for stable training",
+      "Divides each logit by their sum to get class shares",
+      "Turns logits into probabilities: all positive, summing to 1"
+    ],
+    "a": 3,
+    "why": "Softmax берёт экспоненту от каждого logit и делит на сумму экспонент. Получаются положительные числа с суммой 1, а порядок классов сохраняется. Простое деление на сумму не работает: logits бывают отрицательными. Выбор одного класса — это argmax, он не дифференцируем, поэтому для обучения нужен softmax.",
+    "why_en": "Softmax exponentiates each logit and divides by the sum of the exponentials. The results are positive numbers that sum to 1, and the order of classes is preserved. Plain division by the sum doesn't work because logits can be negative. Picking a single class is argmax, which isn't differentiable, so training needs softmax.",
+    "en": "Softmax exponentiates and normalizes logits into a probability distribution."
+  },
+  {
+    "id": "nn-07",
+    "topic": "nn",
+    "level": 3,
+    "q": "В глубокой сети с sigmoid-активациями первые слои почти не обучаются. Почему?",
+    "q_en": "In a deep network with sigmoid activations, the first layers barely learn. Why?",
+    "opts": [
+      "Первые слои получают меньше обучающих данных, чем последние",
+      "Optimizer обновляет только последние слои, чтобы сэкономить память",
+      "Градиенты затухают: производная sigmoid ≤ 0.25 перемножается по слоям",
+      "Sigmoid выдаёт отрицательные значения, и веса первых слоёв обнуляются"
+    ],
+    "opts_en": [
+      "The first layers get less training data than the last ones",
+      "The optimizer only updates the last layers to save memory",
+      "Vanishing gradients: sigmoid derivatives (≤ 0.25) multiply across layers",
+      "Sigmoid outputs negative values, which zero out the first layers' weights"
+    ],
+    "a": 2,
+    "why": "По chain rule градиент для первых слоёв — произведение производных всех слоёв выше. Производная sigmoid не больше 0.25, поэтому через десятки слоёв градиент становится исчезающе малым, и ранние веса почти не меняются. Помогают ReLU-подобные активации, residual connections, нормализация и правильная инициализация весов.",
+    "why_en": "By the chain rule, the gradient for the first layers is a product of the derivatives of all the layers above. The sigmoid derivative is at most 0.25, so after dozens of layers the gradient becomes vanishingly small, and the early weights barely change. ReLU-like activations, residual connections, normalization and proper weight initialization help.",
+    "en": "Multiplying small sigmoid derivatives across layers makes gradients vanish; ReLU, residuals and normalization help."
+  },
+  {
+    "id": "nn-08",
+    "topic": "nn",
+    "level": 3,
+    "q": "Train loss всё ещё падает, а validation loss растёт с 12-й эпохи. Обучение шло 30 эпох. Какую модель брать и что поменять?",
+    "q_en": "Train loss keeps falling, but validation loss has been rising since epoch 12. Training ran for 30 epochs. Which model should you take, and what should you change?",
+    "opts": [
+      "Модель после 30-й эпохи, потому что у неё самый низкий train loss",
+      "Модель после 12-й эпохи; дальше — early stopping и regularization",
+      "Любую: рост validation loss после 12-й эпохи — обычный шум",
+      "Увеличить модель: рост validation loss значит, что ей не хватает ёмкости"
+    ],
+    "opts_en": [
+      "The model after epoch 30, because it has the lowest training loss",
+      "The model after epoch 12; then add early stopping and regularization",
+      "Either one: rising validation loss after epoch 12 is just noise",
+      "Make the model bigger: rising validation loss means it lacks capacity"
+    ],
+    "a": 1,
+    "why": "Расхождение train и validation loss после 12-й эпохи — начало overfitting: модель запоминает train. Берут checkpoint с лучшим validation loss, а в следующий раз включают early stopping и regularization: dropout случайно отключает нейроны при обучении, weight decay штрафует большие веса. Увеличение модели обычно усиливает overfitting, а не лечит его.",
+    "why_en": "Train and validation loss diverging after epoch 12 is the start of overfitting: the model is memorizing the training set. Take the checkpoint with the best validation loss, and next time use early stopping and regularization: dropout randomly turns off neurons during training, and weight decay penalizes large weights. A bigger model usually makes overfitting worse, not better.",
+    "en": "When validation loss turns up, keep the best-validation checkpoint and add early stopping or regularization."
+  }
+]

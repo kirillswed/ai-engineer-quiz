@@ -1,0 +1,416 @@
+[
+  {
+    "id": "training-01",
+    "topic": "training",
+    "level": 1,
+    "q": "Чему учится LLM на этапе pretraining?",
+    "q_en": "What does an LLM learn during pretraining?",
+    "opts": [
+      "Отвечать на вопросы по размеченным парам «вопрос — ответ»",
+      "Предсказывать следующий токен на огромном корпусе текстов",
+      "Выбирать лучший из нескольких ответов по оценкам людей",
+      "Вызывать tools и работать с внешними API по инструкциям"
+    ],
+    "opts_en": [
+      "Answering questions from labeled question–answer pairs",
+      "Predicting the next token over a huge corpus of text",
+      "Picking the best of several answers based on human ratings",
+      "Calling tools and working with external APIs on instruction"
+    ],
+    "a": 1,
+    "why": "Pretraining — самый дорогой этап: модель учится предсказывать следующий токен на триллионах токенов из интернета, книг и кода. Разметка не нужна, ответ берётся из самого текста (self-supervised). Отсюда знания о языке и мире, но не умение вести диалог. Пары «вопрос — ответ» — это SFT, а выбор по оценкам людей — preference tuning, например RLHF.",
+    "why_en": "Pretraining is the most expensive stage: the model learns to predict the next token on trillions of tokens from the web, books and code. No labeling is needed; the answer comes from the text itself (self-supervised). That's where knowledge of language and the world comes from, but not the ability to hold a conversation. Question–answer pairs are SFT, and choosing by human ratings is preference tuning, such as RLHF.",
+    "en": "Pretraining is self-supervised next-token prediction on huge unlabeled corpora."
+  },
+  {
+    "id": "training-02",
+    "topic": "training",
+    "level": 1,
+    "q": "Что происходит на этапе SFT (supervised fine-tuning)?",
+    "q_en": "What happens during SFT (supervised fine-tuning)?",
+    "opts": [
+      "Модель дообучают на парах «инструкция — образцовый ответ»",
+      "Модель сравнивает свои ответы с ответами других моделей и берёт лучший",
+      "Модель заново учат с нуля на меньшем, но более чистом датасете",
+      "Из модели удаляют слои, которые не нужны для ведения диалога"
+    ],
+    "opts_en": [
+      "The model is trained on instruction and reference-answer pairs",
+      "The model compares its answers with other models' and keeps the best",
+      "The model is retrained from scratch on a smaller, cleaner dataset",
+      "Layers that aren't needed for dialogue are removed from the model"
+    ],
+    "a": 0,
+    "why": "SFT берёт предобученную модель и продолжает обучение на примерах нужного поведения: инструкция или диалог плюс эталонный ответ. Loss тот же, next-token, но обычно считается только по токенам ответа. Хватает десятков или сотен тысяч качественных примеров, а не триллионов токенов, как в pretraining. После SFT модель следует инструкциям и формату, а preference tuning дальше шлифует, какие ответы ей предпочитать.",
+    "why_en": "SFT takes a pretrained model and continues training on examples of the desired behavior: an instruction or dialogue plus a reference answer. The loss is the same next-token loss, but usually computed only on the answer tokens. Tens or hundreds of thousands of high-quality examples are enough, not trillions of tokens as in pretraining. After SFT the model follows instructions and formats, and preference tuning then refines which answers it should prefer.",
+    "en": "SFT continues training on instruction–answer examples, usually with loss on answer tokens."
+  },
+  {
+    "id": "training-03",
+    "topic": "training",
+    "level": 1,
+    "q": "Как в общих чертах устроен RLHF?",
+    "q_en": "How does RLHF work, broadly?",
+    "opts": [
+      "Люди вручную правят веса модели после каждой её ошибки",
+      "Модель учат только на ответах, которые люди написали с нуля",
+      "Reward model учат на сравнениях людей, а LLM — через RL под её оценку",
+      "Пользователи ставят лайки, и модель сразу же дообучается на них в проде"
+    ],
+    "opts_en": [
+      "People manually edit the model's weights after each mistake it makes",
+      "The model is trained only on answers people wrote from scratch",
+      "A reward model learns from human comparisons; RL optimizes the LLM for it",
+      "Users click likes, and the model instantly retrains on them in production"
+    ],
+    "a": 2,
+    "why": "Сначала люди сравнивают пары ответов на один prompt и выбирают лучший. На этих сравнениях обучают reward model, которая предсказывает оценку человека. Затем LLM дообучают алгоритмом RL (классически PPO): модель генерирует ответы, reward model их оценивает, и веса сдвигаются к ответам с высокой наградой. Обычно этот этап идёт после SFT.",
+    "why_en": "First, people compare pairs of answers to the same prompt and choose the better one. A reward model is trained on these comparisons to predict the human's judgment. Then the LLM is further trained with an RL algorithm (classically PPO): it generates answers, the reward model scores them, and the weights shift toward high-reward answers. This stage usually comes after SFT.",
+    "en": "RLHF trains a reward model on human preferences, then optimizes the LLM against it with RL (e.g., PPO)."
+  },
+  {
+    "id": "training-04",
+    "topic": "training",
+    "level": 2,
+    "q": "Чем DPO отличается от классического RLHF с PPO?",
+    "q_en": "How does DPO differ from classic RLHF with PPO?",
+    "opts": [
+      "DPO не нужны данные о предпочтениях, он работает на сырых текстах",
+      "DPO учится прямо на парах «лучше/хуже», без reward model и RL",
+      "DPO оценивает ответы правилами, а не людьми, поэтому он точнее",
+      "DPO меняет только system prompt модели, а веса не трогает"
+    ],
+    "opts_en": [
+      "DPO needs no preference data at all; it works on raw text",
+      "DPO trains on better/worse pairs, skipping the reward model and RL",
+      "DPO scores answers with rules instead of people, so it's more accurate",
+      "DPO changes only the model's system prompt and leaves the weights alone"
+    ],
+    "a": 1,
+    "why": "DPO (Direct Preference Optimization) использует те же пары «выбранный ответ — отвергнутый», но превращает задачу в обычную loss-функцию: увеличить разрыв между log-вероятностями выбранного и отвергнутого ответа, где каждая берётся относительно замороженной reference-модели (обычно SFT-версии). Не нужно обучать reward model и запускать нестабильный RL-цикл с генерацией, поэтому DPO проще и дешевле. Данные о предпочтениях ему всё равно нужны.",
+    "why_en": "DPO (Direct Preference Optimization) uses the same chosen/rejected answer pairs but turns the task into an ordinary loss function: widen the gap between the log-likelihoods of the chosen and rejected answers, each measured relative to a frozen reference model (usually the SFT version). There's no reward model to train and no unstable RL loop with generation, so DPO is simpler and cheaper. It still needs preference data.",
+    "en": "DPO optimizes directly on preference pairs with a simple loss, skipping the reward model and RL loop."
+  },
+  {
+    "id": "training-05",
+    "topic": "training",
+    "level": 2,
+    "q": "Как работает LoRA при fine-tuning?",
+    "q_en": "How does LoRA work in fine-tuning?",
+    "opts": [
+      "Обучает все веса модели, но с заметно меньшим learning rate",
+      "Удаляет часть слоёв модели и обучает оставшиеся слои заново",
+      "Замораживает веса и обучает добавку из двух узких матриц",
+      "Сжимает модель до 4 бит, чтобы её можно было обучать на CPU"
+    ],
+    "opts_en": [
+      "It trains all the weights, but with a much lower learning rate",
+      "It removes some layers and retrains the remaining ones",
+      "It freezes the weights and trains two thin add-on matrices",
+      "It compresses the model to 4 bits so it can train on a CPU"
+    ],
+    "a": 2,
+    "why": "LoRA оставляет исходную матрицу весов W (d × k) замороженной и добавляет к ней произведение двух маленьких матриц B (d × r) и A (r × k) с малым рангом r, например от 8 до 64. Обучаются только A и B — малая доля параметров, часто меньше процента, поэтому памяти под градиенты и состояние optimizer-а нужно намного меньше, а адаптер весит мегабайты. Сжатие базовой модели до 4 бит — это уже QLoRA.",
+    "why_en": "LoRA keeps the original weight matrix W (d × k) frozen and adds the product of two small matrices, B (d × r) and A (r × k), with a low rank r, say 8 to 64. Only A and B are trained, a small share of the parameters, often under one percent, so far less memory is needed for gradients and optimizer state, and the adapter weighs megabytes. Compressing the base model to 4 bits is QLoRA.",
+    "en": "LoRA freezes base weights and trains a low-rank update BA, cutting memory and adapter size."
+  },
+  {
+    "id": "training-06",
+    "topic": "training",
+    "level": 2,
+    "q": "Что добавляет QLoRA к обычной LoRA?",
+    "q_en": "What does QLoRA add on top of regular LoRA?",
+    "opts": [
+      "База хранится в 4 битах, а LoRA-адаптеры обучаются в 16 битах",
+      "Адаптеры квантуются в 4 бита, а базовая модель обучается целиком",
+      "Вместо одного адаптера обучают несколько и выбирают лучший",
+      "Обучение целиком переносят на CPU, чтобы не тратить память GPU"
+    ],
+    "opts_en": [
+      "The base sits in 4 bits, while LoRA adapters train in 16 bits",
+      "The adapters are quantized to 4 bits, and the base is fully trained",
+      "Several adapters are trained instead of one, and the best is picked",
+      "Training moves entirely to the CPU to save GPU memory"
+    ],
+    "a": 0,
+    "why": "QLoRA квантует замороженные базовые веса до 4 бит (формат NF4), а градиенты проходят через них к LoRA-адаптерам, которые обучаются в 16 битах. Память под базовую модель падает примерно вчетверо, и большую модель можно дообучить на одном GPU. Плата — немного более медленные шаги и небольшая потеря точности базы, которую адаптер частично компенсирует.",
+    "why_en": "QLoRA quantizes the frozen base weights to 4 bits (the NF4 format), and gradients flow through them to LoRA adapters that train in 16 bits. Memory for the base model drops about fourfold, so a large model can be fine-tuned on a single GPU. The price is somewhat slower steps and a small loss of base precision, which the adapter partly compensates for.",
+    "en": "QLoRA freezes a 4-bit quantized base model and trains 16-bit LoRA adapters on top."
+  },
+  {
+    "id": "training-07",
+    "topic": "training",
+    "level": 2,
+    "q": "После fine-tuning на узких юридических диалогах модель стала хуже писать код и отвечать на общие вопросы. Как называется эффект и что помогает?",
+    "q_en": "After fine-tuning on narrow legal conversations, the model got worse at writing code and answering general questions. What's this effect called, and what helps?",
+    "opts": [
+      "Overfitting на validation; помогает увеличить число эпох обучения",
+      "Data leakage; помогает убрать из train все юридические данные",
+      "Hallucination; помогает поднять temperature при генерации",
+      "Catastrophic forgetting; помогают LoRA и примесь общих данных"
+    ],
+    "opts_en": [
+      "Overfitting to validation; training for more epochs helps",
+      "Data leakage; removing all the legal data from train helps",
+      "Hallucination; raising the temperature during generation helps",
+      "Catastrophic forgetting; LoRA and mixing in general data help"
+    ],
+    "a": 3,
+    "why": "При дообучении на узких данных веса сдвигаются под новую задачу и затирают то, что модель умела раньше. Это catastrophic forgetting. Его смягчают PEFT-методы вроде LoRA (низкоранговая добавка сдвигает модель меньше, чем полное дообучение), меньший learning rate и меньше эпох, а также добавление в train части общих данных. Проверяют общими evals до и после дообучения.",
+    "why_en": "When fine-tuning on narrow data, the weights shift toward the new task and overwrite what the model could do before. That's catastrophic forgetting. Parameter-efficient methods like LoRA (a low-rank add-on shifts the model less than full fine-tuning), a lower learning rate and fewer epochs, and mixing some general data into train all soften it. Check with general evals before and after fine-tuning.",
+    "en": "Narrow fine-tuning causes catastrophic forgetting; LoRA, lower LR and mixed general data help."
+  },
+  {
+    "id": "training-08",
+    "topic": "training",
+    "level": 3,
+    "q": "Зачем при RLHF добавляют KL-штраф за отклонение от исходной SFT-модели?",
+    "q_en": "Why is a KL penalty for drifting away from the original SFT model added in RLHF?",
+    "opts": [
+      "Чтобы ускорить обучение: KL-штраф повышает learning rate",
+      "Чтобы модель не забыла английский при обучении на других языках",
+      "Чтобы уменьшить размер модели и ускорить её после этапа RL",
+      "Чтобы модель не эксплуатировала слабости reward model"
+    ],
+    "opts_en": [
+      "To speed up training: the KL penalty raises the learning rate",
+      "So the model doesn't forget English when trained on other languages",
+      "To shrink and speed up the model after the RL stage",
+      "So the model doesn't exploit the reward model's weak spots"
+    ],
+    "a": 3,
+    "why": "Reward model — лишь приближение к оценке человека, и RL быстро находит её слабости: например, длинные или льстивые ответы, которые получают высокую награду, но по сути не лучше. Это reward hacking. KL-штраф удерживает распределение модели рядом с SFT-версией, поэтому она улучшает ответы, а не уходит в странные тексты, которые просто «нравятся» reward model.",
+    "why_en": "A reward model is only an approximation of human judgment, and RL quickly finds its weak spots: for example, long or flattering answers that get a high reward without being better. That's reward hacking. The KL penalty keeps the model's distribution close to the SFT version, so it improves its answers instead of drifting into odd text that the reward model merely happens to \"like.\"",
+    "en": "The KL penalty limits reward hacking by keeping the policy close to the SFT model."
+  },
+  {
+    "id": "training-09",
+    "topic": "training",
+    "level": 3,
+    "q": "При обучении reasoning-моделей на математике и коде часто обходятся без обученной reward model. За счёт чего?",
+    "q_en": "When training reasoning models on math and code, teams often do without a learned reward model. How?",
+    "opts": [
+      "Награду считает код: сверка с эталоном или прогон тестов",
+      "Модель сама ставит себе оценку, и этого достаточно для обучения",
+      "Награда не нужна: рассуждения появляются от роста размера модели",
+      "Каждую попытку в реальном времени оценивают люди-эксперты"
+    ],
+    "opts_en": [
+      "The reward is computed by code: answer checks or unit tests",
+      "The model grades its own answers, and that's enough for training",
+      "No reward is needed: reasoning emerges from model size alone",
+      "Human experts score every single attempt in real time"
+    ],
+    "a": 0,
+    "why": "В задачах с проверяемым ответом награду можно вычислить: совпало ли число с эталоном, проходит ли код тесты (RL with verifiable rewards, RLVR). Такая награда дешёвая, масштабируется на миллионы попыток, и её сложнее обмануть, чем обученную reward model, хотя модель может, например, подгонять код под тесты. Модель пробует несколько решений, а RL-алгоритм (например, GRPO) усиливает рассуждения, которые привели к верному ответу.",
+    "why_en": "For tasks with checkable answers, the reward can be computed: does the number match the reference, does the code pass the tests (RL with verifiable rewards, RLVR). Such a reward is cheap, scales to millions of attempts and is harder to game than a learned reward model, although a model can still, say, tailor code to the tests. The model tries several solutions, and the RL algorithm (GRPO, for example) reinforces the reasoning that led to a correct answer.",
+    "en": "Verifiable rewards (answer checks, unit tests) replace a learned reward model in RL for reasoning."
+  },
+  {
+    "id": "training-10",
+    "topic": "training",
+    "level": 3,
+    "q": "При SFT loss считают только по токенам ответа ассистента, а токены prompt-а маскируют. Зачем?",
+    "q_en": "In SFT, the loss is computed only on the assistant's answer tokens, and the prompt tokens are masked. Why?",
+    "opts": [
+      "Чтобы сэкономить память: замаскированные токены не идут в forward",
+      "Чтобы модель не видела prompt и не переобучалась на нём",
+      "Чтобы модель училась отвечать, а не воспроизводить вопросы",
+      "Иначе tokenizer не сможет отличить вопрос от ответа"
+    ],
+    "opts_en": [
+      "To save memory: masked tokens skip the forward pass",
+      "So the model doesn't see the prompt and can't overfit to it",
+      "So the model learns to answer, not to reproduce the questions",
+      "Otherwise the tokenizer can't tell the question from the answer"
+    ],
+    "a": 2,
+    "why": "Задача SFT — научить хорошему ответу на данный вход. Prompt модель видит целиком и делает на него attention, но ошибки предсказания его токенов в loss не учитываются. Иначе часть обучения уходила бы на то, чтобы генерировать вопросы пользователей и повторяющийся system prompt. Память это не экономит: forward идёт по всей последовательности.",
+    "why_en": "The goal of SFT is to teach a good answer to a given input. The model sees the whole prompt and attends to it, but prediction errors on the prompt tokens don't count in the loss. Otherwise part of the training would go into generating users' questions and the repeated system prompt. It doesn't save memory: the forward pass covers the whole sequence.",
+    "en": "SFT masks prompt tokens from the loss so training focuses on producing answers."
+  },
+  {
+    "id": "inference-01",
+    "topic": "inference",
+    "level": 1,
+    "q": "Что хранит KV cache при генерации текста?",
+    "q_en": "What does the KV cache store during text generation?",
+    "opts": [
+      "Готовые ответы на частые запросы, чтобы не генерировать их заново",
+      "Keys и values прошлых токенов, чтобы не считать их заново",
+      "Веса модели в быстрой памяти GPU для ускорения их загрузки",
+      "Историю диалогов пользователя между отдельными сессиями"
+    ],
+    "opts_en": [
+      "Ready-made answers to frequent requests so they aren't regenerated",
+      "Past tokens' keys and values, so they aren't recomputed each step",
+      "The model's weights in fast GPU memory to speed up loading",
+      "The user's conversation history across separate sessions"
+    ],
+    "a": 1,
+    "why": "На каждом шаге новый токен делает attention ко всем предыдущим, а их keys и values не меняются. KV cache сохраняет их на каждом слое после prefill и дописывает по одной записи на шаг, поэтому генерация не пересчитывает весь контекст заново. Это не кэш ответов и не память между сессиями: кэш живёт в рамках запроса, а prompt caching у провайдеров переиспользует его для одинаковых префиксов.",
+    "why_en": "At each step, the new token attends to all the previous ones, and their keys and values don't change. The KV cache stores them at every layer after prefill and appends one entry per step, so generation doesn't recompute the whole context. It's not an answer cache or cross-session memory: the cache lives within a request, and providers' prompt caching reuses it for identical prefixes.",
+    "en": "The KV cache stores past tokens' keys and values so each decode step doesn't recompute them."
+  },
+  {
+    "id": "inference-02",
+    "topic": "inference",
+    "level": 1,
+    "q": "Чем greedy decoding отличается от сэмплинга?",
+    "q_en": "How does greedy decoding differ from sampling?",
+    "opts": [
+      "Greedy берёт argmax, сэмплинг — случайный токен по вероятностям",
+      "Greedy генерирует весь ответ сразу целиком, а сэмплинг — по одному токену",
+      "Greedy находит самую вероятную последовательность целиком, а сэмплинг — нет",
+      "Greedy даёт разный ответ при каждом запуске, а сэмплинг воспроизводим"
+    ],
+    "opts_en": [
+      "Greedy takes the argmax; sampling draws a token by probability",
+      "Greedy generates the whole answer at once; sampling goes token by token",
+      "Greedy finds the most likely whole sequence; sampling doesn't",
+      "Greedy gives a different answer on every run, while sampling is reproducible"
+    ],
+    "a": 0,
+    "why": "Greedy на каждом шаге берёт самый вероятный токен (argmax): ответ воспроизводимее, но в длинных текстах склонен к повторам и шаблонным фразам. Самую вероятную последовательность целиком greedy не гарантирует: он выбирает лучший токен только на текущем шаге. Сэмплинг выбирает токен случайно пропорционально вероятностям, а temperature, top-k и top-p управляют разбросом. Для извлечения данных и классификации ближе greedy или низкая temperature, для творческого текста — сэмплинг.",
+    "why_en": "Greedy takes the most likely token (the argmax) at every step: output is more reproducible, but long texts tend toward repetition and stock phrases. Greedy doesn't guarantee the most likely whole sequence: it picks the best token only at the current step. Sampling picks a token at random in proportion to the probabilities, with temperature, top-k and top-p controlling the spread. Extraction and classification lean toward greedy or a low temperature, creative text toward sampling.",
+    "en": "Greedy picks the argmax each step; sampling draws from the distribution, shaped by temperature/top-k/top-p."
+  },
+  {
+    "id": "inference-03",
+    "topic": "inference",
+    "level": 2,
+    "q": "Как temperature T меняет распределение следующего токена?",
+    "q_en": "How does temperature T change the next-token distribution?",
+    "opts": [
+      "Обрезает словарь до T самых вероятных токенов перед выбором",
+      "Добавляет к вероятностям случайный шум с амплитудой T",
+      "Делит logits на T: T < 1 обостряет, T > 1 сглаживает",
+      "Умножает итоговую вероятность уже выбранного токена на T"
+    ],
+    "opts_en": [
+      "Cuts the vocabulary down to the T most likely tokens before picking",
+      "Adds random noise of amplitude T to the probabilities",
+      "Divides logits by T: T < 1 sharpens, T > 1 flattens",
+      "Multiplies the already chosen token's probability by T"
+    ],
+    "a": 2,
+    "why": "Вероятности считаются как softmax(logits / T). При T < 1 разница между logits растёт, и вероятность концентрируется на лидерах; при T → 0 это фактически greedy. При T > 1 распределение становится площе, и маловероятные токены выбираются чаще, вместе с ошибками. Обрезка до k лучших — это top-k, отдельный параметр.",
+    "why_en": "Probabilities are computed as softmax(logits / T). With T < 1 the differences between logits grow and probability concentrates on the leaders; as T → 0 it's effectively greedy. With T > 1 the distribution flattens, and unlikely tokens get picked more often, mistakes included. Cutting to the k best is top-k, a separate parameter.",
+    "en": "Temperature divides logits before softmax: low T sharpens, high T flattens."
+  },
+  {
+    "id": "inference-04",
+    "topic": "inference",
+    "level": 2,
+    "q": "Чем top-p (nucleus) сэмплинг отличается от top-k?",
+    "q_en": "How does top-p (nucleus) sampling differ from top-k?",
+    "opts": [
+      "Top-p берёт токены с вероятностью выше p, top-k — ниже k",
+      "Это одно и то же, просто top-p — название у другого провайдера",
+      "Top-k применяется к prompt-у, а top-p — к генерируемому ответу",
+      "Top-k — всегда k токенов, top-p — сколько нужно до суммы p"
+    ],
+    "opts_en": [
+      "Top-p keeps tokens above probability p; top-k keeps those below k",
+      "They're the same; top-p is just another provider's name for it",
+      "Top-k applies to the prompt, while top-p applies to the answer",
+      "Top-k always keeps k tokens; top-p keeps enough to sum to p"
+    ],
+    "a": 3,
+    "why": "Top-k всегда оставляет k кандидатов — даже если один токен почти наверняка верный или если хороших вариантов намного больше k. Top-p адаптивен: берёт самые вероятные токены, пока их суммарная вероятность не достигнет p, поэтому при уверенном распределении остаются один-два токена, а при размытом — десятки. Отсечение по порогу вероятности — другие методы: epsilon-сэмплинг (абсолютный порог) или min-p (порог относительно самого вероятного токена).",
+    "why_en": "Top-k always keeps k candidates, even when one token is almost certainly right or when there are far more good options than k. Top-p adapts: it takes the most likely tokens until their combined probability reaches p, so a confident distribution leaves one or two tokens and a spread-out one leaves dozens. Cutting by a probability threshold is a different family: epsilon sampling (an absolute threshold) or min-p (a threshold relative to the top token).",
+    "en": "Top-k keeps a fixed k tokens; top-p keeps the smallest set whose probabilities sum to p."
+  },
+  {
+    "id": "inference-05",
+    "topic": "inference",
+    "level": 2,
+    "q": "Как работает speculative decoding?",
+    "q_en": "How does speculative decoding work?",
+    "opts": [
+      "Ответ берут из кэша похожих запросов, и модель вообще не запускается",
+      "Генерация идёт с конца ответа к началу, чтобы раньше увидеть вывод",
+      "Несколько GPU генерируют разные варианты, и выбирается лучший",
+      "Маленькая модель предлагает токены, большая проверяет их разом"
+    ],
+    "opts_en": [
+      "The answer is served from a cache of similar requests, skipping the model",
+      "Generation runs from the end of the answer back to the start",
+      "Several GPUs generate different variants, and the best is chosen",
+      "A small model drafts tokens, and the big one checks them in one pass"
+    ],
+    "a": 3,
+    "why": "При небольшом batch decode упирается в чтение весов из памяти, а не в вычисления, поэтому большая модель может проверить сразу несколько токенов почти за ту же цену, что и сгенерировать один. Draft-модель быстро предлагает, например, 4 токена; большая модель за один forward принимает совпавший префикс и исправляет первый несовпавший токен. При правильной схеме приёма распределение ответов то же, что у большой модели, а выигрыш зависит от доли принятых токенов.",
+    "why_en": "At small batch sizes, decoding is bound by reading weights from memory rather than by computation, so the large model can verify several tokens for nearly the cost of generating one. A draft model quickly proposes, say, 4 tokens; in one forward pass the large model accepts the matching prefix and corrects the first mismatched token. With the proper acceptance scheme, the output distribution is the same as the large model's, and the speedup depends on the share of accepted tokens.",
+    "en": "Speculative decoding drafts tokens with a small model and verifies them in parallel with the large one, preserving its output distribution."
+  },
+  {
+    "id": "inference-06",
+    "topic": "inference",
+    "level": 2,
+    "q": "Зачем серверам инференса LLM, например vLLM, нужен continuous batching?",
+    "q_en": "Why do LLM inference servers, such as vLLM, use continuous batching?",
+    "opts": [
+      "Чтобы обрабатывать запросы строго по одному и снизить latency",
+      "Чтобы на лету дообучать модель на потоке входящих запросов",
+      "Чтобы новые запросы сразу занимали место завершённых в batch-е",
+      "Чтобы ждать полного batch-а и только тогда запускать генерацию"
+    ],
+    "opts_en": [
+      "To process requests strictly one at a time and cut latency",
+      "To keep fine-tuning the model on the stream of incoming requests",
+      "To let new requests join the batch as soon as old ones finish",
+      "To wait for a full batch to collect before starting generation"
+    ],
+    "a": 2,
+    "why": "Ответы бывают разной длины: при статическом batch-е короткие запросы уже закончились, а GPU ждёт самый длинный, и новые не могут начаться. Continuous batching пересобирает batch на каждом шаге генерации: завершённые запросы уходят, новые встают на их место. Throughput заметно растёт, а время ожидания в очереди падает.",
+    "why_en": "Answers vary in length: with a static batch, short requests have already finished while the GPU waits for the longest one, and new requests can't start. Continuous batching rebuilds the batch at every generation step: finished requests leave and new ones take their place. Throughput rises noticeably, and queueing time drops.",
+    "en": "Continuous batching swaps requests in and out at each decode step to keep the GPU fully used."
+  },
+  {
+    "id": "inference-07",
+    "topic": "inference",
+    "level": 3,
+    "q": "Сервис упирается в память GPU при длинных диалогах и большом числе параллельных запросов, хотя веса занимают меньше половины памяти. Что растёт и что помогает?",
+    "q_en": "A service runs out of GPU memory with long conversations and many concurrent requests, even though the weights take less than half the memory. What's growing, and what helps?",
+    "opts": [
+      "Растут веса модели; помогает перезагружать её каждые N запросов",
+      "KV cache растёт с длиной и числом запросов; помогают GQA и paging",
+      "Растут градиенты; помогает отключить их через no_grad на сервере",
+      "Растёт словарь tokenizer-а; помогает урезать его до разумного минимума"
+    ],
+    "opts_en": [
+      "The weights grow; reloading the model every N requests helps",
+      "The KV cache grows with length and concurrency; GQA and paging help",
+      "Gradients pile up; turning them off with no_grad on the server helps",
+      "The tokenizer vocabulary grows; trimming it to a minimum helps"
+    ],
+    "a": 1,
+    "why": "KV cache хранит keys и values каждого токена на каждом слое, поэтому растёт линейно с длиной контекста и числом одновременных запросов и легко превышает память под веса. GQA и MQA делят одну пару K/V между несколькими query-головами, и кэш становится в разы меньше. PagedAttention (как в vLLM) хранит кэш страницами почти без фрагментации, а quantization кэша сокращает его ещё сильнее. GQA — свойство архитектуры, его получают выбором модели, а paging и quantization кэша настраиваются на сервере.",
+    "why_en": "The KV cache stores the keys and values of every token at every layer, so it grows linearly with context length and the number of concurrent requests and easily exceeds the memory used by the weights. GQA and MQA share one K/V pair across several query heads, making the cache several times smaller. PagedAttention (as in vLLM) stores the cache in pages with almost no fragmentation, and quantizing the cache shrinks it further. GQA is an architecture property you get by choosing the model, while paging and cache quantization are configured on the server.",
+    "en": "KV cache grows with context and concurrency; GQA/MQA, paging and cache quantization reduce it."
+  },
+  {
+    "id": "inference-08",
+    "topic": "inference",
+    "level": 3,
+    "q": "Модель решает задачи с однозначным ответом. Сгенерировали 10 решений с temperature > 0 и выбрали самый частый ответ. Как называется приём и что он даёт?",
+    "q_en": "A model solves tasks with a single correct answer. You generate 10 solutions with temperature > 0 and pick the most common answer. What's this technique called, and what does it give?",
+    "opts": [
+      "Self-consistency: точнее за счёт вычислений, но примерно в 10 раз дороже",
+      "Beam search: он находит самую вероятную последовательность за один проход",
+      "Ensemble learning: модель дообучается на собственных ответах по ходу",
+      "Speculative decoding: ответы проверяют друг друга и ускоряют генерацию"
+    ],
+    "opts_en": [
+      "Self-consistency: more accurate thanks to extra compute, at ~10x cost",
+      "Beam search: it finds the single most likely sequence in one pass",
+      "Ensemble learning: the model fine-tunes on its own answers as it goes",
+      "Speculative decoding: the answers check each other and speed things up"
+    ],
+    "a": 0,
+    "why": "Self-consistency — пример test-time compute: разные цепочки рассуждений ошибаются по-разному, а верный ответ встречается чаще, поэтому голосование большинством повышает точность. Плата — примерно в N раз больше токенов и стоимости, хотя решения можно генерировать параллельно. Reasoning-модели тоже тратят test-time compute ради качества, но обычно иначе: одна длинная цепочка рассуждений вместо голосования по многим.",
+    "why_en": "Self-consistency is an example of test-time compute: different reasoning chains make different mistakes, while the right answer shows up more often, so majority voting improves accuracy. The price is roughly N times more tokens and cost, though the solutions can be generated in parallel. Reasoning models also spend test-time compute for quality, but usually differently: one long reasoning chain rather than voting over many.",
+    "en": "Self-consistency samples several reasoning paths and majority-votes, trading N-fold compute for accuracy."
+  }
+]

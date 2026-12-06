@@ -14,7 +14,9 @@ TEMPLATE = ROOT / "src" / "template.html"
 QUESTIONS = ROOT / "src" / "questions"
 OUT = ROOT / "index.html"
 PLACEHOLDER = "/*DATA*/[]"
-TOPICS = {"llm", "agents", "frameworks", "mcp", "multi", "cost",
+TOPICS = {"ml", "nn", "tensors", "pytorch", "tf", "weights", "hf",
+          "tokens", "transformer", "lmtypes", "training", "inference",
+          "llm", "agents", "frameworks", "mcp", "multi", "cost",
           "rag", "evals", "safety", "azure", "backend", "design"}
 FIELDS = ("id", "topic", "level", "q", "opts", "a", "why", "en", "q_en", "opts_en", "why_en")
 
