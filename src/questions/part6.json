@@ -1,0 +1,830 @@
+[
+  {
+    "id": "tensors-01",
+    "topic": "tensors",
+    "level": 1,
+    "q": "Что такое tensor в PyTorch или TensorFlow?",
+    "q_en": "What is a tensor in PyTorch or TensorFlow?",
+    "opts": [
+      "Многомерный массив чисел одного dtype: вектор, матрица и выше",
+      "Специальный слой нейросети, в котором хранятся её обучаемые веса",
+      "Граф вычислений, который фреймворк строит перед началом обучения",
+      "Файл с весами модели в формате, который умеет читать GPU"
+    ],
+    "opts_en": [
+      "A multi-dimensional array of one dtype: a vector, a matrix and beyond",
+      "A special neural network layer that stores the network's learned weights",
+      "The computation graph the framework builds before training starts",
+      "A model weights file in a format that the GPU can read directly"
+    ],
+    "a": 0,
+    "why": "Tensor — n-мерный массив с одним dtype: скаляр — 0 измерений, вектор — 1, матрица — 2, batch картинок — 4. В отличие от обычного массива NumPy, tensor может жить на GPU и участвовать в autograd. Веса модели тоже хранятся как tensors, но tensor — это структура данных, а не слой или файл.",
+    "why_en": "A tensor is an n-dimensional array with a single dtype: a scalar has 0 dimensions, a vector 1, a matrix 2, a batch of images 4. Unlike a plain NumPy array, a tensor can live on a GPU and take part in autograd. Model weights are stored as tensors too, but a tensor is a data structure, not a layer or a file.",
+    "en": "A tensor is an n-dimensional, single-dtype array that can live on a GPU and track gradients."
+  },
+  {
+    "id": "tensors-02",
+    "topic": "tensors",
+    "level": 1,
+    "q": "Batch из 32 цветных картинок 224×224 в PyTorch обычно имеет shape (32, 3, 224, 224). Что означает каждое измерение?",
+    "q_en": "In PyTorch, a batch of 32 color images of 224×224 usually has the shape (32, 3, 224, 224). What does each dimension mean?",
+    "opts": [
+      "32 канала, 3 картинки, а высота и ширина — по 224 пикселя",
+      "Размер batch, число каналов RGB, высота и ширина картинки",
+      "Размер batch, число слоёв сети, длина и ширина фильтра свёртки",
+      "Число эпох, число каналов и число пикселей по двум осям"
+    ],
+    "opts_en": [
+      "32 channels, 3 images, and a height and width of 224 pixels",
+      "Batch size, number of RGB channels, image height and width",
+      "Batch size, number of layers, and the filter's length and width",
+      "Number of epochs, number of channels, pixels along two axes"
+    ],
+    "a": 1,
+    "why": "Первое измерение почти всегда batch: модель обрабатывает сразу много примеров. Дальше в PyTorch идёт формат NCHW: каналы (3 для RGB), высота, ширина. В TensorFlow по умолчанию принят NHWC, с каналами в конце, поэтому при переносе кода между фреймворками порядок осей нужно проверять.",
+    "why_en": "The first dimension is almost always the batch: the model processes many examples at once. Then PyTorch uses the NCHW layout: channels (3 for RGB), height, width. TensorFlow defaults to NHWC, with channels last, so check the axis order when moving code between frameworks.",
+    "en": "PyTorch image batches are NCHW: batch, channels, height, width; TensorFlow defaults to NHWC."
+  },
+  {
+    "id": "tensors-03",
+    "topic": "tensors",
+    "level": 2,
+    "q": "Tensor X имеет shape (64, 512), веса W — (512, 10). Какой shape будет у X @ W?",
+    "q_en": "Tensor X has shape (64, 512), and weights W have shape (512, 10). What's the shape of X @ W?",
+    "opts": [
+      "(512, 512): внутренние размерности перемножаются друг на друга",
+      "(64, 512, 10): размерности просто объединяются в одну форму",
+      "Ошибка: перемножать можно только квадратные матрицы",
+      "(64, 10): внутренние 512 совпали и «схлопнулись»"
+    ],
+    "opts_en": [
+      "(512, 512): the inner dimensions get multiplied together",
+      "(64, 512, 10): the dimensions are simply combined into one shape",
+      "An error: only square matrices can be multiplied",
+      "(64, 10): the inner 512s match and collapse"
+    ],
+    "a": 3,
+    "why": "При матричном умножении (m, k) @ (k, n) → (m, n): внутренние размерности должны совпасть и исчезают в результате. Здесь 64 примера по 512 признаков превращаются в 64 вектора по 10 значений — так работает линейный слой. Если внутренние размерности не совпадут, будет ошибка shape mismatch, одна из самых частых при отладке моделей.",
+    "why_en": "In matrix multiplication, (m, k) @ (k, n) → (m, n): the inner dimensions must match and disappear from the result. Here 64 examples with 512 features become 64 vectors of 10 values, which is how a linear layer works. If the inner dimensions don't match, you get a shape mismatch error, one of the most common bugs when debugging models.",
+    "en": "(m, k) @ (k, n) gives (m, n); mismatched inner dimensions raise an error."
+  },
+  {
+    "id": "tensors-04",
+    "topic": "tensors",
+    "level": 2,
+    "q": "К tensor-у shape (32, 10) прибавляют tensor shape (10,). Что произойдёт?",
+    "q_en": "A tensor of shape (10,) is added to a tensor of shape (32, 10). What happens?",
+    "opts": [
+      "Ошибка: tensors разной формы складывать нельзя",
+      "Вектор прибавится только к первой строке, остальные не изменятся",
+      "Broadcasting: вектор прибавится к каждой из 32 строк",
+      "Получится shape (32, 10, 10): каждый элемент с каждым"
+    ],
+    "opts_en": [
+      "An error: tensors of different shapes can't be added",
+      "The vector is added only to the first row; the rest stay the same",
+      "Broadcasting: the vector is added to each of the 32 rows",
+      "The result has shape (32, 10, 10): every element with every other"
+    ],
+    "a": 2,
+    "why": "Broadcasting сравнивает размерности с конца: 10 и 10 совпадают, а недостающее измерение вектора считается равным 1 и «растягивается» до 32 без копирования данных. Так bias прибавляется ко всему batch-у. Обратная сторона: при перепутанных осях broadcasting может молча дать неожиданный shape, поэтому shapes полезно проверять assert-ами.",
+    "why_en": "Broadcasting compares dimensions from the end: 10 and 10 match, and the vector's missing dimension is treated as 1 and stretched to 32 without copying data. That's how a bias is added to a whole batch. The flip side: with mixed-up axes, broadcasting can silently produce an unexpected shape, so it's worth checking shapes with asserts.",
+    "en": "Broadcasting stretches size-1 or missing dimensions, e.g. adding a bias to every row of a batch."
+  },
+  {
+    "id": "tensors-05",
+    "topic": "tensors",
+    "level": 2,
+    "q": "Сколько памяти занимает tensor 1000 × 1000 во float32 и сколько — после перевода во float16?",
+    "q_en": "How much memory does a 1000 × 1000 float32 tensor take, and how much after converting it to float16?",
+    "opts": [
+      "1 МБ и 0.5 МБ: каждое число занимает один байт",
+      "4 МБ и 2 МБ: 4 байта на число во float32 и 2 во float16",
+      "32 МБ и 16 МБ: по числу бит в названии dtype",
+      "4 МБ в обоих случаях: dtype меняет точность, а не размер"
+    ],
+    "opts_en": [
+      "1 MB and 0.5 MB: each number takes one byte",
+      "4 MB and 2 MB: 4 bytes per value in float32, 2 in float16",
+      "32 MB and 16 MB: by the number of bits in the dtype name",
+      "4 MB in both cases: the dtype changes precision, not size"
+    ],
+    "a": 1,
+    "why": "Память tensor-а — это число элементов × размер одного элемента: 10⁶ × 4 байта = 4 МБ во float32 и 2 МБ во float16. Числа 32 и 16 в названии — это биты, а не байты. Тот же расчёт работает для весов модели: число параметров × байты на параметр.",
+    "why_en": "A tensor's memory is the number of elements × the size of one element: 10⁶ × 4 bytes = 4 MB in float32 and 2 MB in float16. The 32 and 16 in the name are bits, not bytes. The same math works for model weights: number of parameters × bytes per parameter.",
+    "en": "Memory = elements × bytes per element; float32 is 4 bytes, float16 is 2."
+  },
+  {
+    "id": "tensors-06",
+    "topic": "tensors",
+    "level": 3,
+    "q": "Tensor создали через torch.from_numpy(arr), а потом изменили arr на месте. Что будет с tensor-ом?",
+    "q_en": "A tensor was created with torch.from_numpy(arr), and then arr was modified in place. What happens to the tensor?",
+    "opts": [
+      "Изменится тоже: tensor и массив делят одну память на CPU",
+      "Ничего: from_numpy копирует данные, как и torch.tensor",
+      "Tensor станет невалидным, и обращение к нему вызовет ошибку",
+      "Изменится, только если tensor уже перенесли на GPU"
+    ],
+    "opts_en": [
+      "It changes too: the tensor and the array share CPU memory",
+      "Nothing: from_numpy copies the data, just like torch.tensor",
+      "The tensor becomes invalid, and accessing it raises an error",
+      "It changes only if the tensor has already been moved to the GPU"
+    ],
+    "a": 0,
+    "why": "torch.from_numpy не копирует данные: tensor и массив смотрят в одну и ту же память, поэтому изменение одного видно в другом. Это экономит память, но может дать неожиданные баги. Если нужна независимая копия, используют torch.tensor(arr) или .clone(); перенос на GPU через .to(\"cuda\") тоже копирует данные, и связь пропадает.",
+    "why_en": "torch.from_numpy doesn't copy the data: the tensor and the array point to the same memory, so a change to one shows up in the other. This saves memory but can cause surprising bugs. For an independent copy, use torch.tensor(arr) or .clone(); moving to the GPU with .to(\"cuda\") also copies the data and breaks the link.",
+    "en": "torch.from_numpy shares memory with the NumPy array; use torch.tensor or clone for a copy."
+  },
+  {
+    "id": "pytorch-01",
+    "topic": "pytorch",
+    "level": 1,
+    "q": "Как в PyTorch обычно описывают свою модель?",
+    "q_en": "How do you usually define your own model in PyTorch?",
+    "opts": [
+      "JSON-конфиг со списком слоёв, который PyTorch компилирует в граф",
+      "Класс-наследник nn.Module: слои в __init__, вычисления в forward",
+      "Функция, которая сама считает градиенты и обновляет веса",
+      "Подкласс Dataset, у которого __getitem__ возвращает предсказания"
+    ],
+    "opts_en": [
+      "A JSON config listing the layers, which PyTorch compiles into a graph",
+      "A subclass of nn.Module: layers in __init__, computation in forward",
+      "A function that computes the gradients and updates the weights itself",
+      "A Dataset subclass whose __getitem__ returns predictions"
+    ],
+    "a": 1,
+    "why": "Модель — подкласс nn.Module: в __init__ создают слои (их параметры регистрируются автоматически), в forward описывают, как вход превращается в выход. Модель вызывают как функцию, model(x), а градиенты считает autograd. Dataset отвечает за данные, а не за предсказания.",
+    "why_en": "A model is an nn.Module subclass: layers are created in __init__ (their parameters are registered automatically), and forward describes how input becomes output. You call the model like a function, model(x), and autograd computes the gradients. Dataset is responsible for data, not predictions.",
+    "en": "PyTorch models subclass nn.Module, define layers in __init__ and the computation in forward."
+  },
+  {
+    "id": "pytorch-02",
+    "topic": "pytorch",
+    "level": 1,
+    "q": "Какой порядок шагов в типичной итерации обучения на PyTorch?",
+    "q_en": "What's the order of steps in a typical PyTorch training iteration?",
+    "opts": [
+      "forward → loss → step() → backward() → zero_grad()",
+      "zero_grad() → forward → backward() → loss → step()",
+      "zero_grad() → forward → loss → backward() → step()",
+      "forward → loss → backward() → zero_grad() → step()"
+    ],
+    "opts_en": [
+      "forward → loss → step() → backward() → zero_grad()",
+      "zero_grad() → forward → backward() → loss → step()",
+      "zero_grad() → forward → loss → backward() → step()",
+      "forward → loss → backward() → zero_grad() → step()"
+    ],
+    "a": 2,
+    "why": "Градиенты в PyTorch накапливаются в .grad, поэтому перед новым шагом их обнуляют через optimizer.zero_grad(). Дальше forward и loss, затем loss.backward() заполняет градиенты, а optimizer.step() обновляет по ним веса. Если вызвать zero_grad между backward и step, обновления не будет; если забыть его совсем, градиенты будут суммироваться между итерациями.",
+    "why_en": "PyTorch accumulates gradients in .grad, so they're zeroed with optimizer.zero_grad() before each new step. Then come forward and the loss, after which loss.backward() fills in the gradients and optimizer.step() updates the weights with them. Calling zero_grad between backward and step means no update; forgetting it entirely makes gradients add up across iterations.",
+    "en": "zero_grad, forward, loss, backward, step: gradients accumulate, so zero them each iteration."
+  },
+  {
+    "id": "pytorch-03",
+    "topic": "pytorch",
+    "level": 1,
+    "q": "Модель перенесли на GPU через model.to(\"cuda\"), а входной tensor остался на CPU. Что будет при вызове model(x)?",
+    "q_en": "The model was moved to the GPU with model.to(\"cuda\"), but the input tensor stayed on the CPU. What happens when you call model(x)?",
+    "opts": [
+      "Ошибка: в одной операции все tensors должны быть на одном device",
+      "PyTorch сам скопирует вход на GPU, просто это будет чуть медленнее",
+      "Модель выполнится на CPU, потому что устройство определяет вход",
+      "Вычисления пройдут, но результат будет заполнен нулями"
+    ],
+    "opts_en": [
+      "An error: all tensors in one operation must be on the same device",
+      "PyTorch copies the input to the GPU itself, just a bit more slowly",
+      "The model runs on the CPU, because the input decides the device",
+      "The computation runs, but the result is filled with zeros"
+    ],
+    "a": 0,
+    "why": "PyTorch не переносит данные между устройствами молча: все tensors в одной операции должны быть на одном device, иначе будет RuntimeError. Поэтому и модель, и каждый batch переносят явно, обычно через одну переменную device. Неявное копирование на каждом шаге было бы скрытым тормозом.",
+    "why_en": "PyTorch doesn't silently move data between devices: all tensors in an operation must be on the same device, or you get a RuntimeError. So both the model and each batch are moved explicitly, usually through a single device variable. Implicit copying on every step would be a hidden slowdown.",
+    "en": "PyTorch requires model and inputs on the same device; mismatches raise an error."
+  },
+  {
+    "id": "pytorch-04",
+    "topic": "pytorch",
+    "level": 2,
+    "q": "Перед инференсом вызывают model.eval() и оборачивают код в torch.no_grad(). Что делает каждое из них?",
+    "q_en": "Before inference, you call model.eval() and wrap the code in torch.no_grad(). What does each one do?",
+    "opts": [
+      "eval() навсегда замораживает веса, а no_grad() переносит модель на CPU",
+      "Это синонимы: оба вызова просто отключают обучение модели",
+      "eval() ускоряет модель, а no_grad() включает dropout для разнообразия",
+      "eval() переключает dropout и BatchNorm, no_grad() выключает autograd"
+    ],
+    "opts_en": [
+      "eval() freezes the weights for good; no_grad() moves the model to the CPU",
+      "They're synonyms: both calls simply switch the model out of training",
+      "eval() speeds up the model; no_grad() turns on dropout for variety",
+      "eval() switches dropout and BatchNorm; no_grad() turns off autograd"
+    ],
+    "a": 3,
+    "why": "model.eval() переключает слои в режим инференса: dropout выключается, BatchNorm берёт накопленную статистику вместо статистики batch-а. torch.no_grad() отключает запись операций для autograd и экономит память и время. Это разные вещи: без eval() ответы будут случайными из-за dropout, а без no_grad() лишняя память уйдёт на граф вычислений.",
+    "why_en": "model.eval() switches layers to inference mode: dropout is turned off, and BatchNorm uses its running statistics instead of the batch's. torch.no_grad() stops autograd from recording operations, saving memory and time. They're different things: without eval(), dropout makes outputs random, and without no_grad(), memory is wasted on the computation graph.",
+    "en": "eval() changes dropout/BatchNorm behavior; no_grad() disables gradient tracking."
+  },
+  {
+    "id": "pytorch-05",
+    "topic": "pytorch",
+    "level": 2,
+    "q": "Как в PyTorch принято сохранять обученную модель, чтобы потом её загрузить?",
+    "q_en": "What's the recommended way to save a trained PyTorch model so you can load it later?",
+    "opts": [
+      "torch.save(model) целиком: так переносимо и не зависит от кода",
+      "Экспорт в ONNX: иначе загрузить веса обратно в PyTorch не получится",
+      "Только optimizer.state_dict(): веса модели хранятся в нём",
+      "Сохранить model.state_dict() и загрузить его через load_state_dict"
+    ],
+    "opts_en": [
+      "torch.save(model) as a whole: it's portable and independent of the code",
+      "Export to ONNX: otherwise the weights can't be loaded back into PyTorch",
+      "Only optimizer.state_dict(): that's where the model's weights live",
+      "Save model.state_dict() and load it back with load_state_dict"
+    ],
+    "a": 3,
+    "why": "state_dict — словарь «имя параметра → tensor». Его сохраняют через torch.save, а при загрузке создают модель из кода и вызывают load_state_dict. Сохранение всей модели через pickle привязано к структуре классов и путям модулей, поэтому ломается при рефакторинге. Чтобы продолжить обучение, в checkpoint добавляют ещё optimizer.state_dict() и номер эпохи.",
+    "why_en": "A state_dict is a dictionary of parameter name → tensor. You save it with torch.save, and to load it you build the model from code and call load_state_dict. Saving the whole model via pickle ties it to the class structure and module paths, so it breaks on refactoring. To resume training, a checkpoint also includes optimizer.state_dict() and the epoch number.",
+    "en": "Save and load the state_dict; pickling the whole model is fragile, and checkpoints add optimizer state."
+  },
+  {
+    "id": "pytorch-06",
+    "topic": "pytorch",
+    "level": 2,
+    "q": "Нужно дообучить только последний слой предобученной модели, а остальные заморозить. Как это сделать в PyTorch?",
+    "q_en": "You need to fine-tune only the last layer of a pretrained model and freeze the rest. How do you do that in PyTorch?",
+    "opts": [
+      "Вызвать model.eval(): он замораживает все слои модели, кроме последнего",
+      "Выключить requires_grad у остальных слоёв и не передавать их optimizer-у",
+      "Обнулить learning rate для всего optimizer-а, кроме последней эпохи обучения",
+      "Удалить остальные слои из state_dict, чтобы optimizer их не увидел"
+    ],
+    "opts_en": [
+      "Call model.eval(): it freezes every layer of the model except the last",
+      "Turn off requires_grad for the other layers and keep them out of the optimizer",
+      "Set the learning rate to zero for the whole optimizer except in the last epoch",
+      "Delete the other layers from the state_dict so the optimizer can't see them"
+    ],
+    "a": 1,
+    "why": "Параметры с requires_grad=False не получают градиентов и не обновляются, а optimizer-у передают только обучаемые параметры. model.eval() веса не замораживает: он лишь переключает dropout и BatchNorm в режим инференса. На той же идее построена LoRA: базовые веса заморожены, обучаются только маленькие адаптеры.",
+    "why_en": "Parameters with requires_grad=False get no gradients and aren't updated, and the optimizer is given only the trainable parameters. model.eval() doesn't freeze weights: it only switches dropout and BatchNorm to inference mode. LoRA builds on the same idea: base weights are frozen, and only small adapters are trained.",
+    "en": "Freeze layers with requires_grad=False and pass only trainable params to the optimizer; eval() doesn't freeze."
+  },
+  {
+    "id": "pytorch-07",
+    "topic": "pytorch",
+    "level": 3,
+    "q": "Зачем при обучении на GPU включают mixed precision (torch.autocast с bfloat16 или float16)?",
+    "q_en": "Why enable mixed precision (torch.autocast with bfloat16 or float16) when training on a GPU?",
+    "opts": [
+      "Чтобы модель стала точнее: разные типы чисел дают богаче представление",
+      "Чтобы веса хранились в int8, и файл модели стал в 4 раза меньше",
+      "Тяжёлые операции — в 16 бит ради скорости, чувствительные — во float32",
+      "Чтобы обучение шло на CPU и GPU одновременно, деля слои между ними"
+    ],
+    "opts_en": [
+      "To make the model more accurate: mixing number types makes it richer",
+      "To store weights in int8 so the model file is 4 times smaller",
+      "Heavy ops run in 16 bits for speed; sensitive ones stay in float32",
+      "To train on the CPU and GPU at once by splitting layers between them"
+    ],
+    "a": 2,
+    "why": "Autocast выполняет matmul и свёртки в 16-битном формате, который tensor cores GPU считают намного быстрее, а activations занимают вдвое меньше памяти. Операции, чувствительные к точности, например softmax и суммирования, остаются во float32. С float16 обычно нужен ещё GradScaler против underflow градиентов; у bfloat16 диапазон как у float32, и он не нужен.",
+    "why_en": "Autocast runs matmuls and convolutions in a 16-bit format that GPU tensor cores compute much faster, and activations take half the memory. Precision-sensitive operations, such as softmax and sums, stay in float32. With float16 you usually also need a GradScaler to prevent gradient underflow; bfloat16 has the same range as float32 and doesn't need one.",
+    "en": "Mixed precision runs heavy ops in 16-bit for speed and memory, keeping sensitive ops in float32."
+  },
+  {
+    "id": "pytorch-08",
+    "topic": "pytorch",
+    "level": 3,
+    "q": "GPU во время обучения загружен на 30%, а CPU — на 100%. Что проверить в первую очередь?",
+    "q_en": "During training, the GPU is only 30% busy while the CPU is at 100%. What should you check first?",
+    "opts": [
+      "DataLoader: num_workers, pin_memory и тяжёлые преобразования",
+      "Learning rate: при маленьком learning rate GPU считает меньше",
+      "Batch size: его нужно уменьшить, чтобы GPU успевал обрабатывать данные",
+      "Loss-функцию: cross-entropy считается на CPU и тормозит GPU"
+    ],
+    "opts_en": [
+      "The DataLoader: num_workers, pin_memory and heavy transforms",
+      "The learning rate: with a small learning rate the GPU does less work",
+      "The batch size: reduce it so the GPU can keep up with the data",
+      "The loss function: cross-entropy runs on the CPU and slows the GPU"
+    ],
+    "a": 0,
+    "why": "Если CPU не успевает готовить batches, GPU простаивает в ожидании данных. Загрузку распараллеливают через num_workers в DataLoader, pin_memory ускоряет копирование на GPU, а тяжёлую предобработку делают заранее или кэшируют. Learning rate на длительность шага не влияет, а меньший batch только снизит загрузку GPU.",
+    "why_en": "If the CPU can't prepare batches fast enough, the GPU sits idle waiting for data. Loading is parallelized with num_workers in the DataLoader, pin_memory speeds up copying to the GPU, and heavy preprocessing is done ahead of time or cached. The learning rate doesn't affect how long a step takes, and a smaller batch would only lower GPU utilization further.",
+    "en": "Low GPU use with a busy CPU points to the input pipeline: tune DataLoader workers and preprocessing."
+  },
+  {
+    "id": "tf-01",
+    "topic": "tf",
+    "level": 1,
+    "q": "Что такое Keras в экосистеме TensorFlow?",
+    "q_en": "What is Keras in the TensorFlow ecosystem?",
+    "opts": [
+      "Высокоуровневый API для моделей: слои, compile и fit",
+      "Формат файла для хранения весов моделей TensorFlow на диске",
+      "Сервер для развёртывания моделей TensorFlow в production",
+      "Низкоуровневый движок TensorFlow, который выполняет операции на GPU"
+    ],
+    "opts_en": [
+      "A high-level model API: layers, compile and fit",
+      "A file format for storing TensorFlow model weights on disk",
+      "A server for deploying TensorFlow models to production",
+      "TensorFlow's low-level engine that runs operations on the GPU"
+    ],
+    "a": 0,
+    "why": "Keras — высокоуровневый API для описания и обучения моделей: собрали слои, вызвали compile с optimizer-ом и loss, затем fit. В TensorFlow 2 это основной способ работы (tf.keras). Модель сохраняют в формате .keras, для serving экспортируют в SavedModel, а разворачивают, например, через TF Serving. Keras 3 умеет работать и поверх других backend-ов, включая PyTorch и JAX.",
+    "why_en": "Keras is a high-level API for defining and training models: you stack layers, call compile with an optimizer and a loss, then fit. In TensorFlow 2 it's the main way to work (tf.keras). Models are saved in the .keras format and exported to SavedModel for serving with tools like TF Serving. Keras 3 can also run on other backends, including PyTorch and JAX.",
+    "en": "Keras is the high-level model API in TensorFlow: compile and fit; Keras 3 is multi-backend."
+  },
+  {
+    "id": "tf-02",
+    "topic": "tf",
+    "level": 1,
+    "q": "Что делает model.fit(x, y, epochs=5) в Keras?",
+    "q_en": "What does model.fit(x, y, epochs=5) do in Keras?",
+    "opts": [
+      "Подгоняет форму данных x и y под входной слой модели",
+      "Только проверяет модель на x и y и возвращает метрики",
+      "Запускает цикл обучения: batch-и, loss, градиенты, обновление весов",
+      "Собирает модель и выбирает optimizer, после чего вызывают compile"
+    ],
+    "opts_en": [
+      "Reshapes x and y so they fit the model's input layer",
+      "Only evaluates the model on x and y and returns metrics",
+      "Runs the training loop: batches, loss, gradients, weight updates",
+      "Builds the model and picks an optimizer, and then you call compile"
+    ],
+    "a": 2,
+    "why": "fit — готовый training loop: 5 раз проходит по данным batch-ами, считает loss и градиенты, обновляет веса optimizer-ом, заданным в compile, а заодно считает метрики и вызывает callbacks, например EarlyStopping. Оценка на отдельных данных — это evaluate, а compile вызывают до fit. В PyTorch такой цикл обычно пишут сами.",
+    "why_en": "fit is a ready-made training loop: it goes over the data 5 times in batches, computes the loss and gradients, and updates the weights with the optimizer set in compile, while also tracking metrics and running callbacks such as EarlyStopping. Evaluating on separate data is evaluate, and compile is called before fit. In PyTorch you usually write this loop yourself.",
+    "en": "Keras fit runs the full training loop; compile comes first, evaluate is separate."
+  },
+  {
+    "id": "tf-03",
+    "topic": "tf",
+    "level": 2,
+    "q": "Чем в TensorFlow 2 отличается обычный код от функции с декоратором @tf.function?",
+    "q_en": "In TensorFlow 2, how does regular code differ from a function decorated with @tf.function?",
+    "opts": [
+      "Обычный код выполняется на GPU, а @tf.function — только на CPU",
+      "Обычный код идёт сразу (eager), @tf.function трассируется в граф",
+      "@tf.function отключает автоматическое дифференцирование ради скорости",
+      "Обычный код строит граф, а @tf.function выполняет его построчно"
+    ],
+    "opts_en": [
+      "Regular code runs on the GPU, while @tf.function runs only on the CPU",
+      "Regular code runs eagerly; @tf.function is traced into a graph",
+      "@tf.function turns off automatic differentiation for speed",
+      "Regular code builds a graph, while @tf.function runs it line by line"
+    ],
+    "a": 1,
+    "why": "В TensorFlow 2 по умолчанию работает eager execution: операции выполняются сразу, как в обычном Python, и их удобно отлаживать. @tf.function при первом вызове трассирует Python-код в граф, который потом выполняется быстрее, оптимизируется и может быть сохранён. Градиенты через tf.function считаются как обычно.",
+    "why_en": "TensorFlow 2 runs in eager mode by default: operations execute right away, like regular Python, and are easy to debug. On the first call, @tf.function traces the Python code into a graph, which then runs faster, gets optimized and can be saved. Gradients through tf.function are computed as usual.",
+    "en": "TF2 is eager by default; @tf.function traces code into a faster graph."
+  },
+  {
+    "id": "tf-04",
+    "topic": "tf",
+    "level": 2,
+    "q": "Для чего в TensorFlow нужен tf.GradientTape?",
+    "q_en": "What is tf.GradientTape for in TensorFlow?",
+    "opts": [
+      "Сохраняет историю обучения на диск для TensorBoard",
+      "Ограничивает градиенты по норме, чтобы обучение не разошлось",
+      "Переносит вычисление градиентов с GPU на CPU ради экономии памяти",
+      "Записывает операции, чтобы потом посчитать по ним градиенты"
+    ],
+    "opts_en": [
+      "It saves the training history to disk for TensorBoard",
+      "It clips gradients by norm so training doesn't diverge",
+      "It moves gradient computation from the GPU to the CPU to save memory",
+      "It records operations so gradients can be computed from them later"
+    ],
+    "a": 3,
+    "why": "Внутри блока with tf.GradientTape() as tape TensorFlow записывает операции над переменными, а tape.gradient(loss, model.trainable_variables) считает по этой записи градиенты. Так пишут собственный training loop или нестандартный шаг обучения, когда model.fit не подходит. Это аналог autograd и loss.backward() в PyTorch; clipping делают отдельно.",
+    "why_en": "Inside a with tf.GradientTape() as tape block, TensorFlow records operations on variables, and tape.gradient(loss, model.trainable_variables) computes gradients from that record. That's how you write a custom training loop or an unusual training step when model.fit isn't flexible enough. It's the counterpart of autograd and loss.backward() in PyTorch; clipping is done separately.",
+    "en": "GradientTape records ops to compute gradients for custom training loops, like PyTorch autograd."
+  },
+  {
+    "id": "tf-05",
+    "topic": "tf",
+    "level": 2,
+    "q": "Зачем в TensorFlow собирать входной pipeline через tf.data, а не подавать данные Python-циклом?",
+    "q_en": "Why build the input pipeline in TensorFlow with tf.data instead of feeding data from a Python loop?",
+    "opts": [
+      "tf.data автоматически размечает данные и убирает из них дубликаты",
+      "Без tf.data модель TensorFlow не может обучаться на GPU",
+      "tf.data сжимает данные, и модель видит меньше примеров за эпоху",
+      "Предобработка и prefetch идут параллельно с обучением"
+    ],
+    "opts_en": [
+      "tf.data automatically labels the data and removes duplicates",
+      "Without tf.data, a TensorFlow model can't train on a GPU",
+      "tf.data compresses the data so the model sees fewer examples per epoch",
+      "Preprocessing and prefetching run in parallel with training"
+    ],
+    "a": 3,
+    "why": "tf.data описывает загрузку как pipeline: чтение, map с предобработкой (параллельно), shuffle, batch и prefetch, который готовит следующий batch, пока GPU считает текущий. Без этого GPU часто ждёт Python-код. Это аналог DataLoader с num_workers в PyTorch.",
+    "why_en": "tf.data describes loading as a pipeline: reading, map with preprocessing (in parallel), shuffle, batch, and prefetch, which prepares the next batch while the GPU works on the current one. Without it, the GPU often waits for Python code. It's the counterpart of a DataLoader with num_workers in PyTorch.",
+    "en": "tf.data pipelines preprocess and prefetch in parallel so the GPU isn't starved."
+  },
+  {
+    "id": "tf-06",
+    "topic": "tf",
+    "level": 3,
+    "q": "Функцию с @tf.function вызывают в цикле и каждый раз передают новое Python-число step. Обучение заметно медленнее, чем без декоратора. Почему?",
+    "q_en": "A @tf.function-decorated function is called in a loop, each time with a new Python number step. Training is noticeably slower than without the decorator. Why?",
+    "opts": [
+      "@tf.function всегда медленнее eager-режима, он нужен только для экспорта",
+      "Каждое новое Python-значение вызывает retracing: граф строится заново",
+      "Python-числа внутри графа считаются на CPU, а не на GPU",
+      "Граф не поддерживает циклы, и TensorFlow разворачивает их по шагам"
+    ],
+    "opts_en": [
+      "@tf.function is always slower than eager mode and is only for export",
+      "Each new Python value triggers retracing: the graph is rebuilt",
+      "Python numbers inside the graph are computed on the CPU, not the GPU",
+      "Graphs don't support loops, so TensorFlow unrolls them step by step"
+    ],
+    "a": 1,
+    "why": "tf.function кэширует граф по сигнатуре аргументов, а Python-значения входят в неё как константы. Новое число — новый trace, и выигрыш от графа съедается его построением. Меняющиеся значения передают как tensors, например tf.constant(step), или задают input_signature; о частом retracing TensorFlow ещё и предупреждает в логах.",
+    "why_en": "tf.function caches graphs by argument signature, and Python values become part of that signature as constants. A new number means a new trace, and building graphs eats up the speedup. Pass changing values as tensors, such as tf.constant(step), or set an input_signature; TensorFlow also warns about frequent retracing in the logs.",
+    "en": "Passing changing Python values to tf.function causes retracing; pass tensors instead."
+  },
+  {
+    "id": "weights-01",
+    "topic": "weights",
+    "level": 1,
+    "q": "Что такое веса (параметры) нейросети?",
+    "q_en": "What are the weights (parameters) of a neural network?",
+    "opts": [
+      "Числа, подобранные обучением: они задают, как вход становится выходом",
+      "Настройки обучения вроде learning rate и batch size, их задаёт инженер",
+      "Сжатая копия обучающих данных, из которой модель достаёт ответы",
+      "Коэффициенты важности, которые пользователь задаёт каждому признаку"
+    ],
+    "opts_en": [
+      "Numbers learned in training that determine how input becomes output",
+      "Training settings like learning rate and batch size set by the engineer",
+      "A compressed copy of the training data that the model pulls answers from",
+      "Importance factors that the user assigns to each input feature"
+    ],
+    "a": 0,
+    "why": "Веса — числа в матрицах слоёв, которые optimizer подбирает при обучении, чтобы уменьшить loss. «Модель на N миллиардов параметров» — это N миллиардов таких чисел. Learning rate и batch size — hyperparameters: их задают до обучения, и сами они не обучаются. Модель не хранит обучающие данные как базу, хотя может частично запоминать фрагменты.",
+    "why_en": "Weights are the numbers in the layers' matrices that the optimizer tunes during training to reduce the loss. \"A model with N billion parameters\" means N billion such numbers. Learning rate and batch size are hyperparameters: they're set before training and aren't learned. A model doesn't store its training data as a database, although it can partly memorize fragments.",
+    "en": "Weights are learned numbers; hyperparameters like learning rate are set by hand."
+  },
+  {
+    "id": "weights-02",
+    "topic": "weights",
+    "level": 1,
+    "q": "Сколько примерно памяти нужно только под веса модели на 7 миллиардов параметров в bfloat16?",
+    "q_en": "Roughly how much memory do the weights alone of a 7-billion-parameter model take in bfloat16?",
+    "opts": [
+      "Около 7 ГБ: один байт на параметр",
+      "Около 14 ГБ: два байта на параметр",
+      "Около 28 ГБ: четыре байта на параметр",
+      "Около 112 ГБ: шестнадцать байт на параметр"
+    ],
+    "opts_en": [
+      "About 7 GB: one byte per parameter",
+      "About 14 GB: two bytes per parameter",
+      "About 28 GB: four bytes per parameter",
+      "About 112 GB: sixteen bytes per parameter"
+    ],
+    "a": 1,
+    "why": "bfloat16 — 16 бит, то есть 2 байта: 7 × 10⁹ × 2 ≈ 14 ГБ. Во float32 было бы 28 ГБ, в int8 — около 7, в 4-битной quantization — около 3.5. На инференсе сверху нужна память под KV cache и activations, а при обучении — ещё под градиенты и состояние optimizer-а, это в разы больше.",
+    "why_en": "bfloat16 is 16 bits, or 2 bytes: 7 × 10⁹ × 2 ≈ 14 GB. In float32 it would be 28 GB, in int8 about 7, and with 4-bit quantization about 3.5. Inference also needs memory for the KV cache and activations, and training needs room for gradients and optimizer state too, which is several times more.",
+    "en": "Weight memory ≈ parameters × bytes per parameter: 7B in bf16 is about 14 GB."
+  },
+  {
+    "id": "weights-03",
+    "topic": "weights",
+    "level": 1,
+    "q": "Что обычно называют checkpoint-ом при обучении модели?",
+    "q_en": "What is usually called a checkpoint when training a model?",
+    "opts": [
+      "Тестовый набор, на котором модель проверяют после каждой эпохи",
+      "Точка в коде, где обучение останавливается для ручной проверки",
+      "Снимок обучения на диске: веса, состояние optimizer-а и номер шага",
+      "Лог метрик, по которому можно заново восстановить веса модели"
+    ],
+    "opts_en": [
+      "A test set used to check the model after every epoch",
+      "A point in the code where training pauses for a manual review",
+      "A training snapshot on disk: weights, optimizer state and step",
+      "A metrics log from which the model's weights can be rebuilt later"
+    ],
+    "a": 2,
+    "why": "Checkpoint — снимок состояния обучения на диске. Для инференса достаточно весов, а чтобы продолжить обучение после сбоя, нужны ещё состояние optimizer-а и scheduler-а и номер шага. Checkpoints сохраняют регулярно и потом выбирают лучший по validation. Большие модели сохраняют в несколько файлов-шардов с индексом.",
+    "why_en": "A checkpoint is a snapshot of the training state on disk. Weights are enough for inference, but to resume training after a failure you also need the optimizer and scheduler state and the step number. Checkpoints are saved regularly, and the best one is then chosen by validation. Large models are saved as several shard files plus an index.",
+    "en": "A checkpoint is a saved training state: weights, plus optimizer state and step for resuming."
+  },
+  {
+    "id": "weights-04",
+    "topic": "weights",
+    "level": 2,
+    "q": "Почему для публикации весов предпочитают формат safetensors, а не .bin или .pt на основе pickle?",
+    "q_en": "Why is the safetensors format preferred over pickle-based .bin or .pt files for publishing weights?",
+    "opts": [
+      "safetensors сжимает веса примерно в 4 раза без потери качества",
+      "pickle может выполнить код при загрузке, а safetensors — нет",
+      "safetensors шифрует веса, и без ключа автора модель не запустить",
+      "safetensors хранит вместе с весами граф модели, и код не нужен"
+    ],
+    "opts_en": [
+      "safetensors compresses weights about 4x with no quality loss",
+      "A pickle can run code when loaded; safetensors can't",
+      "safetensors encrypts weights, so they won't run without a key",
+      "safetensors stores the model graph with the weights, so no code is needed"
+    ],
+    "a": 1,
+    "why": "pickle при загрузке может создавать объекты и вызывать функции, поэтому чужой .bin или .pt способен выполнить код на вашей машине. С PyTorch 2.6 torch.load по умолчанию работает с weights_only=True и блокирует произвольный код, но это ограничение загрузчика, а safetensors безопасен на уровне самого формата. safetensors — простой формат: заголовок с именами, shapes и dtypes плюс сырые байты tensors, исполняемого кода в нём нет. Бонус — быстрая загрузка через memory mapping. Ни сжатия, ни шифрования, ни графа модели в формате нет.",
+    "why_en": "When loading, pickle can construct objects and call functions, so someone else's .bin or .pt file can run code on your machine. Since PyTorch 2.6, torch.load defaults to weights_only=True, which blocks arbitrary code, but that's a loader restriction; safetensors is safe by format. safetensors is a simple format: a header with names, shapes and dtypes plus the raw tensor bytes, with no executable code. A bonus is fast loading via memory mapping. The format doesn't compress or encrypt anything, and it holds no model graph.",
+    "en": "Pickle-based weights can execute code on load; safetensors holds only tensor data."
+  },
+  {
+    "id": "weights-05",
+    "topic": "weights",
+    "level": 2,
+    "q": "Веса модели квантизовали из bfloat16 в 4 бита. Чего ожидать?",
+    "q_en": "A model's weights were quantized from bfloat16 to 4 bits. What should you expect?",
+    "opts": [
+      "Модель станет точнее: меньше бит — меньше шума в весах",
+      "Память не изменится, но модель будет работать вчетверо быстрее",
+      "Модель придётся заново обучить с нуля в 4-битном формате",
+      "Памяти под веса примерно вчетверо меньше, качество чуть ниже"
+    ],
+    "opts_en": [
+      "The model gets more accurate: fewer bits mean less noise",
+      "Memory stays the same, but the model runs four times faster",
+      "The model has to be retrained from scratch in the 4-bit format",
+      "About 4x less memory for weights, slightly lower quality"
+    ],
+    "a": 3,
+    "why": "16 бит → 4 бита — это примерно вчетверо меньше памяти под веса (чуть больше из-за scale-коэффициентов). Модель влезает в более дешёвый GPU, а генерация часто ускоряется, потому что decode упирается в чтение весов из памяти. Качество обычно проседает немного, но сильнее на сложных задачах и у маленьких моделей, поэтому результат сравнивают на своих evals. Post-training quantization не требует обучения с нуля.",
+    "why_en": "Going from 16 bits to 4 cuts weight memory about fourfold (slightly less because of scale factors). The model fits on a cheaper GPU, and generation often speeds up because decoding is bound by reading weights from memory. Quality usually drops a little, but more on hard tasks and in small models, so compare results on your own evals. Post-training quantization doesn't require training from scratch.",
+    "en": "4-bit weights cut memory ~4x with some quality loss; verify on evals."
+  },
+  {
+    "id": "weights-06",
+    "topic": "weights",
+    "level": 2,
+    "q": "Модель описана как open weights. Что это гарантирует?",
+    "q_en": "A model is described as open weights. What does that guarantee?",
+    "opts": [
+      "Опубликованы также обучающие данные и весь код обучения",
+      "Модель можно использовать в коммерческих продуктах без ограничений",
+      "Модель прошла независимый аудит безопасности перед публикацией",
+      "Веса можно скачать и запустить у себя, а условия задаёт лицензия"
+    ],
+    "opts_en": [
+      "The training data and all of the training code are published too",
+      "The model can be used in commercial products without restrictions",
+      "The model passed an independent security audit before release",
+      "You can download and run the weights; the license sets the terms"
+    ],
+    "a": 3,
+    "why": "Open weights значит, что опубликованы обученные веса: их можно скачать, запустить на своём железе и дообучить. Данные и код обучения при этом часто закрыты, поэтому это не то же самое, что open source в полном смысле. Условия — коммерческое использование, ограничения по числу пользователей, требования к атрибуции — задаёт лицензия, и её читают до внедрения.",
+    "why_en": "Open weights means the trained weights are published: you can download them, run them on your own hardware and fine-tune them. The training data and code are often closed, so it's not the same as open source in the full sense. The terms, such as commercial use, user-count limits and attribution requirements, are set by the license, which you read before adopting the model.",
+    "en": "Open weights means downloadable weights; data and code may be closed, and the license sets the terms."
+  },
+  {
+    "id": "weights-07",
+    "topic": "weights",
+    "level": 3,
+    "q": "Чем bfloat16 отличается от float16, если оба занимают 16 бит?",
+    "q_en": "How does bfloat16 differ from float16 if both take 16 bits?",
+    "opts": [
+      "У bfloat16 диапазон как у float32, но меньше бит под мантиссу",
+      "bfloat16 точнее: у него больше бит под мантиссу",
+      "bfloat16 — целочисленный формат, а float16 — с плавающей точкой",
+      "Разницы нет: это один формат под названиями разных вендоров"
+    ],
+    "opts_en": [
+      "bfloat16 has float32's range but fewer mantissa bits",
+      "bfloat16 is more precise: it has more mantissa bits",
+      "bfloat16 is an integer format, while float16 is floating point",
+      "No difference: it's one format under different vendors' names"
+    ],
+    "a": 0,
+    "why": "У bfloat16 8 бит экспоненты, как у float32, и только 7 бит мантиссы, а у float16 — 5 бит экспоненты и 10 мантиссы. Поэтому bfloat16 грубее, но почти не переполняется и не теряет мелкие градиенты, и обучать в нём проще. float16 точнее в узком диапазоне, и при обучении в нём обычно нужен loss scaling.",
+    "why_en": "bfloat16 has 8 exponent bits, like float32, and only 7 mantissa bits, while float16 has 5 exponent bits and 10 mantissa bits. So bfloat16 is coarser but almost never overflows or loses small gradients, which makes training in it easier. float16 is more precise within a narrow range, and training in it usually needs loss scaling.",
+    "en": "bf16 keeps float32's exponent range with less precision; fp16 is more precise but overflows easily."
+  },
+  {
+    "id": "weights-08",
+    "topic": "weights",
+    "level": 3,
+    "q": "Модель на 7 млрд параметров запускается на одном GPU на 24 ГБ, а полный fine-tuning с Adam на нём падает с out of memory. Почему?",
+    "q_en": "A 7-billion-parameter model runs fine on a single 24 GB GPU, but full fine-tuning with Adam on it fails with out of memory. Why?",
+    "opts": [
+      "При обучении веса автоматически переводятся во float64",
+      "Adam держит в памяти GPU копию всего обучающего датасета",
+      "Кроме весов нужны градиенты, состояние Adam и activations",
+      "Fine-tuning увеличивает длину контекста, и KV cache перестаёт помещаться"
+    ],
+    "opts_en": [
+      "During training, the weights are automatically converted to float64",
+      "Adam keeps a copy of the whole training dataset in GPU memory",
+      "Gradients, Adam state and activations come on top of the weights",
+      "Fine-tuning extends the context length, so the KV cache no longer fits"
+    ],
+    "a": 2,
+    "why": "На инференсе нужны веса (около 14 ГБ в bfloat16) и KV cache. При полном fine-tuning с mixed precision на каждый параметр приходятся bf16-веса (2 байта), bf16-градиенты (2), float32-копия весов (4) и два состояния Adam во float32 (4 + 4): около 16 байт, то есть порядка 112 ГБ, плюс activations для backward. Поэтому на одном GPU делают LoRA или QLoRA (обычно вместе с gradient checkpointing), а полный fine-tuning шардируют на несколько GPU (FSDP, ZeRO) или выгружают часть состояния в память CPU.",
+    "why_en": "Inference needs the weights (about 14 GB in bfloat16) and the KV cache. Full fine-tuning with mixed precision needs, per parameter: bf16 weights (2 bytes), bf16 gradients (2), a float32 master copy of the weights (4) and two float32 Adam states (4 + 4), about 16 bytes, or roughly 112 GB, plus activations for the backward pass. That's why on a single GPU you use LoRA or QLoRA (usually with gradient checkpointing), while full fine-tuning is sharded across several GPUs (FSDP, ZeRO) or offloads part of the state to CPU memory.",
+    "en": "Full fine-tuning needs gradients, optimizer state and activations on top of weights, roughly 16 bytes/param."
+  },
+  {
+    "id": "hf-01",
+    "topic": "hf",
+    "level": 1,
+    "q": "Что такое Hugging Face Hub?",
+    "q_en": "What is the Hugging Face Hub?",
+    "opts": [
+      "Облачный GPU-кластер, на котором обучают все открытые модели",
+      "Платформа с git-репозиториями моделей, датасетов и Spaces",
+      "Python-библиотека для обучения нейросетей вместо PyTorch",
+      "Магазин платных моделей, у которых одна общая лицензия на всех"
+    ],
+    "opts_en": [
+      "A cloud GPU cluster where all open models are trained",
+      "A platform of git repos for models, datasets and Spaces",
+      "A Python library for training neural networks instead of PyTorch",
+      "A store of paid models that all share a single license"
+    ],
+    "a": 1,
+    "why": "Hub — хостинг git-репозиториев: модели (веса, конфиги, tokenizer), датасеты и Spaces с демо-приложениями. У каждого репозитория своя лицензия и model card. Библиотеки transformers, datasets и другие скачивают оттуда файлы по имени репозитория, но запускают и обучают модели обычно на своих ресурсах, чаще всего на PyTorch.",
+    "why_en": "The Hub hosts git repositories: models (weights, configs, tokenizers), datasets, and Spaces with demo apps. Each repository has its own license and model card. Libraries such as transformers and datasets download files from it by repository name, but you usually run and train models on your own resources, most often with PyTorch.",
+    "en": "The HF Hub hosts git repos of models, datasets and Spaces, each with its own license and card."
+  },
+  {
+    "id": "hf-02",
+    "topic": "hf",
+    "level": 1,
+    "q": "Что делает AutoModelForCausalLM.from_pretrained(\"org/model-name\") в библиотеке transformers?",
+    "q_en": "What does AutoModelForCausalLM.from_pretrained(\"org/model-name\") do in the transformers library?",
+    "opts": [
+      "Отправляет запрос в API Hugging Face, где модель и выполняется",
+      "Обучает модель с нуля по конфигу, который лежит в репозитории",
+      "Скачивает конфиг и веса в локальный кэш и создаёт модель",
+      "Загружает только tokenizer, а веса нужно скачать вручную"
+    ],
+    "opts_en": [
+      "Sends a request to the Hugging Face API, where the model runs",
+      "Trains the model from scratch using the config in the repository",
+      "Downloads config and weights to a local cache and builds the model",
+      "Loads only the tokenizer; the weights have to be downloaded by hand"
+    ],
+    "a": 2,
+    "why": "from_pretrained читает config.json, по нему выбирает архитектуру, скачивает веса (обычно в safetensors) в локальный кэш и загружает их в модель. При повторном вызове файлы берутся из кэша. Модель выполняется локально, на вашем CPU или GPU; tokenizer загружают отдельно через AutoTokenizer с тем же именем.",
+    "why_en": "from_pretrained reads config.json, picks the architecture from it, downloads the weights (usually safetensors) to a local cache and loads them into the model. On later calls the files come from the cache. The model runs locally, on your CPU or GPU; the tokenizer is loaded separately via AutoTokenizer with the same name.",
+    "en": "from_pretrained downloads config and weights to a local cache and builds the model locally."
+  },
+  {
+    "id": "hf-03",
+    "topic": "hf",
+    "level": 1,
+    "q": "Что ищут в model card перед тем, как взять модель с Hub в проект?",
+    "q_en": "What do you look for in a model card before taking a model from the Hub into a project?",
+    "opts": [
+      "Пароль для скачивания весов и ключ API для их запуска",
+      "Готовый Dockerfile — без него модель не запустить",
+      "Число скачиваний и лайков: по ним видно, подойдёт ли модель",
+      "Назначение, данные, ограничения, метрики и лицензию"
+    ],
+    "opts_en": [
+      "The password for the weights and an API key to run them",
+      "A ready-made Dockerfile, without which the model won't run",
+      "Downloads and likes, which show whether the model suits your task",
+      "Intended use, data, limitations, metrics and license"
+    ],
+    "a": 3,
+    "why": "Model card — README репозитория: для чего модель сделана, на чём обучена, какие у неё известные слабые места и bias, какие метрики на каких бенчмарках, лицензия и как правильно подавать вход (например, chat template). Популярность не гарантирует качества на вашей задаче — его проверяют на своих evals.",
+    "why_en": "A model card is the repository's README: what the model is for, what it was trained on, its known weaknesses and biases, which metrics on which benchmarks, the license, and how to format the input correctly (a chat template, for example). Popularity doesn't guarantee quality on your task, which you check with your own evals.",
+    "en": "A model card documents intended use, data, limitations, metrics, license and input format."
+  },
+  {
+    "id": "hf-04",
+    "topic": "hf",
+    "level": 2,
+    "q": "Модель загрузили из одного репозитория, а tokenizer — из другого, похожего. Модель выдаёт бессмыслицу. Почему?",
+    "q_en": "The model was loaded from one repository and the tokenizer from another, similar one. The model outputs gibberish. Why?",
+    "opts": [
+      "Id токенов не совпадают со словарём, на котором обучали модель",
+      "Чужой tokenizer работает медленнее, и генерация обрывается",
+      "Tokenizer влияет только на скорость, а причина — в весах",
+      "Tokenizer нужен модели только при обучении, а не на инференсе"
+    ],
+    "opts_en": [
+      "Token ids don't match the vocabulary the model was trained on",
+      "The other tokenizer is slower, so generation gets cut off",
+      "The tokenizer only affects speed; the cause lies in the weights",
+      "A model needs a tokenizer only for training, not for inference"
+    ],
+    "a": 0,
+    "why": "Модель видит только номера токенов, и каждому номеру соответствует строка embedding-матрицы, выученная под конкретный словарь. Чужой tokenizer режет текст иначе и выдаёт другие id, поэтому модель получает «не тот текст». Tokenizer всегда берут из того же репозитория и той же revision, что и веса.",
+    "why_en": "The model only sees token ids, and each id maps to a row of the embedding matrix learned for a specific vocabulary. A different tokenizer splits text differently and produces different ids, so the model receives \"the wrong text.\" Always take the tokenizer from the same repository and revision as the weights.",
+    "en": "Token ids are tied to the model's vocabulary, so the tokenizer must come from the same repo."
+  },
+  {
+    "id": "hf-05",
+    "topic": "hf",
+    "level": 2,
+    "q": "Instruct-модель в transformers отвечает странно: продолжает текст вопроса вместо ответа. Вход подавали как простую строку. Что исправить?",
+    "q_en": "An instruct model run with transformers behaves oddly: it continues the question text instead of answering. The input was passed as a plain string. What should you fix?",
+    "opts": [
+      "Поднять temperature: модель отвечает слишком консервативно",
+      "Оформить сообщения через apply_chat_template с ролями",
+      "Взять base-версию модели: она лучше понимает вопросы",
+      "Увеличить max_new_tokens: ответ просто не успевает начаться"
+    ],
+    "opts_en": [
+      "Raise the temperature: the model answers too conservatively",
+      "Format the messages with apply_chat_template and roles",
+      "Use the base version of the model: it understands questions better",
+      "Increase max_new_tokens: the answer just doesn't get to start"
+    ],
+    "a": 1,
+    "why": "Instruct-модели дообучены на диалогах в особом формате: роли и специальные токены начала и конца реплики. tokenizer.apply_chat_template превращает список сообщений в этот формат и добавляет маркер начала ответа ассистента (add_generation_prompt=True). Без него модель видит обычный текст и продолжает его, как base-модель.",
+    "why_en": "Instruct models are fine-tuned on conversations in a specific format: roles plus special tokens marking the start and end of each turn. tokenizer.apply_chat_template turns a list of messages into that format and adds the marker for the start of the assistant's reply (add_generation_prompt=True). Without it, the model sees plain text and continues it, like a base model.",
+    "en": "Instruct models need their chat template; apply_chat_template formats roles and special tokens."
+  },
+  {
+    "id": "hf-06",
+    "topic": "hf",
+    "level": 2,
+    "q": "Чтобы загрузить модель с Hub, библиотека просит trust_remote_code=True. Что это значит?",
+    "q_en": "To load a model from the Hub, the library asks for trust_remote_code=True. What does that mean?",
+    "opts": [
+      "Модель будет выполняться на серверах Hugging Face, а не локально",
+      "Hugging Face проверил код модели, и флаг лишь подтверждает это",
+      "Выполнится Python-код из репозитория, и его надо проверить",
+      "Библиотека скачает веса без проверки контрольной суммы"
+    ],
+    "opts_en": [
+      "The model will run on Hugging Face's servers rather than locally",
+      "Hugging Face has reviewed the code, and the flag just confirms it",
+      "Python code from the repository will run, so review it first",
+      "The library will download the weights without checking checksums"
+    ],
+    "a": 2,
+    "why": "Если архитектуры нет в самой библиотеке, её код лежит в репозитории модели, и trust_remote_code=True разрешает его скачать и выполнить у вас. Это произвольный код, поэтому флаг включают только для доверенных авторов, читают код и фиксируют revision, чтобы его не подменили позже. Hub не гарантирует безопасность такого кода.",
+    "why_en": "If the architecture isn't in the library itself, its code lives in the model repository, and trust_remote_code=True lets it be downloaded and run on your machine. That's arbitrary code, so enable the flag only for trusted authors, read the code, and pin a revision so it can't be swapped later. The Hub doesn't guarantee that such code is safe.",
+    "en": "trust_remote_code runs repo-provided Python; review it and pin a revision."
+  },
+  {
+    "id": "hf-07",
+    "topic": "hf",
+    "level": 3,
+    "q": "Сервис в проде загружает модель с Hub по имени репозитория. Однажды после передеплоя ответы изменились, хотя код не меняли. Как этого избежать?",
+    "q_en": "A production service loads a model from the Hub by repository name. One day, after a redeploy, the answers changed even though the code hadn't. How do you prevent this?",
+    "opts": [
+      "Поставить temperature=0 и зафиксировать seed",
+      "Каждый раз скачивать модель заново, игнорируя локальный кэш",
+      "Скачивать модель через браузер, а не через библиотеку",
+      "Фиксировать revision (хэш коммита) и хранить веса у себя"
+    ],
+    "opts_en": [
+      "Set temperature=0 and fix the random seed",
+      "Always re-download the model, ignoring the local cache",
+      "Download the model through a browser, not the library",
+      "Pin a revision (commit hash) and mirror the weights"
+    ],
+    "a": 3,
+    "why": "Без revision библиотека берёт последнюю версию из ветки main, а автор мог обновить веса, tokenizer или chat template. Хэш коммита в from_pretrained(revision=...) делает загрузку воспроизводимой, а копия весов в своём хранилище или образе защищает ещё и от удаления репозитория и недоступности Hub. temperature=0 и фиксированный seed тут не помогут: поменялась сама модель.",
+    "why_en": "Without a revision, the library takes the latest version from the main branch, and the author may have updated the weights, tokenizer or chat template. A commit hash in from_pretrained(revision=...) makes loading reproducible, and keeping a copy of the weights in your own storage or image also protects you if the repository is deleted or the Hub is unavailable. temperature=0 and a fixed seed won't help here: the model itself changed.",
+    "en": "Pin a Hub commit hash and mirror the weights so production loads the same model every time."
+  },
+  {
+    "id": "hf-08",
+    "topic": "hf",
+    "level": 3,
+    "q": "В репозитории на Hub лежит LoRA-адаптер: adapter_config.json и adapter_model.safetensors на несколько десятков МБ. Как его использовать?",
+    "q_en": "A Hub repository contains a LoRA adapter: adapter_config.json and an adapter_model.safetensors file of a few dozen MB. How do you use it?",
+    "opts": [
+      "Загрузить базовую модель и подключить к ней адаптер через PEFT",
+      "Это сжатая полная модель: её грузят как обычную, без базовой",
+      "Адаптер нужен только для обучения, а на инференсе его отбрасывают",
+      "Подключить к любой модели того же размера, архитектура не важна"
+    ],
+    "opts_en": [
+      "Load the base model and attach the adapter to it with PEFT",
+      "It's a compressed full model: load it as usual, without a base",
+      "The adapter is only for training and is dropped at inference",
+      "Attach it to any model of the same size; architecture doesn't matter"
+    ],
+    "a": 0,
+    "why": "LoRA-адаптер хранит только маленькие добавочные матрицы, поэтому весит мегабайты. В adapter_config.json указана базовая модель: её загружают через transformers, а адаптер подключают через PeftModel.from_pretrained. Адаптер подходит только к той базовой модели, на которой его обучали; для ускорения инференса его можно слить с весами через merge_and_unload.",
+    "why_en": "A LoRA adapter stores only small add-on matrices, which is why it weighs megabytes. adapter_config.json names the base model: you load it with transformers and attach the adapter with PeftModel.from_pretrained. The adapter only fits the base model it was trained on; to speed up inference, it can be merged into the weights with merge_and_unload.",
+    "en": "A LoRA adapter repo needs its base model; load the base and attach the adapter with PEFT."
+  }
+]

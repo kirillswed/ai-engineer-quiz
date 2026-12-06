@@ -1,0 +1,600 @@
+[
+  {
+    "id": "tokens-01",
+    "topic": "tokens",
+    "level": 1,
+    "q": "Как BPE (byte pair encoding) строит словарь tokenizer-а?",
+    "q_en": "How does BPE (byte pair encoding) build a tokenizer's vocabulary?",
+    "opts": [
+      "Берёт слова из словаря языка и нумерует их по алфавиту",
+      "Начинает с символов и раз за разом сливает самую частую пару",
+      "Режет текст на слоги по правилам языка и добавляет их в словарь",
+      "Обучает нейросеть предсказывать границы слов в тексте"
+    ],
+    "opts_en": [
+      "It takes the words of a language's dictionary and numbers them alphabetically",
+      "It starts from characters and repeatedly merges the most frequent pair",
+      "It splits text into syllables by language rules and adds them to the vocabulary",
+      "It trains a neural network to predict word boundaries in text"
+    ],
+    "a": 1,
+    "why": "BPE стартует с отдельных символов (в byte-level варианте — байтов) и на корпусе раз за разом объединяет самую частую соседнюю пару в новый токен, пока словарь не достигнет заданного размера. Частые слова становятся одним токеном, редкие собираются из кусочков, а byte-level вариант кодирует любой текст без «неизвестных» токенов.",
+    "why_en": "BPE starts with individual characters (bytes, in the byte-level variant) and, on a corpus, repeatedly merges the most frequent adjacent pair into a new token until the vocabulary reaches a set size. Frequent words become a single token, rare ones are built from pieces, and the byte-level variant can encode any text without \"unknown\" tokens.",
+    "en": "BPE builds a vocabulary by repeatedly merging the most frequent adjacent symbol pairs."
+  },
+  {
+    "id": "tokens-02",
+    "topic": "tokens",
+    "level": 1,
+    "q": "Что делает embedding-слой на входе языковой модели?",
+    "q_en": "What does the embedding layer at the input of a language model do?",
+    "opts": [
+      "Сжимает весь prompt в один вектор фиксированной длины",
+      "Режет текст на токены по правилам BPE перед моделью",
+      "По id токена берёт строку обучаемой матрицы — вектор токена",
+      "Удаляет из текста стоп-слова и знаки препинания перед обработкой"
+    ],
+    "opts_en": [
+      "It compresses the whole prompt into one fixed-length vector",
+      "It splits the text into tokens with BPE rules before the model",
+      "It uses the token id to pick a row of a learned matrix",
+      "It removes stop words and punctuation from the text before processing"
+    ],
+    "a": 2,
+    "why": "Embedding-слой — это матрица размером «словарь × размерность модели». Каждый id токена просто выбирает свою строку, и дальше трансформер работает с этими векторами. Матрица обучается вместе с моделью, поэтому токены, которые употребляются похоже, получают близкие векторы. Текст на токены разбивает tokenizer, ещё до модели.",
+    "why_en": "The embedding layer is a matrix of size \"vocabulary × model dimension.\" Each token id simply selects its row, and the transformer then works with these vectors. The matrix is trained along with the model, so tokens used in similar ways get similar vectors. Splitting text into tokens is the tokenizer's job, before the model.",
+    "en": "The embedding layer is a learned lookup table from token id to vector."
+  },
+  {
+    "id": "tokens-03",
+    "topic": "tokens",
+    "level": 1,
+    "q": "Что модель выдаёт на последнем слое на каждом шаге генерации?",
+    "q_en": "What does the model output from its last layer at each generation step?",
+    "opts": [
+      "Готовое слово целиком, выбранное из словаря языка",
+      "Вектор, который сразу сравнивают с базой документов",
+      "Номер следующего предложения из обучающих данных",
+      "Logits по словарю; softmax даёт вероятности токенов"
+    ],
+    "opts_en": [
+      "A whole finished word picked from the language's dictionary",
+      "A vector that's compared against a document database right away",
+      "The index of the next sentence from the training data",
+      "Vocabulary-wide logits; softmax makes them probabilities"
+    ],
+    "a": 3,
+    "why": "Последний слой проецирует скрытое состояние на размер словаря: получается по одному logit на каждый токен. Softmax превращает их в распределение вероятностей, и следующий токен выбирается из него — жадно или сэмплингом с temperature и top-p. Выбранный токен добавляется ко входу, и шаг повторяется.",
+    "why_en": "The last layer projects the hidden state onto the vocabulary size, giving one logit per token. Softmax turns them into a probability distribution, and the next token is chosen from it, greedily or by sampling with temperature and top-p. The chosen token is appended to the input, and the step repeats.",
+    "en": "Each step yields logits over the vocabulary; softmax gives next-token probabilities to sample from."
+  },
+  {
+    "id": "tokens-04",
+    "topic": "tokens",
+    "level": 2,
+    "q": "Модель уверенно пишет код, но ошибается, когда просят посчитать буквы «r» в слове или написать слово задом наперёд. Почему?",
+    "q_en": "A model writes code confidently but makes mistakes when asked to count the letter \"r\" in a word or spell a word backward. Why?",
+    "opts": [
+      "Модель видит токены, а не буквы: слово часто — один-два токена",
+      "Модели обучают в основном на коде, и с обычным текстом они слабее",
+      "Подсчёт требует больше памяти GPU, чем доступно модели",
+      "Temperature по умолчанию слишком высокая для точных задач"
+    ],
+    "opts_en": [
+      "The model sees tokens, not letters: a word is often one or two tokens",
+      "Models are trained mostly on code, so they're weaker on regular text",
+      "Counting requires more GPU memory than the model has available",
+      "The default temperature is too high for exact tasks like this"
+    ],
+    "a": 0,
+    "why": "Tokenizer превращает слово в один или несколько токенов, и модель получает их id, а не отдельные буквы. Из каких букв состоит токен, ей приходится «знать» косвенно из обучения, поэтому задачи на уровне символов даются хуже. Помогает явно разбить слово на буквы в prompt-е или посчитать кодом через tool. Temperature тут ни при чём: ошибка остаётся и при temperature 0.",
+    "why_en": "The tokenizer turns a word into one or more tokens, and the model receives their ids, not individual letters. It has to \"know\" each token's spelling indirectly from training, so character-level tasks are harder. Spelling the word out letter by letter in the prompt or counting with code through a tool helps. Temperature isn't the cause: the mistake persists at temperature 0.",
+    "en": "LLMs see tokens, not characters, so letter-level tasks are hard; spell out or use code."
+  },
+  {
+    "id": "tokens-05",
+    "topic": "tokens",
+    "level": 2,
+    "q": "Чем представления слов внутри трансформера отличаются от классических word2vec-векторов?",
+    "q_en": "How do word representations inside a transformer differ from classic word2vec vectors?",
+    "opts": [
+      "word2vec-векторы длиннее, поэтому точнее передают смысл слова",
+      "У word2vec вектор слова один, в трансформере — зависит от контекста",
+      "В трансформере embeddings не обучаются: их задают вручную до обучения",
+      "Разницы нет: трансформеры используют готовые word2vec-векторы"
+    ],
+    "opts_en": [
+      "word2vec vectors are longer, so they capture meaning more precisely",
+      "word2vec has one vector per word; a transformer's depends on context",
+      "In a transformer, embeddings aren't learned; they're set by hand up front",
+      "No difference: transformers use ready-made word2vec vectors"
+    ],
+    "a": 1,
+    "why": "word2vec даёт статический вектор: у слова «ключ» он один и для замка, и для родника. В трансформере стартовый embedding токена тоже статичен, но после слоёв attention его скрытое состояние учитывает соседние токены, и «ключ» в разных фразах получает разные векторы. Поэтому современные embedding-модели для поиска строят на трансформерах.",
+    "why_en": "word2vec gives a static vector: the word \"bank\" has one vector for both a river bank and a savings bank. In a transformer, a token's starting embedding is static too, but after the attention layers its hidden state reflects neighboring tokens, so \"bank\" gets different vectors in different sentences. That's why modern embedding models for search are built on transformers.",
+    "en": "word2vec vectors are static; transformer representations are contextual."
+  },
+  {
+    "id": "tokens-06",
+    "topic": "tokens",
+    "level": 2,
+    "q": "Зачем tokenizer-у special tokens, например токен конца последовательности (EOS)?",
+    "q_en": "Why does a tokenizer have special tokens, such as the end-of-sequence (EOS) token?",
+    "opts": [
+      "Чтобы размечать структуру: роли, границы реплик, конец генерации",
+      "Чтобы кодировать редкие слова, которых нет в основном словаре",
+      "Чтобы экономить токены: special token заменяет частую фразу",
+      "Чтобы помечать во входе опасный контент перед отправкой модели"
+    ],
+    "opts_en": [
+      "To mark structure: roles, turn boundaries, end of generation",
+      "To encode rare words that aren't in the tokenizer's main vocabulary",
+      "To save tokens: a special token replaces a common phrase",
+      "To flag harmful content in the input before it reaches the model"
+    ],
+    "a": 0,
+    "why": "Special tokens не встречаются в обычном тексте и задают структуру: начало и конец последовательности, роли в chat template, вызовы tools, padding. Когда модель генерирует EOS или токен конца реплики, генерация останавливается. Если stop-токен настроен неверно, модель продолжает писать — например, реплику за пользователя. Редкие слова tokenizer собирает из subword-кусочков, а старый [UNK] не кодирует слово, а лишь заменяет неизвестное.",
+    "why_en": "Special tokens don't appear in normal text and define structure: the start and end of a sequence, roles in a chat template, tool calls, padding. When the model generates EOS or an end-of-turn token, generation stops. If the stop token is misconfigured, the model keeps writing, for example the user's next turn. Rare words are assembled from subword pieces; the legacy [UNK] token doesn't encode a word, it just replaces whatever is unknown.",
+    "en": "Special tokens mark structure like roles and end of sequence; generation stops at EOS."
+  },
+  {
+    "id": "tokens-07",
+    "topic": "tokens",
+    "level": 3,
+    "q": "Что даёт увеличение размера словаря tokenizer-а и чем за это платят?",
+    "q_en": "What does a larger tokenizer vocabulary give you, and what does it cost?",
+    "opts": [
+      "Модель становится умнее, а платят временем обучения tokenizer-а",
+      "Context window растёт пропорционально размеру словаря модели",
+      "Ничего не меняется: размер словаря влияет только на скорость tokenizer-а",
+      "Тексты короче в токенах, но больше embedding-матрица и выходной слой"
+    ],
+    "opts_en": [
+      "The model gets smarter, at the cost of longer tokenizer training",
+      "The context window grows in proportion to the vocabulary size",
+      "Nothing changes: vocabulary size only affects how fast the tokenizer runs",
+      "Texts take fewer tokens, but the embedding and output layers grow"
+    ],
+    "a": 3,
+    "why": "С большим словарём частые слова и фрагменты, в том числе на других языках и в коде, кодируются меньшим числом токенов: последовательности короче, запросы дешевле, в то же окно влезает больше текста. Цена — больше параметров в embedding-матрице и в выходном слое, где softmax считается по всему словарю, а редкие токены видят мало примеров при обучении. Сам context window, измеренный в токенах, от словаря не зависит.",
+    "why_en": "With a larger vocabulary, frequent words and fragments, including in other languages and in code, take fewer tokens: sequences are shorter, requests are cheaper, and more text fits in the same window. The cost is more parameters in the embedding matrix and in the output layer, where softmax runs over the whole vocabulary, and rare tokens see few examples in training. The context window itself, measured in tokens, doesn't depend on the vocabulary.",
+    "en": "A bigger vocabulary shortens sequences but enlarges embedding and output layers and leaves rare tokens undertrained."
+  },
+  {
+    "id": "tokens-08",
+    "topic": "tokens",
+    "level": 3,
+    "q": "Для fine-tuning в tokenizer добавили новые special tokens для ролей. Что нужно сделать с моделью?",
+    "q_en": "New special tokens for roles were added to the tokenizer for fine-tuning. What needs to be done to the model?",
+    "opts": [
+      "Ничего: модель сама поймёт смысл новых токенов по контексту",
+      "Переобучить tokenizer с нуля на новых данных вместе с моделью",
+      "Расширить embedding-матрицу под новые id и обучить новые строки",
+      "Удалить столько же старых токенов, чтобы размер словаря не изменился"
+    ],
+    "opts_en": [
+      "Nothing: the model will figure out the new tokens from context",
+      "Retrain the tokenizer from scratch on new data along with the model",
+      "Resize the embedding matrix for the new ids and train the new rows",
+      "Remove the same number of old tokens so the vocabulary size stays the same"
+    ],
+    "a": 2,
+    "why": "Новые токены получают id после старого словаря, и embedding-матрицу нужно расширить (в transformers — resize_token_embeddings, он меняет и выходной слой). Если запасных строк нет, без этого будет ошибка индекса; если матрица дополнена до кратного 64 или 128, ошибки не будет, но строки для новых id всё равно не обучены. После расширения новые строки инициализированы случайно или средним значением, и их нужно обучить при fine-tuning. Удалять старые токены нельзя: id сдвинутся, и выученные веса перестанут им соответствовать.",
+    "why_en": "New tokens get ids after the old vocabulary, so the embedding matrix has to be resized (resize_token_embeddings in transformers, which also updates the output layer). With no spare rows, skipping this gives an index error; if the matrix is padded to a multiple of 64 or 128, there's no error, but the rows for the new ids are still untrained. After resizing, the new rows start random or averaged and have to be learned during fine-tuning. You can't remove old tokens: the ids would shift, and the learned weights would no longer match them.",
+    "en": "Adding tokens requires resizing embeddings and training the new rows."
+  },
+  {
+    "id": "transformer-01",
+    "topic": "transformer",
+    "level": 1,
+    "q": "Что делают query, key и value в self-attention?",
+    "q_en": "What do the query, key and value do in self-attention?",
+    "opts": [
+      "Query — вопрос пользователя, key — пароль доступа, value — ответ",
+      "Это три копии одного embedding для надёжности вычислений",
+      "Query сравнивают с keys, и по этим весам смешивают values",
+      "Keys и values хранятся в базе документов, а query ищет по ней"
+    ],
+    "opts_en": [
+      "Query is the user's question, key a password, value the answer",
+      "They're three copies of one embedding for reliable computation",
+      "Queries are scored against keys, and those weights mix the values",
+      "Keys and values sit in a document database that the query searches"
+    ],
+    "a": 2,
+    "why": "Каждый токен получает три проекции своего вектора. Скалярное произведение query токена с keys всех доступных ему токенов (включая его самого) показывает, насколько они ему важны; после softmax эти веса смешивают values, и получается новое представление токена с учётом контекста. Проекции — обучаемые матрицы, а не копии embedding-а.",
+    "why_en": "Each token gets three projections of its vector. The dot product of a token's query with the keys of every token it can see (itself included) shows how relevant they are to it; after softmax, these weights mix the values, producing a new representation of the token that takes context into account. The projections are learned matrices, not copies of the embedding.",
+    "en": "Queries score keys, softmax turns scores into weights, and those weights mix the values."
+  },
+  {
+    "id": "transformer-02",
+    "topic": "transformer",
+    "level": 1,
+    "q": "Зачем трансформеру positional encoding?",
+    "q_en": "Why does a transformer need positional encoding?",
+    "opts": [
+      "Attention не видит порядок токенов, его нужно добавить явно",
+      "Чтобы ограничить длину входа размером context window модели",
+      "Чтобы модель знала номер текущего слоя во время вычислений",
+      "Чтобы сжать длинные последовательности и сэкономить память"
+    ],
+    "opts_en": [
+      "Attention alone doesn't see token order, so it must be added",
+      "To limit the input length to the model's context window size",
+      "So the model knows the current layer number during computation",
+      "To compress long sequences and save memory along the way"
+    ],
+    "a": 0,
+    "why": "Self-attention сам по себе работает с набором векторов: если переставить токены, каждый получит тот же результат, только в другом порядке. Но «собака укусила человека» и «человек укусил собаку» значат разное. Поэтому информацию о позиции добавляют к embeddings (синусоиды, обучаемые позиции) или прямо в attention (RoPE, ALiBi).",
+    "why_en": "Self-attention on its own works on a set of vectors: if you shuffle the tokens, each one gets the same result, just in a different order. But \"dog bites man\" and \"man bites dog\" mean different things. So position information is added to the embeddings (sinusoids, learned positions) or directly into attention (RoPE, ALiBi).",
+    "en": "Attention is order-agnostic, so position must be injected via encodings like sinusoids or RoPE."
+  },
+  {
+    "id": "transformer-03",
+    "topic": "transformer",
+    "level": 1,
+    "q": "Зачем в decoder-only модели нужна causal mask в attention?",
+    "q_en": "Why does a decoder-only model need a causal mask in attention?",
+    "opts": [
+      "Чтобы скрыть от модели персональные данные во входе",
+      "Чтобы токен видел себя и предыдущие токены, но не будущие",
+      "Чтобы модель обращала внимание только на последние 512 токенов",
+      "Чтобы случайно выключать часть attention для регуляризации"
+    ],
+    "opts_en": [
+      "To hide any personal data in the input from the model",
+      "So each token sees itself and earlier tokens, not later ones",
+      "So the model pays attention only to the most recent 512 tokens",
+      "To randomly switch off part of attention for regularization"
+    ],
+    "a": 1,
+    "why": "Модель учится предсказывать следующий токен, и при обучении все позиции считаются параллельно. Без маски токен «подсмотрел» бы ответ — следующие за ним токены. Causal mask ставит −∞ в оценки будущих позиций, после softmax их вес равен нулю, поэтому обучение честное, а генерация ведёт себя так же. Случайное отключение связей — это dropout, а окно из последних N токенов — sliding window attention.",
+    "why_en": "The model learns to predict the next token, and during training all positions are computed in parallel. Without the mask, a token could \"peek\" at the answer: the tokens that follow it. The causal mask sets the scores for future positions to −∞, so after softmax their weight is zero; training stays honest, and generation behaves the same way. Randomly dropping connections is dropout, and a window of the last N tokens is sliding window attention.",
+    "en": "The causal mask blocks attention to future tokens so next-token training can run in parallel honestly."
+  },
+  {
+    "id": "transformer-04",
+    "topic": "transformer",
+    "level": 2,
+    "q": "Зачем в attention скалярные произведения query и key делят на √d_k?",
+    "q_en": "Why are query–key dot products divided by √d_k in attention?",
+    "opts": [
+      "Чтобы привести attention-веса к удобному диапазону от 0 до 1",
+      "Чтобы сэкономить память: меньшие числа занимают меньше бит",
+      "Чтобы учесть длину текста: длинным входам — меньший вес",
+      "Без деления произведения растут с d_k, и softmax насыщается"
+    ],
+    "opts_en": [
+      "To bring attention weights into a handy range from 0 to 1",
+      "To save memory: smaller numbers take fewer bits to store",
+      "To account for text length: longer inputs get less weight",
+      "Unscaled products grow with d_k and saturate the softmax"
+    ],
+    "a": 3,
+    "why": "Если компоненты query и key независимы, с нулевым средним и дисперсией 1, дисперсия их скалярного произведения равна d_k. Большие значения загоняют softmax в режим, где почти весь вес у одного токена, и градиенты становятся крошечными. Деление на √d_k возвращает дисперсию к 1. В диапазон от 0 до 1 веса приводит сам softmax, а d_k — размерность головы, а не длина текста.",
+    "why_en": "If the query and key components are independent, with zero mean and variance 1, the variance of their dot product is d_k. Large values push softmax into a regime where almost all the weight goes to one token and the gradients become tiny. Dividing by √d_k brings the variance back to 1. Softmax itself brings weights into the 0–1 range, and d_k is the head dimension, not the text length.",
+    "en": "Scaling by √d_k keeps the scores' variance near 1 so softmax doesn't saturate."
+  },
+  {
+    "id": "transformer-05",
+    "topic": "transformer",
+    "level": 2,
+    "q": "Зачем attention делают multi-head, а не одной большой головой?",
+    "q_en": "Why is attention made multi-head rather than one big head?",
+    "opts": [
+      "Разные головы ловят разные типы связей между токенами",
+      "Каждая голова обрабатывает свою часть текста, поэтому окно больше",
+      "Головы голосуют, и для надёжности выбирается ответ большинства",
+      "Головы нужны в первую очередь, чтобы разнести attention по нескольким GPU"
+    ],
+    "opts_en": [
+      "Different heads capture different kinds of links between tokens",
+      "Each head handles its own part of the text, so the window is larger",
+      "The heads vote, and the majority answer wins for reliability",
+      "Heads exist mainly so attention can be split across several GPUs"
+    ],
+    "a": 0,
+    "why": "Размерность модели делят между головами, и у каждой свои проекции Q, K и V. Одна голова может следить за синтаксической связью, другая — за тем, к какому слову относится местоимение, третья — за соседними токенами. Выходы голов склеивают и проецируют обратно. При той же цене вычислений это даёт несколько независимых «взглядов» вместо одного усреднённого, и каждая голова видит весь контекст. Головы удобно делить между GPU при tensor parallelism, но это побочный плюс, а не причина.",
+    "why_en": "The model dimension is split across heads, and each one has its own Q, K and V projections. One head may track a syntactic link, another which noun a pronoun refers to, a third the neighboring tokens. The heads' outputs are concatenated and projected back. At the same compute cost, this gives several independent \"views\" instead of one averaged one, and every head sees the whole context. Heads are convenient to split across GPUs in tensor parallelism, but that's a side benefit, not the reason.",
+    "en": "Multiple heads attend to different relations in parallel subspaces at the same compute cost."
+  },
+  {
+    "id": "transformer-06",
+    "topic": "transformer",
+    "level": 2,
+    "q": "Как растёт стоимость self-attention, если длина входа увеличилась в 2 раза?",
+    "q_en": "How does the cost of self-attention grow when the input length doubles?",
+    "opts": [
+      "Тоже в 2 раза: каждый токен обрабатывается один раз",
+      "Почти не растёт: attention по токенам считается параллельно",
+      "Примерно в 4 раза: каждый токен сравнивается с каждым",
+      "В 2^n раз: число сочетаний токенов растёт экспоненциально"
+    ],
+    "opts_en": [
+      "Also 2x: each token is processed just once in the layer",
+      "It barely grows: attention over tokens runs in parallel",
+      "About 4x: every token is compared with every other",
+      "By 2^n: the number of token combinations grows exponentially"
+    ],
+    "a": 2,
+    "why": "Матрица attention-оценок имеет размер n × n, поэтому вычисления и наивная память растут квадратично от длины. Это одна из причин, почему длинный контекст дорог. FlashAttention не хранит полную матрицу в памяти, но число операций остаётся квадратичным; sparse- и sliding-window-варианты ограничивают, на какие токены смотрит каждый токен.",
+    "why_en": "The attention score matrix is n × n, so computation and naive memory grow quadratically with length. That's one reason long context is expensive. FlashAttention avoids storing the full matrix in memory, but the number of operations stays quadratic; sparse and sliding-window variants limit which tokens each token attends to.",
+    "en": "Self-attention scales as O(n²) in sequence length; doubling length roughly quadruples the cost."
+  },
+  {
+    "id": "transformer-07",
+    "topic": "transformer",
+    "level": 2,
+    "q": "Зачем в каждом блоке трансформера residual connections и LayerNorm?",
+    "q_en": "Why does every transformer block have residual connections and LayerNorm?",
+    "opts": [
+      "Чтобы модель запоминала прошлые диалоги между отдельными запросами",
+      "Чтобы глубокая сеть стабильно обучалась и градиенты не затухали",
+      "Чтобы сократить число параметров примерно вдвое без потери качества",
+      "Чтобы модели не нужен был positional encoding для порядка токенов"
+    ],
+    "opts_en": [
+      "So the model remembers past conversations between separate requests",
+      "So a deep network trains stably and gradients don't vanish",
+      "To cut the number of parameters roughly in half without quality loss",
+      "So the model doesn't need positional encoding for token order"
+    ],
+    "a": 1,
+    "why": "Residual connection прибавляет вход блока к его выходу, x + f(x), и градиент проходит через десятки слоёв по «короткому пути», не затухая. LayerNorm (во многих LLM — его вариант RMSNorm) держит activations в стабильном масштабе. Без этого глубокие трансформеры обучаются плохо или расходятся. Памяти между запросами эти механизмы не дают.",
+    "why_en": "A residual connection adds a block's input to its output, x + f(x), so the gradient flows through dozens of layers along a \"shortcut\" without vanishing. LayerNorm (or its variant RMSNorm, used in many LLMs) keeps activations at a stable scale. Without them, deep transformers train poorly or diverge. These mechanisms don't give any memory between requests.",
+    "en": "Residuals keep gradients flowing and normalization keeps activations stable in deep transformers."
+  },
+  {
+    "id": "transformer-08",
+    "topic": "transformer",
+    "level": 3,
+    "q": "Как работает RoPE (rotary position embedding)?",
+    "q_en": "How does RoPE (rotary position embedding) work?",
+    "opts": [
+      "Добавляет к embedding каждого токена обучаемый вектор позиции",
+      "Поворачивает query и key по позиции: важна разница позиций",
+      "Переставляет токены по кругу, чтобы начало и конец оказались рядом",
+      "Штрафует attention-оценки линейно по расстоянию между токенами"
+    ],
+    "opts_en": [
+      "Adds a learned position vector to each token's embedding",
+      "Rotates queries and keys by position, so relative offset matters",
+      "Rotates the token order in a circle so the start and end sit side by side",
+      "Penalizes attention scores linearly with the distance between tokens"
+    ],
+    "a": 1,
+    "why": "RoPE поворачивает пары координат query и key на углы, пропорциональные позиции токена. В скалярном произведении поворот query (позиция m) и поворот key (позиция n) сводятся к одному повороту на разницу n − m, поэтому оценка зависит только от относительного расстояния, а не от абсолютных позиций. Это стандарт в современных LLM, а масштабирование углов с небольшим дообучением позволяет расширять контекст сверх длины обучения. Линейный штраф по расстоянию — это ALiBi, а обучаемые векторы позиций — подход ранних GPT.",
+    "why_en": "RoPE rotates pairs of query and key coordinates by angles proportional to the token's position. In the dot product, the query's rotation (position m) and the key's rotation (position n) combine into a single rotation by n − m, so the score depends only on the relative distance, not on absolute positions. It's standard in modern LLMs, and scaling the angles, with a little extra training, lets you extend the context beyond the training length. A linear distance penalty is ALiBi, and learned position vectors are the approach of early GPT models.",
+    "en": "RoPE rotates Q and K by position so attention depends on relative distance; scaling enables context extension."
+  },
+  {
+    "id": "transformer-09",
+    "topic": "transformer",
+    "level": 3,
+    "q": "Что делает feed-forward слой (MLP) в блоке трансформера?",
+    "q_en": "What does the feed-forward (MLP) layer in a transformer block do?",
+    "opts": [
+      "Смешивает информацию между разными токенами, как второй слой attention",
+      "Выбирает следующий токен из словаря по итогам attention",
+      "Обрабатывает каждый токен по отдельности, в нём большинство весов",
+      "Хранит KV cache между шагами генерации для ускорения ответа"
+    ],
+    "opts_en": [
+      "Mixes information across tokens, like a second attention layer",
+      "Picks the next token from the vocabulary based on attention",
+      "Processes each token on its own and holds most of the weights",
+      "Stores the KV cache between generation steps to speed up answers"
+    ],
+    "a": 2,
+    "why": "Attention переносит информацию между позициями, а FFN — проекция вверх, нелинейность и проекция обратно (в SwiGLU у современных LLM матриц три) — применяется к каждому токену независимо. Его скрытая размерность обычно в несколько раз больше размерности модели, поэтому в нём больше половины параметров блока, часто две трети и больше. Именно FFN заменяют набором экспертов в MoE. Следующий токен выбирается на выходном слое после всех блоков.",
+    "why_en": "Attention moves information between positions, while the FFN (a projection up, a nonlinearity and a projection back down; modern LLMs with SwiGLU use three matrices) is applied to each token independently. Its hidden size is usually several times the model dimension, so it holds more than half of the block's parameters, often two thirds or more. It's the FFN that gets replaced by a set of experts in MoE. The next token is chosen at the output layer after all the blocks.",
+    "en": "The FFN processes each token independently, holds most block parameters, and is what MoE replaces with experts."
+  },
+  {
+    "id": "transformer-10",
+    "topic": "transformer",
+    "level": 3,
+    "q": "Что даёт FlashAttention?",
+    "q_en": "What does FlashAttention give you?",
+    "opts": [
+      "Приближённое attention: часть связей отбрасывается ради скорости",
+      "Линейное число операций по длине вместо квадратичного",
+      "Сжатие весов attention до 4 бит без потери качества",
+      "Тот же результат быстрее: расчёт блоками в быстрой памяти GPU"
+    ],
+    "opts_en": [
+      "Approximate attention: some connections are dropped for speed",
+      "A linear number of operations in length instead of quadratic",
+      "Compression of attention weights to 4 bits with no quality loss",
+      "The same result, faster: computed in blocks in fast GPU memory"
+    ],
+    "a": 3,
+    "why": "FlashAttention — точный алгоритм: результат тот же, что у обычного attention. Он считает attention блоками в быстрой on-chip памяти (SRAM) и не записывает полную матрицу n × n в медленную память GPU. Узкое место здесь — чтение и запись памяти, а не арифметика, поэтому выходит заметно быстрее и экономнее по памяти, хотя число операций остаётся квадратичным.",
+    "why_en": "FlashAttention is an exact algorithm: the result is the same as standard attention. It computes attention in blocks in fast on-chip memory (SRAM) and never writes the full n × n matrix to the GPU's slower memory. The bottleneck here is memory reads and writes, not arithmetic, so it runs noticeably faster and uses less memory, although the operation count stays quadratic.",
+    "en": "FlashAttention is exact attention made IO-efficient by tiling in on-chip memory; FLOPs stay quadratic."
+  },
+  {
+    "id": "lmtypes-01",
+    "topic": "lmtypes",
+    "level": 1,
+    "q": "Какое сопоставление верное для encoder-only (BERT), decoder-only (GPT) и encoder-decoder (T5) моделей?",
+    "q_en": "Which pairing is correct for encoder-only (BERT), decoder-only (GPT) and encoder-decoder (T5) models?",
+    "opts": [
+      "BERT — генерация текста, GPT — классификация, T5 — поиск",
+      "Все три одинаковы и отличаются только размером и данными обучения",
+      "BERT — вход → выход, GPT — понимание и embeddings, T5 — генерация",
+      "BERT — понимание и embeddings, GPT — генерация, T5 — вход → выход"
+    ],
+    "opts_en": [
+      "BERT: text generation; GPT: classification; T5: search",
+      "All three are the same, differing only in size and training data",
+      "BERT: input → output mapping; GPT: understanding and embeddings; T5: generation",
+      "BERT: understanding and embeddings; GPT: generation; T5: input → output mapping"
+    ],
+    "a": 3,
+    "why": "Encoder-only видит весь текст в обе стороны и хорошо подходит для классификации, NER, embeddings и reranking. Decoder-only с causal mask предсказывает следующий токен и генерирует текст — так устроено большинство чат-моделей. Encoder-decoder кодирует вход целиком и генерирует по нему выход — классика для перевода и суммаризации.",
+    "why_en": "Encoder-only models see the whole text in both directions and suit classification, NER, embeddings and reranking. Decoder-only models with a causal mask predict the next token and generate text, which is how most chat models are built. Encoder-decoder models encode the whole input and generate an output from it, a classic choice for translation and summarization.",
+    "en": "Encoders (BERT) understand, decoders (GPT) generate, encoder-decoders (T5) map input to output."
+  },
+  {
+    "id": "lmtypes-02",
+    "topic": "lmtypes",
+    "level": 1,
+    "q": "Чем отличаются задачи предобучения BERT и GPT?",
+    "q_en": "How do the pretraining tasks of BERT and GPT differ?",
+    "opts": [
+      "BERT учат на размеченных данных, а GPT — без разметки",
+      "BERT восстанавливает скрытые токены, GPT — предсказывает следующий",
+      "BERT предсказывает следующее предложение целиком, GPT — следующую букву",
+      "Разницы нет: обе модели предсказывают следующий токен слева направо"
+    ],
+    "opts_en": [
+      "BERT is trained on labeled data, GPT on unlabeled data",
+      "BERT restores masked tokens; GPT predicts the next token",
+      "BERT predicts the whole next sentence; GPT predicts the next letter",
+      "No difference: both predict the next token from left to right"
+    ],
+    "a": 1,
+    "why": "BERT обучают masked language modeling: часть токенов прячут, и модель восстанавливает их, видя контекст слева и справа. GPT обучают causal language modeling: предсказать следующий токен, видя только предыдущие. Обе задачи self-supervised — разметка не нужна, ответ берётся из самого текста. Поэтому BERT хорош для понимания, а GPT умеет генерировать. У исходного BERT была ещё вспомогательная задача NSP, но это бинарная классификация «идёт ли предложение B после A», а не генерация следующего предложения; а GPT предсказывает токены, а не буквы.",
+    "why_en": "BERT is trained with masked language modeling: some tokens are hidden, and the model restores them using context on both the left and the right. GPT is trained with causal language modeling: predict the next token seeing only the previous ones. Both tasks are self-supervised, so no labeling is needed: the answer comes from the text itself. That's why BERT is good at understanding and GPT can generate. The original BERT also had an auxiliary NSP task, but it's binary classification (does sentence B follow A?), not generating the next sentence; and GPT predicts tokens, not letters.",
+    "en": "BERT uses masked LM with bidirectional context; GPT uses next-token (causal) LM; both are self-supervised."
+  },
+  {
+    "id": "lmtypes-03",
+    "topic": "lmtypes",
+    "level": 1,
+    "q": "Чем base-модель отличается от instruct-версии той же модели?",
+    "q_en": "How does a base model differ from the instruct version of the same model?",
+    "opts": [
+      "Base-модель меньше по размеру и поэтому работает быстрее",
+      "Base-модель работает только на английском, instruct — на всех языках",
+      "Base продолжает текст, а instruct дообучена выполнять инструкции",
+      "Instruct — это base-модель с длинным system prompt от провайдера"
+    ],
+    "opts_en": [
+      "The base model is smaller in size and therefore runs faster",
+      "The base model works only in English; instruct works in any language",
+      "Base continues text; instruct is tuned to follow instructions",
+      "Instruct is the base model plus a long system prompt from the provider"
+    ],
+    "a": 2,
+    "why": "Base-модель после pretraining умеет только продолжать текст: на вопрос она может ответить списком похожих вопросов. Instruct-версию дообучают через SFT и preference tuning (RLHF, DPO) на диалогах, поэтому она отвечает на запрос, держит формат и отказывает в опасном. Размер у них одинаковый — меняются веса, а не архитектура; base-модели берут как основу для собственного fine-tuning.",
+    "why_en": "After pretraining, a base model can only continue text: asked a question, it may reply with a list of similar questions. The instruct version is further trained with SFT and preference tuning (RLHF, DPO) on conversations, so it answers the request, keeps to the format and refuses dangerous asks. They're the same size: the weights change, not the architecture; base models are used as a starting point for your own fine-tuning.",
+    "en": "Base models continue text; instruct models are fine-tuned (SFT plus preference tuning) to follow instructions."
+  },
+  {
+    "id": "lmtypes-04",
+    "topic": "lmtypes",
+    "level": 2,
+    "q": "Почему для embeddings и rerankers в поиске часто берут небольшие encoder-модели вроде BERT?",
+    "q_en": "Why are small encoder models like BERT often used for embeddings and rerankers in search?",
+    "opts": [
+      "Encoder видит текст в обе стороны, а сама модель маленькая и дешёвая",
+      "Encoder-модели знают больше фактов и поэтому лучше отвечают на вопросы",
+      "Encoder-модели лучше генерируют текст, а он нужен для поиска",
+      "Encoder-модели принимают длинный вход, и документы не нужно резать на chunks"
+    ],
+    "opts_en": [
+      "An encoder reads text both ways, and it's small and cheap",
+      "Encoder models know more facts, so they answer questions better",
+      "Encoder models generate text better, which search relies on",
+      "Encoder models take long inputs, so documents don't need chunking"
+    ],
+    "a": 0,
+    "why": "Encoder видит весь текст сразу в обе стороны, поэтому его представление учитывает и левый, и правый контекст — то, что нужно для сравнения смысла. Такие модели в разы меньше генеративных LLM, а поиск и reranking считают по миллионам текстов, поэтому скорость и цена решают. Embedding-модели на основе decoder-LLM тоже есть и бывают точнее, но обходятся дороже. Окно у классического BERT — всего 512 токенов, поэтому документы для него как раз режут на chunks.",
+    "why_en": "An encoder sees the whole text in both directions at once, so its representation reflects both left and right context, which is what comparing meaning needs. Such models are many times smaller than generative LLMs, and search and reranking run over millions of texts, so speed and cost matter. Embedding models based on decoder LLMs exist too and can be more accurate, but they cost more. Classic BERT's window is just 512 tokens, which is exactly why documents get chunked.",
+    "en": "Small bidirectional encoders are cheap and context-aware, so they're common for embeddings and rerankers."
+  },
+  {
+    "id": "lmtypes-05",
+    "topic": "lmtypes",
+    "level": 2,
+    "q": "В MoE-модели всего 100 млрд параметров, но на каждый токен активны около 15 млрд. Что это значит на практике?",
+    "q_en": "An MoE model has 100 billion parameters in total, but about 15 billion are active per token. What does that mean in practice?",
+    "opts": [
+      "Вычисления на токен как у 15 млрд, но в памяти нужны все 100 млрд",
+      "В памяти нужны только 15 млрд, и модель влезет в маленький GPU",
+      "По качеству это модель на 15 млрд, а остальные 85 млрд не используются",
+      "Каждый запрос целиком обрабатывает один эксперт, выбранный в начале"
+    ],
+    "opts_en": [
+      "Per-token compute like a 15B model, but all 100B sit in memory",
+      "Only 15B need to be in memory, so it fits on a small GPU",
+      "Quality is that of a 15B model, and the other 85B go unused",
+      "Each request is handled entirely by one expert chosen at the start"
+    ],
+    "a": 0,
+    "why": "В MoE слой FFN заменён набором экспертов, и router на каждом MoE-слое для каждого токена выбирает одного или нескольких из них. Поэтому вычислений на токен столько же, сколько у плотной модели размером с активные параметры, а знаний и ёмкости больше. Но router может выбрать любого эксперта, так что в памяти нужны все веса (обычно в GPU; offloading экспертов в RAM возможен, но медленнее). Эксперты выбираются заново для каждого токена и слоя, а не один раз на запрос.",
+    "why_en": "In MoE, the FFN layer is replaced by a set of experts, and at every MoE layer a router picks one or more of them for each token. So compute per token matches a dense model the size of the active parameters, while knowledge and capacity are greater. But the router can pick any expert, so all the weights must be in memory (usually GPU memory; offloading experts to CPU RAM works but is slower). Experts are chosen anew for each token and layer, not once per request.",
+    "en": "MoE compute scales with active params, but memory must hold all experts; routing is per token per layer."
+  },
+  {
+    "id": "lmtypes-06",
+    "topic": "lmtypes",
+    "level": 2,
+    "q": "Чем reasoning-модель отличается от обычной instruct-модели?",
+    "q_en": "How does a reasoning model differ from a regular instruct model?",
+    "opts": [
+      "У неё другая архитектура: вместо трансформера — граф логического вывода",
+      "Она вызывает внешний solver для каждой задачи вместо генерации текста",
+      "Она отличается только system prompt-ом «думай пошагово»",
+      "Её дообучили через RL рассуждать длинной цепочкой токенов перед ответом"
+    ],
+    "opts_en": [
+      "It has a different architecture: a logic graph instead of a transformer",
+      "It calls an external solver for every task instead of generating text",
+      "It differs only in a \"think step by step\" system prompt",
+      "It's RL-trained to reason in a long chain of tokens before answering"
+    ],
+    "a": 3,
+    "why": "Reasoning-модели — обычно те же трансформеры, но дообученные через reinforcement learning на задачах с проверяемым ответом: математика, код, логика. Модель учится тратить thinking-токены на рассуждение, проверку и исправление шагов. Это больше, чем prompt «думай пошагово»: поведение закреплено обучением, и качество растёт с бюджетом рассуждений, а вместе с ним растут цена и latency. Небольшие reasoning-модели также получают distillation-ом: SFT на цепочках рассуждений большой модели.",
+    "why_en": "Reasoning models are usually the same transformers, further trained with reinforcement learning on tasks with checkable answers: math, code, logic. The model learns to spend thinking tokens on reasoning, checking and fixing steps. It's more than a \"think step by step\" prompt: the behavior is built in by training, and quality grows with the reasoning budget, along with cost and latency. Smaller reasoning models are also made by distillation: SFT on a larger model's reasoning traces.",
+    "en": "Reasoning models are transformers RL-trained to produce long chains of thought; more thinking costs more."
+  },
+  {
+    "id": "lmtypes-07",
+    "topic": "lmtypes",
+    "level": 3,
+    "q": "Команда хочет заменить большую модель маленькой в узкой задаче. Что такое knowledge distillation в этом контексте?",
+    "q_en": "The team wants to replace a large model with a small one for a narrow task. What is knowledge distillation in this context?",
+    "opts": [
+      "Сжатие весов большой модели до 4 бит, чтобы она стала маленькой",
+      "Удаление слоёв большой модели, которые активируются реже всего",
+      "Обучение маленькой модели на ответах или вероятностях большой",
+      "Отправка большой модели только коротких prompt-ов ради скорости"
+    ],
+    "opts_en": [
+      "Compressing the large model's weights to 4 bits to make it small",
+      "Removing the large model's layers that activate least often",
+      "Training a small model on a large one's outputs or probabilities",
+      "Sending the large model only short prompts to make it faster"
+    ],
+    "a": 2,
+    "why": "При distillation большая модель (teacher) генерирует ответы или распределения вероятностей по токенам, а маленькая (student) учится их воспроизводить. Мягкие вероятности несут больше информации, чем одна правильная метка. Так получают маленькую быструю модель, близкую к большой в узкой задаче; условия лицензии или провайдера teacher-модели при этом проверяют. Сжатие весов — это quantization, а удаление слоёв или весов — pruning.",
+    "why_en": "In distillation, a large model (the teacher) generates answers or token probability distributions, and a small model (the student) learns to reproduce them. Soft probabilities carry more information than a single correct label. This yields a small, fast model that comes close to the large one on a narrow task; check the teacher model's license or provider terms first. Compressing weights is quantization, and removing layers or weights is pruning.",
+    "en": "Distillation trains a small student on a large teacher's outputs or probabilities."
+  },
+  {
+    "id": "lmtypes-08",
+    "topic": "lmtypes",
+    "level": 3,
+    "q": "Почему большинство современных универсальных LLM — decoder-only, хотя encoder-decoder хорошо подходит для перевода и суммаризации?",
+    "q_en": "Why are most modern general-purpose LLMs decoder-only, even though encoder-decoder models suit translation and summarization well?",
+    "opts": [
+      "Encoder-decoder перестаёт улучшаться после нескольких миллиардов параметров",
+      "Одна задача next-token покрывает любые форматы и легко масштабируется",
+      "Decoder-only модели видят контекст в обе стороны и потому точнее",
+      "Архитектура encoder-decoder запатентована и закрыта для открытых моделей"
+    ],
+    "opts_en": [
+      "Encoder-decoder models stop improving past a few billion parameters",
+      "One next-token objective covers every format and scales simply",
+      "Decoder-only models see context in both directions, so they're more accurate",
+      "The encoder-decoder architecture is patented and closed to open models"
+    ],
+    "a": 1,
+    "why": "Decoder-only обучают одной простой задаче — предсказывать следующий токен в любом тексте, и вопрос, перевод, код или диалог становятся просто продолжением prompt-а. Одна стопка блоков, каждый токен текста — пример для обучения, KV cache переиспользуется на всём диалоге: такую модель проще масштабировать и обслуживать. Encoder-decoder по-прежнему применяют, например, в переводе и распознавании речи. «Потолка» в несколько миллиардов у encoder-decoder нет: T5 и UL2 обучали на 11–20 млрд параметров, и качество продолжало расти.",
+    "why_en": "Decoder-only models are trained on one simple task, predicting the next token in any text, so a question, a translation, code or a dialogue all become a continuation of the prompt. One stack of blocks, every token of text a training example, a KV cache reused across the whole conversation: such a model is simpler to scale and serve. Encoder-decoder models are still used, for example in translation and speech recognition. Encoder-decoder models don't hit a ceiling at a few billion: T5 and UL2 were trained at 11–20B parameters and kept improving.",
+    "en": "Decoder-only wins for general LLMs because one next-token objective covers every task and scales simply."
+  }
+]
